@@ -588,7 +588,7 @@ fn settings_text(app: &mut App, query: &str) -> String {
     let ctx = egui::Context::default();
     app.attach(&ctx);
     ctx.data_mut(|data| {
-        data.insert_temp(egui::Id::new("settings-filter"), query.to_owned());
+        data.insert_temp(egui::Id::unique("settings-filter"), query.to_owned());
     });
     let mut text = String::new();
     for _ in 0..2 {
