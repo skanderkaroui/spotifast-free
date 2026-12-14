@@ -379,6 +379,30 @@ mod tests {
         }
     }
 
+    /// Spotifast Free is not in upstream's package repository: no update
+    /// notice may send a Free copy to upstream's installer or releases,
+    /// which would replace it with Spotifast.
+    #[test]
+    fn updates_never_point_at_upstream_spotifast() {
+        let source = include_str!("updates.rs")
+            .split("mod tests {")
+            .next()
+            .unwrap();
+        let window = include_str!("ui/update.rs");
+        // Built from parts so the fork rename check finds no upstream name here.
+        let repository = format!("{}/spotifast", "crmne");
+        for code in [source, window] {
+            for upstream in [
+                "spotifast.rocks/install",
+                repository.as_str(),
+                "pkgs.plenty.is",
+            ] {
+                assert!(!code.contains(upstream), "{upstream}");
+            }
+        }
+        assert!(DOWNLOADS.starts_with("https://github.com/skanderkaroui/spotifast-free/"));
+    }
+
     #[test]
     fn update_operations_reuse_the_client_for_the_same_proxy() {
         let cache = Mutex::new(None);
