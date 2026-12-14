@@ -38425,6 +38425,8 @@ mod tests {
         assert_eq!(next.home.top_mixes.get(), Some(&mixes));
     }
 
+    /// Without the Free helper nothing plays on a Free account, so it is
+    /// told once; with the helper installed, Free plays and is told nothing.
     #[test]
     fn a_free_account_is_told_once_that_it_cannot_play() {
         let me = |product: &str| {
@@ -38436,7 +38438,11 @@ mod tests {
         };
         let mut app = headless_app();
         app.handle_api(me("free"));
-        assert!(matches!(app.dialog, Some(Dialog::PremiumNeeded)));
+        if free_playback_available() {
+            assert!(app.dialog.is_none(), "the helper plays Free");
+        } else {
+            assert!(matches!(app.dialog, Some(Dialog::PremiumNeeded)));
+        }
         app.dialog = None;
         app.handle_api(me("free"));
         assert!(app.dialog.is_none(), "the notice is shown once");
