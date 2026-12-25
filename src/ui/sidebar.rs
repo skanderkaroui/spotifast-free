@@ -768,7 +768,7 @@ fn paint_expanded_art(app: &mut App, ui: &mut egui::Ui, rect: Rect) {
 /// collapsed folders remain reachable. Liked Songs belongs to the account.
 fn playlist_rows(app: &App, sort: LibrarySort, needle: &str, entries: &mut Vec<Entry>) {
     let liked = liked_entry(app);
-    if needle.is_empty() || liked.name.to_lowercase().contains(needle) {
+    if needle.is_empty() || crate::util::search_key(&liked.name).contains(needle) {
         entries.push(liked);
     }
     let user_id = app.user_id().filter(|id| !id.is_empty());
@@ -789,7 +789,7 @@ fn playlist_rows(app: &App, sort: LibrarySort, needle: &str, entries: &mut Vec<E
             if app.settings.library_by_you && !user_id.is_some_and(|id| playlist.owned_by(id)) {
                 continue;
             }
-            if !needle.is_empty() && !playlist.name.to_lowercase().contains(needle) {
+            if !needle.is_empty() && !crate::util::search_key(&playlist.name).contains(needle) {
                 continue;
             }
             entries.push(playlist_entry(
@@ -1330,7 +1330,6 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
             }
         }
     }
-    let needle = app.library.filter.trim().to_lowercase();
     let mut entries: Vec<Entry> = Vec::new();
     let art = EntryArt::of(app);
     let mut loading = false;
@@ -1340,6 +1339,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
         entries = spotify::entries(app);
         loading = app.web_account.library.loading;
     } else {
+        let needle = crate::util::search_key(app.library.filter.trim());
         match filter {
             Filter::Playlists => {
                 playlist_rows(app, sort, &needle, &mut entries);
@@ -1353,11 +1353,11 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
                 for saved in &app.library.albums.items {
                     let album = &saved.album;
                     if !needle.is_empty()
-                        && !album.name.to_lowercase().contains(&needle)
+                        && !crate::util::search_key(&album.name).contains(&needle)
                         && !album
                             .artists
                             .iter()
-                            .any(|a| a.name.to_lowercase().contains(&needle))
+                            .any(|a| crate::util::search_key(&a.name).contains(&needle))
                     {
                         continue;
                     }
@@ -1390,7 +1390,9 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
             }
             Filter::Artists => {
                 for artist in &app.library.artists.items {
-                    if !needle.is_empty() && !artist.name.to_lowercase().contains(&needle) {
+                    if !needle.is_empty()
+                        && !crate::util::search_key(&artist.name).contains(&needle)
+                    {
                         continue;
                     }
                     entries.push(Entry {
@@ -1424,7 +1426,8 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
                     if app.audiobook_shows.contains(&show.uri) {
                         continue;
                     }
-                    if !needle.is_empty() && !show.name.to_lowercase().contains(&needle) {
+                    if !needle.is_empty() && !crate::util::search_key(&show.name).contains(&needle)
+                    {
                         continue;
                     }
                     entries.push(Entry {
@@ -1490,7 +1493,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
                 theme::subtle(
                     ui,
                     &palette,
-                    &if needle.is_empty() {
+                    &if app.library.filter.trim().is_empty() {
                         gettext(app.locale, "Nothing here yet.")
                     } else {
                         gettext(app.locale, "No matches.")
@@ -2545,6 +2548,51 @@ mod ordering_tests {
             &mut entries,
         );
         entries
+    }
+
+    #[cfg(free_helper)]
+    #[test]
+    fn free_library_folds_accents_locally_but_sends_the_typed_query_to_spotify() {
+        let mut app = app("library-accents");
+        app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+        app.library.playlists.get_mut().unwrap()[0].name = "Beyoncé".into();
+        app.library.filter = "  BéYONCE  ".into();
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        theme::install(&ctx);
+        let frame = |app: &mut App, time| {
+            let mut output = ctx.run_ui(
+                egui::RawInput {
+                    time: Some(time),
+                    ..Default::default()
+                },
+                |ui| contents(app, ui, None),
+            );
+            output.textures_delta.clear();
+            output.platform_output.accesskit_update.unwrap()
+        };
+        let tree = frame(&mut app, 0.0);
+        let shown = |name: &str| {
+            tree.nodes
+                .iter()
+                .any(|(_, node)| node.label() == Some(name))
+        };
+        assert!(shown("Beyoncé"));
+        assert!(!shown("Alpha"));
+        assert!(!app.actions.iter().any(|action| matches!(
+            action,
+            Action::FreeAccount(crate::free_account::Request::Library(_))
+        )));
+
+        app.web_account.library.loaded = true;
+        ctx.data_mut(|data| data.insert_temp(egui::Id::unique("spotify-library"), true));
+        frame(&mut app, 1.0);
+        frame(&mut app, 2.0); // Past the library search debounce.
+        assert!(app.actions.iter().any(|action| matches!(
+            action,
+            Action::FreeAccount(crate::free_account::Request::Library(q)) if q.text == "BéYONCE"
+        )));
+        app.backend.shutdown();
     }
 
     /// Verify that ownership filtering composes with search and pins while
