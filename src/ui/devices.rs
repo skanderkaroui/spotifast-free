@@ -453,6 +453,7 @@ pub fn popup(app: &mut App, ctx: &egui::Context) {
                             name: app.settings.device_name.clone(),
                             is_active: app.local.is_active(),
                             is_restricted: false,
+                            needs_premium: false,
                             volume_percent: Some(crate::app::volume_to_percent(app.local.volume)),
                             supports_volume: Some(true),
                             kind: "computer".into(),

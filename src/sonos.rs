@@ -178,6 +178,7 @@ pub fn device_row(receiver: &crate::zeroconf::Receiver, active: bool) -> Option<
         name: receiver.name.clone(),
         is_active: active,
         is_restricted: false,
+        needs_premium: false,
         volume_percent: None,
         supports_volume: Some(true),
         kind: "speaker".into(),
@@ -472,6 +473,7 @@ mod tests {
         let sonos = Device {
             id: None,
             is_restricted: true,
+            needs_premium: false,
             volume_percent: Some(30),
             ..Device::default()
         };
