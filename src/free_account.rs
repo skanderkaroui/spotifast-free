@@ -58,22 +58,11 @@ impl App {
             return;
         };
         let state = &mut self.web_account;
-        match &request {
-            Request::Privacy(change) => {
-                if !state.privacy.begin(*change) {
-                    return;
-                }
-            }
-            Request::Control(key, target) => {
-                if !state.controls.begin(key, *target) {
-                    return;
-                }
-            }
-            Request::Library(q) => {
-                if !state.library.begin(q) {
-                    return;
-                }
-            }
+        let started = match &request {
+            Request::Privacy(change) => state.privacy.begin(*change),
+            Request::Control(key, target) => state.controls.begin(key, *target),
+            Request::Library(q) => state.library.begin(q),
+            Request::Pin(key, pinned) => state.begin_pin(key, *pinned),
             Request::Folder(edit) => {
                 if state.previous_tree.is_some() {
                     return;
@@ -82,6 +71,7 @@ impl App {
                     return;
                 };
                 state.previous_tree = Some(std::mem::replace(&mut self.rootlist, next));
+                true
             }
             Request::Pins => {
                 if state.pin_pending.is_some() || (state.requested && !state.pins_failed) {
@@ -89,14 +79,12 @@ impl App {
                 }
                 state.requested = true;
                 state.pins_failed = false;
+                true
             }
-            Request::Pin(key, pinned) => {
-                if !state.begin_pin(key, *pinned) {
-                    return;
-                }
-            }
+        };
+        if started {
+            self.backend.api(ApiRequest::FreeAccount(account, request));
         }
-        self.backend.api(ApiRequest::FreeAccount(account, request));
     }
 
     pub fn account_reply(
@@ -168,9 +156,13 @@ impl App {
                 }
             }
             Request::Pin(..) => {
-                if let Some(previous) = state.pin_pending.take()
-                    && !matches!(result, Ok(Reply::Changed))
-                {
+                let Some(previous) = state.pin_pending.take() else {
+                    return;
+                };
+                if let Ok(Reply::Pins(pins)) = result {
+                    state.pins.keys = pins.keys;
+                    state.pins.allowed.extend(pins.allowed);
+                } else {
                     state.pins.keys = previous;
                     let message = if matches!(result, Ok(Reply::PinLimit)) {
                         gettext(self.locale, "Unpin another item first.")
@@ -309,7 +301,32 @@ mod wire {
                 .map(|()| Reply::Changed);
         }
         let body = answer(reader.query(&query(request, account)).await)?;
-        parse(request, &body)
+        let result = parse(request, &body)?;
+        let Request::Pin(key, target) = request else {
+            return Ok(result);
+        };
+        if matches!(result, Reply::PinLimit) {
+            return Ok(result);
+        }
+        // The unpin mutation has no documented success enum. Confirm the
+        // actual pin block, including its order, not just a nonempty reply.
+        for attempt in 0..3 {
+            if attempt > 0 {
+                tokio::time::sleep(std::time::Duration::from_millis(400)).await;
+            }
+            let body = answer(reader.query(&query(&Request::Pins, account)).await)?;
+            if let Some(pins) = confirmed(&body, key, *target)? {
+                return Ok(Reply::Pins(pins));
+            }
+        }
+        Err(ApiError::Decode("Pin change was not confirmed".into()))
+    }
+
+    fn confirmed(v: &Value, key: &str, target: bool) -> Result<Option<Pins>, ApiError> {
+        let Reply::Pins(pins) = parse(&Request::Pins, v)? else {
+            unreachable!()
+        };
+        Ok((pins.keys.iter().any(|k| k == key) == target).then_some(pins))
     }
 
     #[cfg(test)]
@@ -326,6 +343,9 @@ mod wire {
                 pins.keys,
                 [LIKED_SONGS_KEY, "spotify:playlist:playlist00000000000001"]
             );
+            assert!(confirmed(&v, LIKED_SONGS_KEY, false).unwrap().is_none());
+            assert!(confirmed(&v, LIKED_SONGS_KEY, true).unwrap().is_some());
+            assert!(confirmed(&json!({}), LIKED_SONGS_KEY, false).is_err());
             let mut state = State {
                 pins,
                 ..Default::default()
