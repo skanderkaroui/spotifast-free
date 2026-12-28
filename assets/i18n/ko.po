@@ -4734,3 +4734,11 @@ msgstr "추천 발매작"
 #: src/ui/details.rs
 msgid "Other versions"
 msgstr "다른 버전"
+
+#: src/ui/details.rs
+msgid "Album merch"
+msgstr "앨범 굿즈"
+
+#: src/ui/details.rs
+msgid "More by this artist"
+msgstr "이 아티스트의 다른 음악"

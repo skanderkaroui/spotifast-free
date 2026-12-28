@@ -4792,3 +4792,11 @@ msgstr "おすすめのリリース"
 #: src/ui/details.rs
 msgid "Other versions"
 msgstr "その他のバージョン"
+
+#: src/ui/details.rs
+msgid "Album merch"
+msgstr "アルバムグッズ"
+
+#: src/ui/details.rs
+msgid "More by this artist"
+msgstr "このアーティストの他の作品"

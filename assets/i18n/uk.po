@@ -4846,3 +4846,11 @@ msgstr "Рекомендовані релізи"
 #: src/ui/details.rs
 msgid "Other versions"
 msgstr "Інші версії"
+
+#: src/ui/details.rs
+msgid "Album merch"
+msgstr "Мерч альбому"
+
+#: src/ui/details.rs
+msgid "More by this artist"
+msgstr "Інші роботи цього виконавця"

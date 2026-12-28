@@ -4856,3 +4856,11 @@ msgstr "Sorties recommandées"
 #: src/ui/details.rs
 msgid "Other versions"
 msgstr "Autres versions"
+
+#: src/ui/details.rs
+msgid "Album merch"
+msgstr "Produits de l’album"
+
+#: src/ui/details.rs
+msgid "More by this artist"
+msgstr "Du même artiste"

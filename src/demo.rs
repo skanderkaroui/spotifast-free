@@ -1202,6 +1202,25 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 crate::free_details::demo(app, crate::free_details::View::Events(view), sheet);
             }
             #[cfg(free_helper)]
+            "free-album" => {
+                let body: serde_json::Value =
+                    serde_json::from_str(include_str!("testdata/free/album-detail.json")).unwrap();
+                app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+                let Loadable::Loaded(album) = &mut app.album_pages.get_mut("alb0").unwrap().album
+                else {
+                    continue;
+                };
+                album.web_releases = Some(std::sync::Arc::new(crate::free_album_page::links(
+                    &body["data"]["albumUnion"],
+                )));
+                let view = crate::free_details::View::Merch(album.uri.clone());
+                let request = app.details.begin(&view, true).unwrap();
+                app.details
+                    .finish(request, crate::free_album_page::merch(&body));
+                app.open(Page::Album("alb0".into()));
+                app.restore_scroll = Some((app.page().encode(), 10_000.0));
+            }
+            #[cfg(free_helper)]
             "free-song" => {
                 let body =
                     serde_json::from_str(include_str!("testdata/free/song-detail.json")).unwrap();

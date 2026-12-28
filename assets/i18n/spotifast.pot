@@ -32,13 +32,13 @@ msgid "Play {name}"
 msgstr ""
 
 #: src/ui/sidebar.rs:349 src/app.rs:5159 src/app.rs:36225
-#: src/ui/collection.rs:3720 src/ui/collection.rs:4015
+#: src/ui/collection.rs:3721 src/ui/collection.rs:4016
 msgid "Playlist"
 msgstr ""
 
 #: src/ui/sidebar.rs:355 src/ui/friends.rs:304 src/ui/widgets.rs:1167
 #: src/app.rs:5133 src/app.rs:36230 src/ui/artist.rs:449 src/ui/artist.rs:476
-#: src/ui/artist.rs:604 src/ui/collection.rs:4007 src/ui/home.rs:123
+#: src/ui/artist.rs:604 src/ui/collection.rs:4008 src/ui/home.rs:123
 #: src/ui/keys.rs:493 src/ui/palette.rs:126 src/ui/winamp/playlist.rs:658
 msgid "Liked Songs"
 msgstr ""
@@ -175,7 +175,7 @@ msgstr ""
 msgid "Nothing here yet."
 msgstr ""
 
-#: src/ui/sidebar.rs:1496 src/ui/curation.rs:62 src/ui/details.rs:151
+#: src/ui/sidebar.rs:1496 src/ui/curation.rs:62 src/ui/details.rs:152
 msgid "No matches."
 msgstr ""
 
@@ -210,8 +210,8 @@ msgstr ""
 #: src/ui/artist.rs:359 src/ui/artist.rs:387 src/ui/artist.rs:531
 #: src/ui/collection.rs:807 src/ui/collection.rs:3185 src/ui/collection.rs:3353
 #: src/ui/collection.rs:3379 src/ui/collection.rs:3543
-#: src/ui/collection.rs:3661 src/ui/collection.rs:3687
-#: src/ui/collection.rs:3990 src/ui/home.rs:64 src/ui/library.rs:278
+#: src/ui/collection.rs:3662 src/ui/collection.rs:3688
+#: src/ui/collection.rs:3991 src/ui/home.rs:64 src/ui/library.rs:278
 #: src/ui/show.rs:73 src/ui/show.rs:122 src/ui/show.rs:152
 msgid "Spotifast will reconnect automatically when your connection returns."
 msgstr ""
@@ -231,7 +231,7 @@ msgstr[1] ""
 #. Translators: Keep {count} exactly as written. It becomes a number of songs.
 #. Translators: Keep {count} exactly as written. It becomes the number of selected songs.
 #. Translators: {count} is a number of songs.
-#: src/i18n.rs:402 src/ui/widgets.rs:807 src/ui/collection.rs:4123
+#: src/i18n.rs:402 src/ui/widgets.rs:807 src/ui/collection.rs:4124
 #, rust-format
 msgid "{count} song"
 msgid_plural "{count} songs"
@@ -492,8 +492,8 @@ msgstr ""
 #: src/ui/artist.rs:384 src/ui/artist.rs:528 src/ui/collection.rs:804
 #: src/ui/collection.rs:3182 src/ui/collection.rs:3350
 #: src/ui/collection.rs:3376 src/ui/collection.rs:3540
-#: src/ui/collection.rs:3658 src/ui/collection.rs:3684
-#: src/ui/collection.rs:3987 src/ui/home.rs:55 src/ui/library.rs:275
+#: src/ui/collection.rs:3659 src/ui/collection.rs:3685
+#: src/ui/collection.rs:3988 src/ui/home.rs:55 src/ui/library.rs:275
 #: src/ui/search.rs:104 src/ui/show.rs:70 src/ui/show.rs:119 src/ui/show.rs:149
 #: src/ui/discovery.rs:163
 msgid "You're offline"
@@ -687,12 +687,12 @@ msgctxt "artist"
 msgid "Follow"
 msgstr ""
 
-#: src/ui/widgets.rs:1748 src/ui/collection.rs:3802 src/ui/collection.rs:3825
+#: src/ui/widgets.rs:1748 src/ui/collection.rs:3803 src/ui/collection.rs:3826
 #: src/ui/show.rs:254
 msgid "Remove from Your Library"
 msgstr ""
 
-#: src/ui/widgets.rs:1749 src/ui/collection.rs:3801
+#: src/ui/widgets.rs:1749 src/ui/collection.rs:3802
 msgid "Add to Your Library"
 msgstr ""
 
@@ -932,7 +932,7 @@ msgstr ""
 msgid "Radio"
 msgstr ""
 
-#: src/app.rs:5175 src/api/models.rs:302 src/ui/artist.rs:696
+#: src/app.rs:5175 src/api/models.rs:304 src/ui/artist.rs:696
 #: src/ui/prerelease.rs:86
 msgid "Album"
 msgstr ""
@@ -2203,7 +2203,7 @@ msgid "Checking…"
 msgstr ""
 
 #: src/ui/settings.rs:2504 src/ui/collection.rs:1341 src/ui/collection.rs:1373
-#: src/ui/details.rs:107 src/ui/details.rs:135
+#: src/ui/details.rs:108 src/ui/details.rs:136
 msgid "Unavailable"
 msgstr ""
 
@@ -2688,15 +2688,15 @@ msgid ""
 "built-in player until Spotify publishes a new one."
 msgstr ""
 
-#: src/api/models.rs:299
+#: src/api/models.rs:301
 msgid "Single"
 msgstr ""
 
-#: src/api/models.rs:300
+#: src/api/models.rs:302
 msgid "Compilation"
 msgstr ""
 
-#: src/api/models.rs:301 src/model.rs:1125
+#: src/api/models.rs:303 src/model.rs:1125
 msgid "Appears On"
 msgstr ""
 
@@ -2994,24 +2994,24 @@ msgstr ""
 msgid "Contributor"
 msgstr ""
 
-#: src/ui/collection.rs:3711
+#: src/ui/collection.rs:3712
 msgid "Collaborative Playlist"
 msgstr ""
 
-#: src/ui/collection.rs:3716
+#: src/ui/collection.rs:3717
 msgid "Public Playlist"
 msgstr ""
 
-#: src/ui/collection.rs:3718
+#: src/ui/collection.rs:3719
 msgid "Private Playlist"
 msgstr ""
 
-#: src/ui/collection.rs:3824
+#: src/ui/collection.rs:3825
 msgid "Save to Your Library"
 msgstr ""
 
 #. Translators: {count} is the number of people who saved a playlist.
-#: src/ui/collection.rs:4135
+#: src/ui/collection.rs:4136
 #, rust-format
 msgid "{count} save"
 msgid_plural "{count} saves"
@@ -3020,7 +3020,7 @@ msgstr[1] ""
 
 #. Translators: {count} is a number of songs and {duration} their total
 #. length, such as "2 hr 13 min".
-#: src/ui/collection.rs:4148
+#: src/ui/collection.rs:4149
 #, rust-format
 msgid "{count} song, {duration}"
 msgid_plural "{count} songs, {duration}"
@@ -3028,19 +3028,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. Translators: {name} is the name of someone who added songs to the playlist.
-#: src/ui/collection.rs:4218
+#: src/ui/collection.rs:4219
 #, rust-format
 msgid "with {name}"
 msgstr ""
 
 #. Translators: {first} and {second} are names of people who added songs.
-#: src/ui/collection.rs:4222
+#: src/ui/collection.rs:4223
 #, rust-format
 msgid "with {first} and {second}"
 msgstr ""
 
 #. Translators: {count} is how many other people added songs to the playlist.
-#: src/ui/collection.rs:4229
+#: src/ui/collection.rs:4230
 #, rust-format
 msgid "and {count} other"
 msgid_plural "and {count} others"
@@ -4089,7 +4089,7 @@ msgid "Big window"
 msgstr ""
 
 #: src/ui/winamp/mod.rs:1041 src/ui/winamp/playlist.rs:748
-#: src/ui/winamp/playlist.rs:753 src/ui/details.rs:77
+#: src/ui/winamp/playlist.rs:753 src/ui/details.rs:78
 msgid "Song info"
 msgstr ""
 
@@ -4618,22 +4618,30 @@ msgstr ""
 msgid "Search cities"
 msgstr ""
 
-#: src/ui/details.rs:78
-msgid "More like this"
+#: src/ui/details.rs:77 src/ui/details.rs:261 src/ui/details.rs:273
+msgid "Album merch"
 msgstr ""
 
 #: src/ui/details.rs:79
-msgid "Recommended releases"
+msgid "More like this"
 msgstr ""
 
 #: src/ui/details.rs:80
+msgid "Recommended releases"
+msgstr ""
+
+#: src/ui/details.rs:81 src/ui/details.rs:243
 msgid "Other versions"
 msgstr ""
 
-#: src/ui/details.rs:153
+#: src/ui/details.rs:154
 msgid "No upcoming concerts"
 msgstr ""
 
-#: src/ui/details.rs:201
+#: src/ui/details.rs:221
 msgid "Find tickets on Spotify"
+msgstr ""
+
+#: src/ui/details.rs:289
+msgid "More by this artist"
 msgstr ""

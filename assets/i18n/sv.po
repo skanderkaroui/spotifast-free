@@ -4780,3 +4780,11 @@ msgstr "Rekommenderade släpp"
 #: src/ui/details.rs
 msgid "Other versions"
 msgstr "Andra versioner"
+
+#: src/ui/details.rs
+msgid "Album merch"
+msgstr "Albumprodukter"
+
+#: src/ui/details.rs
+msgid "More by this artist"
+msgstr "Mer av denna artist"

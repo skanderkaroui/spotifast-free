@@ -858,6 +858,9 @@ pub fn album(body: &Value, offset: u32) -> Result<Album, ApiError> {
         .iter()
         .filter_map(|row| track(row.get("track")?, Some(&header)))
         .collect();
+    if offset == 0 {
+        album.web_releases = Some(std::sync::Arc::new(crate::free_album_page::links(data)));
+    }
     album.total_tracks = Some(total);
     album.tracks = Some(Page {
         items: songs,

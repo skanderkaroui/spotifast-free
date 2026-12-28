@@ -236,6 +236,8 @@ pub struct Artist {
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 pub struct Album {
+    #[serde(skip)]
+    pub web_releases: Option<std::sync::Arc<crate::free_album_page::ReleaseLinks>>,
     #[serde(default)]
     #[serde(deserialize_with = "null_default")]
     pub id: String,

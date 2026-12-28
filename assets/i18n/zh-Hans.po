@@ -4639,3 +4639,11 @@ msgstr "推荐发行作品"
 #: src/ui/details.rs
 msgid "Other versions"
 msgstr "其他版本"
+
+#: src/ui/details.rs
+msgid "Album merch"
+msgstr "专辑周边"
+
+#: src/ui/details.rs
+msgid "More by this artist"
+msgstr "该艺人的更多作品"

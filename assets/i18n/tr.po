@@ -4804,3 +4804,11 @@ msgstr "Önerilen yayınlar"
 #: src/ui/details.rs
 msgid "Other versions"
 msgstr "Diğer sürümler"
+
+#: src/ui/details.rs
+msgid "Album merch"
+msgstr "Albüm ürünleri"
+
+#: src/ui/details.rs
+msgid "More by this artist"
+msgstr "Bu sanatçıdan daha fazlası"

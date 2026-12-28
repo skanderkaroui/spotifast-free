@@ -4750,3 +4750,11 @@ msgstr "Rilisan yang direkomendasikan"
 #: src/ui/details.rs
 msgid "Other versions"
 msgstr "Versi lain"
+
+#: src/ui/details.rs
+msgid "Album merch"
+msgstr "Merch album"
+
+#: src/ui/details.rs
+msgid "More by this artist"
+msgstr "Lainnya dari artis ini"

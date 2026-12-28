@@ -74,6 +74,7 @@ fn title(locale: crate::i18n::Locale, view: &View) -> std::borrow::Cow<'static, 
     match view {
         View::Events(_) => gettext(locale, "Concerts"),
         View::Chart(_) => gettext(locale, "Podcast charts"),
+        View::Merch(_) => gettext(locale, "Album merch"),
         View::Song(_) => gettext(locale, "Song info"),
         View::SimilarSongs(_) => gettext(locale, "More like this"),
         View::Releases(_) => gettext(locale, "Recommended releases"),
@@ -193,6 +194,25 @@ fn render(app: &mut App, ui: &mut Ui, row: &Row) {
                 });
             });
         }
+        Row::Product {
+            title,
+            price,
+            image,
+            url,
+        } => {
+            if widgets::card(
+                ui,
+                app,
+                image.as_deref(),
+                title,
+                price,
+                widgets::CardCover::default(),
+            )
+            .clicked
+            {
+                app.actions.push(Action::OpenUrl(url.clone()));
+            }
+        }
         Row::Tickets(url) => {
             ui.add_space(12.0);
             if theme::pill_button(
@@ -206,5 +226,88 @@ fn render(app: &mut App, ui: &mut Ui, row: &Row) {
                 app.actions.push(Action::OpenUrl(url.clone()));
             }
         }
+    }
+}
+
+pub(super) fn album(app: &mut App, ui: &mut Ui, album: &crate::api::models::Album) {
+    if !app.free_web_player() {
+        return;
+    }
+    let Some(links) = &album.web_releases else {
+        return;
+    };
+    let palette = app.palette;
+    let locale = app.locale;
+    if !links.editions.is_empty() {
+        ui.add_space(12.0);
+        ui.collapsing(gettext(locale, "Other versions"), |ui| {
+            for release in &links.editions {
+                if theme::link(ui, &release.name, theme::regular(14.0), palette.text).clicked() {
+                    app.actions
+                        .push(Action::Open(Page::Album(release.id.clone())));
+                }
+            }
+        });
+    }
+    let view = View::Merch(album.uri.clone());
+    match app.details.get(&view) {
+        None => app.actions.push(Action::ReadDetails(view)),
+        Some(entry) => {
+            let sheet = entry.sheet.clone();
+            if entry.failed {
+                widgets::error_row(
+                    ui,
+                    app,
+                    &gettext(locale, "Album merch"),
+                    Some(Page::Details(view)),
+                );
+            }
+            if let Some(sheet) = sheet
+                && !sheet.rows.is_empty()
+            {
+                widgets::shelf(
+                    ui,
+                    &palette,
+                    locale,
+                    "album-merch",
+                    &gettext(locale, "Album merch"),
+                    |ui| {
+                        for row in &sheet.rows {
+                            render(app, ui, row);
+                        }
+                    },
+                );
+            }
+        }
+    }
+    if !links.more.is_empty() {
+        widgets::shelf(
+            ui,
+            &palette,
+            locale,
+            "album-more-by",
+            &gettext(locale, "More by this artist"),
+            |ui| {
+                for release in &links.more {
+                    let image = crate::api::models::pick_image(
+                        &release.images,
+                        app.art_px(widgets::CARD_ART),
+                    );
+                    if widgets::card(
+                        ui,
+                        app,
+                        image,
+                        &release.name,
+                        release.year().unwrap_or_default(),
+                        widgets::CardCover::default(),
+                    )
+                    .clicked
+                    {
+                        app.actions
+                            .push(Action::Open(Page::Album(release.id.clone())));
+                    }
+                }
+            },
+        );
     }
 }

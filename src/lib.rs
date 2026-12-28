@@ -21,6 +21,7 @@ pub mod emoji;
 pub mod eq;
 pub mod free_access;
 pub mod free_account;
+pub mod free_album_page;
 pub mod free_artist;
 pub mod free_books;
 #[cfg(free_helper)]

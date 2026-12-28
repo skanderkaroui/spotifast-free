@@ -19,6 +19,10 @@ other versions when selected. Versions use the album’s linked editions. When
 the title, position or artist does not match, the link opens the edition
 rather than guessing which song to show.
 
+On Free, the album read also supplies other editions and artist releases.
+The web player requests the album’s merchandise separately. Only links to
+Spotify’s shop open, in the browser. Spotifast does not handle purchases.
+
 On Spotify Free, **View credits** in a song’s menu (including the player bar)
 asks the signed-in web player for that song’s contributor roles and credit
 sources. Opening the dialog does not start playback or change the library.

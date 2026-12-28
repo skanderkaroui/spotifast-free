@@ -4837,3 +4837,11 @@ msgstr "Polecane wydania"
 #: src/ui/details.rs
 msgid "Other versions"
 msgstr "Inne wersje"
+
+#: src/ui/details.rs
+msgid "Album merch"
+msgstr "Gadżety z albumu"
+
+#: src/ui/details.rs
+msgid "More by this artist"
+msgstr "Więcej tego wykonawcy"

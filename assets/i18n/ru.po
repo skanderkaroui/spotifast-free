@@ -4833,3 +4833,11 @@ msgstr "Рекомендуемые релизы"
 #: src/ui/details.rs
 msgid "Other versions"
 msgstr "Другие версии"
+
+#: src/ui/details.rs
+msgid "Album merch"
+msgstr "Мерч альбома"
+
+#: src/ui/details.rs
+msgid "More by this artist"
+msgstr "Ещё от этого исполнителя"

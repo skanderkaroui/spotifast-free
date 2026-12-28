@@ -10,6 +10,7 @@ pub enum View {
     Events(Events),
     Chart(String),
     Song(String),
+    Merch(String),
     SimilarSongs(String),
     Releases(String),
     Versions { album: String, track: String },
@@ -34,6 +35,12 @@ pub enum Row {
         page: Page,
     },
     Tickets(String),
+    Product {
+        title: String,
+        price: String,
+        image: Option<String>,
+        url: String,
+    },
 }
 
 #[derive(Debug, Default)]
@@ -115,6 +122,9 @@ pub async fn read(reader: &crate::web_player::Reader, view: &View) -> ApiResult<
             crate::free_concerts::parse(events, &read(crate::free_concerts::query(events)).await?)
         }
         View::Chart(uri) => crate::free_charts::parse(&read(crate::free_charts::query(uri)).await?),
+        View::Merch(uri) => {
+            crate::free_album_page::merch(&read(crate::free_album_page::merch_query(uri)).await?)
+        }
         View::Song(uri) => songs::song(&read(songs::song_query(uri)).await?),
         View::SimilarSongs(uri) => {
             songs::recommendations(&read(songs::similar_query(uri)).await?, false)

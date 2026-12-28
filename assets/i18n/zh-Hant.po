@@ -4645,3 +4645,11 @@ msgstr "推薦發行作品"
 #: src/ui/details.rs
 msgid "Other versions"
 msgstr "其他版本"
+
+#: src/ui/details.rs
+msgid "Album merch"
+msgstr "專輯周邊"
+
+#: src/ui/details.rs
+msgid "More by this artist"
+msgstr "此藝人的更多作品"
