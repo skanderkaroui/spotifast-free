@@ -75,7 +75,9 @@ jobs:
             conflicts=$(git diff --name-only --diff-filter=U | sed 's/^/- `/; s/$/`/')
             # A merge that went through but left a rename unapplied reports
             # the check's findings instead of conflicting files.
-            [ -n "$conflicts" ] || conflicts=$(python3 .github/scripts/fork-rename.py check | sed 's/^/- /')
+            if [ -z "$conflicts" ]; then
+              conflicts=$({ python3 .github/scripts/fork-rename.py check || test "$?" = 1; } | sed 's/^/- /')
+            fi
             git merge --abort 2>/dev/null || true
             title="Upstream Spotifast $head conflicts with the fork"
             if gh issue list --state open --search "in:title \"$title\"" --json number --jq 'length' | grep -qx 0; then
