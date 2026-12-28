@@ -4563,6 +4563,3 @@ msgstr "Nessuna novità dai creator che segui."
 
 msgid "No results"
 msgstr "Nessun risultato"
-
-msgid "Browse all"
-msgstr "Sfoglia tutto"

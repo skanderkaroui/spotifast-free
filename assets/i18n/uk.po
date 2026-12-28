@@ -4587,6 +4587,3 @@ msgstr "Немає нових релізів від авторів, за яки�
 
 msgid "No results"
 msgstr "Немає результатів"
-
-msgid "Browse all"
-msgstr "Переглянути все"

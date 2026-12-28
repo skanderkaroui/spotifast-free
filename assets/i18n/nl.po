@@ -4559,6 +4559,3 @@ msgstr "Er zijn geen nieuwe releases van de makers die je volgt."
 
 msgid "No results"
 msgstr "Geen resultaten"
-
-msgid "Browse all"
-msgstr "Alles doorbladeren"

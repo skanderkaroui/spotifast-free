@@ -4574,6 +4574,3 @@ msgstr "У авторов, на которых вы подписаны, нет �
 
 msgid "No results"
 msgstr "Нет результатов"
-
-msgid "Browse all"
-msgstr "Смотреть все"

@@ -4584,6 +4584,3 @@ msgstr "Keine neuen Veröffentlichungen von den Creatorn, denen du folgst."
 
 msgid "No results"
 msgstr "Keine Ergebnisse"
-
-msgid "Browse all"
-msgstr "Alles durchsuchen"

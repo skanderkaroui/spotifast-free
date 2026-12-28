@@ -4533,6 +4533,3 @@ msgstr "フォロー中のクリエイターの新着作品はありません。
 
 msgid "No results"
 msgstr "検索結果はありません"
-
-msgid "Browse all"
-msgstr "すべてのジャンル"

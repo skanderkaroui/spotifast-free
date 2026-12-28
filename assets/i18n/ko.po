@@ -4475,6 +4475,3 @@ msgstr "팔로우하는 크리에이터의 새 작품이 없습니다."
 
 msgid "No results"
 msgstr "검색 결과 없음"
-
-msgid "Browse all"
-msgstr "모두 둘러보기"

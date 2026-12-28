@@ -4578,6 +4578,3 @@ msgstr "Brak nowych wydań od twórców, których obserwujesz."
 
 msgid "No results"
 msgstr "Brak wyników"
-
-msgid "Browse all"
-msgstr "Przeglądaj wszystko"

@@ -4597,6 +4597,3 @@ msgstr "Aucune nouveauté des créateurs que vous suivez."
 
 msgid "No results"
 msgstr "Aucun résultat"
-
-msgid "Browse all"
-msgstr "Tout parcourir"

@@ -4547,6 +4547,3 @@ msgstr "Nenhum lançamento dos criadores que você segue."
 
 msgid "No results"
 msgstr "Nenhum resultado"
-
-msgid "Browse all"
-msgstr "Navegar por todas as seções"

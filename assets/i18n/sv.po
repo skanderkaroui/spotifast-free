@@ -4521,6 +4521,3 @@ msgstr "Inga nya släpp från de kreatörer du följer."
 
 msgid "No results"
 msgstr "Inga resultat"
-
-msgid "Browse all"
-msgstr "Utforska allt"

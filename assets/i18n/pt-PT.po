@@ -4562,6 +4562,3 @@ msgstr "Não há novos lançamentos dos criadores que segues."
 
 msgid "No results"
 msgstr "Sem resultados"
-
-msgid "Browse all"
-msgstr "Explorar tudo"

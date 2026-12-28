@@ -4380,6 +4380,3 @@ msgstr "你关注的创作者尚未发布新作品。"
 
 msgid "No results"
 msgstr "没有结果"
-
-msgid "Browse all"
-msgstr "浏览全部"

@@ -4472,9 +4472,6 @@ msgstr "Hiện tất cả"
 msgid "No results"
 msgstr "Không có kết quả"
 
-msgid "Browse all"
-msgstr "Duyệt xem tất cả"
-
 msgid "Listening history"
 msgstr "Lịch sử nghe"
 

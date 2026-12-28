@@ -4386,6 +4386,3 @@ msgstr "你追蹤的創作者尚未推出新作品。"
 
 msgid "No results"
 msgstr "沒有結果"
-
-msgid "Browse all"
-msgstr "瀏覽全部"

@@ -4545,6 +4545,3 @@ msgstr "Takip ettiğin içerik üreticilerinden yeni bir yayın yok."
 
 msgid "No results"
 msgstr "Sonuç bulunamadı"
-
-msgid "Browse all"
-msgstr "Tümüne göz at"
