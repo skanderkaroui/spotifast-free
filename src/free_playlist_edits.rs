@@ -1469,6 +1469,65 @@ mod tests {
         }
     }
 
+    fn ensure_private(runtime: &Runtime, reader: &Reader, account: &str, id: &str) -> Check {
+        use crate::free_access::{Change, Level};
+
+        let access = |change| {
+            let request = ApiRequest::PlaylistAccess {
+                id: id.into(),
+                generation: 1,
+                change,
+            };
+            match runtime.block_on(handle(reader, Some(account), &request)) {
+                Some(ApiResponse::PlaylistAccess {
+                    id: target,
+                    generation: 1,
+                    result: Ok((access, None)),
+                }) if target == id
+                    && access.admin
+                    && matches!(access.members.as_slice(), [owner] if owner.owner && owner.username == account) =>
+                {
+                    Ok(access.base)
+                }
+                _ => Err("could not verify sole ownership of scratch playlist"),
+            }
+        };
+        // The library flag only hides the playlist from the profile. A successful
+        // permission write may be optimistic, so require a fresh read before edits.
+        if access(Change::Read)? != Level::Blocked {
+            access(Change::Base(Level::Blocked))?;
+            if access(Change::Read)? != Level::Blocked {
+                return Err("scratch playlist is not private");
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn scratch_requires_a_private_readback_before_adding_songs() {
+        let public = include_str!("testdata/free/playlist-access.json");
+        let base = include_str!("testdata/free/playlist-base.json");
+        let private = public.replacen("VIEWER", "BLOCKED", 1);
+        for (last, confirmed) in [(public, false), (private.as_str(), true)] {
+            let (result, sent) = scripted(
+                &[
+                    (200, public),
+                    (200, public),
+                    (200, base),
+                    (200, "{}"),
+                    (200, "{}"),
+                    (200, &private),
+                    (200, last),
+                ],
+                |rt, reader| ensure_private(rt, reader, "owner", ID),
+            );
+            assert_eq!(result.is_ok(), confirmed);
+            assert_eq!(sent[3], published_query("owner", &playlist_uri(ID), false));
+            assert_eq!(sent[4]["playlistPermission"]["level"], "BLOCKED");
+            assert_eq!(sent[6], sent[0]);
+        }
+    }
+
     /// Live, signed in: edit only the new throwaway playlist and restore the library.
     #[test]
     #[ignore = "needs the helper signed in to Spotify; writes a scratch playlist"]
@@ -1507,6 +1566,7 @@ mod tests {
                 rand::random::<u128>()
             );
             let result = with_scratch(&runtime, &reader, &user.id, &before, &name, |id| {
+                ensure_private(&runtime, &reader, &user.id, id)?;
                 edit_scratch(&runtime, &reader, &user.id, id, &name)
             });
             if library(&runtime, &reader)? != before {
