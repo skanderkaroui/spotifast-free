@@ -26,10 +26,10 @@ reads a preview of up to ten public playlists and any public follower counts.
 Opening the public playlist count reads up to 200 playlists, as the web player does. Opening Followers or Following
 reads just that list, not the profiles of everyone in it. No permissions change.
 
-In the Free queue sidebar, **About the artist** under Now playing reads the
-current song’s lead artist when expanded. It shows the biography, monthly
-listeners, tour dates and merchandise Spotify supplies. **View credits** reads
-the current song’s credits. Neither control changes what plays next.
+In the Free queue sidebar, **View credits** sits under the current song, above
+**About the artist**. It works even if the song has no artist profile link.
+Expanding **About the artist** reads the lead artist’s biography, monthly
+listeners, tour dates and merchandise. Neither control changes what plays next.
 
 Free audiobook pages request chapter metadata in batches of 50 and show the
 access status Spotify returns. Chapters are read-only, even if the book header

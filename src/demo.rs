@@ -3536,6 +3536,34 @@ mod tests {
         app.backend.shutdown();
     }
 
+    #[cfg(all(feature = "demo", free_helper))]
+    #[test]
+    fn song_credits_stay_above_the_artist_disclosure() {
+        let (ctx, mut app) = accessible_app("now-artist-credits");
+        apply_flags(&mut app, None, Some("now-artist"));
+        let panel = crate::ui::queue::side_panel;
+        view_frame(&ctx, &mut app, vec![], panel);
+        let painted = view_frame(&ctx, &mut app, vec![], panel);
+        let credits = sidebar_text(&painted, "View credits");
+        let about = sidebar_text(&painted, "About the artist");
+        assert!(credits.bottom() <= about.top());
+
+        let queue = app.queue.get_mut().unwrap();
+        let Some(PlayableItem::Track(song)) = &mut queue.currently_playing else {
+            panic!("expected the demo song");
+        };
+        song.artists.clear();
+        let painted = view_frame(&ctx, &mut app, vec![], panel);
+        assert!(!painted.iter().any(|(text, _)| text == "About the artist"));
+        assert_eq!(
+            painted
+                .iter()
+                .filter(|(text, _)| text == "View credits")
+                .count(),
+            1
+        );
+    }
+
     #[test]
     fn translated_panel_states_keep_original_lyrics_and_failure_details() {
         use crate::i18n::{Locale, gettext};
