@@ -23,7 +23,19 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui, user: &str, tab: Tab) {
                 Tab::Followers => gettext(locale, "Followers"),
                 Tab::Following => gettext(locale, "Following"),
             };
-            theme::section_title(ui, &app.palette, &heading);
+            ui.horizontal(|ui| {
+                if tab == Tab::Overview {
+                    super::widgets::cover(
+                        ui,
+                        &app.palette,
+                        profile.image.as_deref(),
+                        80.0,
+                        40.0,
+                        theme::Icon::User,
+                    );
+                }
+                theme::section_title(ui, &app.palette, &heading);
+            });
             if tab == Tab::Overview {
                 ui.horizontal_wrapped(|ui| {
                     for (text, n, t) in [

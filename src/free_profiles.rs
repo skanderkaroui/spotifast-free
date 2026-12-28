@@ -28,6 +28,7 @@ pub fn valid_user(id: &str) -> bool {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Profile {
     pub name: String,
+    pub image: Option<String>,
     pub followers: Option<u64>,
     pub following: Option<u64>,
     pub rows: Vec<(String, Page)>,
@@ -74,6 +75,10 @@ pub fn parse(v: &serde_json::Value, user: &str, tab: Tab) -> Result<Profile, cra
                 return Err(crate::api::ApiError::Decode("missing profile".into()));
             }
             profile.name = v["name"].as_str().unwrap_or(user).into();
+            profile.image = v["image_url"]
+                .as_str()
+                .filter(|url| url.starts_with("https://i.scdn.co/image/"))
+                .map(str::to_owned);
             profile.followers = v["followers_count"].as_u64();
             profile.following = v["following_count"].as_u64();
             v["public_playlists"]
@@ -107,6 +112,26 @@ pub fn parse(v: &serde_json::Value, user: &str, tab: Tab) -> Result<Profile, cra
 mod tests {
     use super::*;
     use serde_json::{Value, json};
+    #[test]
+    fn profile_artwork_uses_only_spotify_images() {
+        let mut profile =
+            json!({"uri":"spotify:user:person", "image_url":"https://example.org/image/1"});
+        assert!(
+            parse(&profile, "person", Tab::Overview)
+                .unwrap()
+                .image
+                .is_none()
+        );
+        let url = "https://i.scdn.co/image/1";
+        profile["image_url"] = json!(url);
+        assert_eq!(
+            parse(&profile, "person", Tab::Overview)
+                .unwrap()
+                .image
+                .as_deref(),
+            Some(url)
+        );
+    }
     #[test]
     fn profile_and_social_rows_have_distinct_destinations() {
         let v: Value =
