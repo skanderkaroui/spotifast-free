@@ -70,6 +70,8 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                 }
                 Dialog::CreatePlaylist { .. } => create_playlist(app, ui),
                 Dialog::EditPlaylist { .. } => edit_playlist(app, ui),
+                Dialog::SharedWith(id) => super::playlist_access::shared_with(app, ui, &id),
+                Dialog::ConfirmPlaylistAccess { id, change } => super::playlist_access::confirm(app, ui, &id, change),
                 Dialog::ConfirmDeletePlaylist { id, name, owned } => {
                     theme::text(
                         ui,
@@ -263,7 +265,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
 }
 
 // Keep button rows content-sized when the shared modal area last held a taller dialog.
-fn buttons(ui: &mut egui::Ui, add_buttons: impl FnOnce(&mut egui::Ui)) {
+pub(super) fn buttons(ui: &mut egui::Ui, add_buttons: impl FnOnce(&mut egui::Ui)) {
     ui.allocate_ui_with_layout(
         egui::vec2(ui.available_width(), ui.spacing().interact_size.y),
         Layout::right_to_left(Align::Center),

@@ -4650,6 +4650,18 @@ msgstr "Xóa khỏi danh sách phát"
 msgid "Copy collaborator invite (7 days)"
 msgstr "Sao chép lời mời cộng tác (7 ngày)"
 
+msgid "Shared with"
+msgstr "Đã chia sẻ với"
+
+msgid "Invite collaborators"
+msgstr "Mời cộng tác viên"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "Chỉ những người được mời mới có quyền truy cập. Danh sách phát cũng sẽ bị gỡ khỏi hồ sơ của bạn."
+
+msgid "Anyone with the link will have access."
+msgstr "Bất kỳ ai có đường liên kết đều có quyền truy cập."
+
 msgid "Find more"
 msgstr "Tìm thêm"
 

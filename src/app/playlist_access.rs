@@ -65,6 +65,9 @@ impl App {
             Err(_) => {
                 state.data = before;
                 state.failed = true;
+                if !matches!(&self.dialog, Some(Dialog::SharedWith(open)) if open == &id) {
+                    self.toast_error(gettext(self.locale, "Could not update playlist access."));
+                }
             }
         }
     }

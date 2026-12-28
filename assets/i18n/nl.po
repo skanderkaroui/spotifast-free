@@ -4723,6 +4723,18 @@ msgstr "Uit playlist verwijderen"
 msgid "Copy collaborator invite (7 days)"
 msgstr "Uitnodiging voor samenwerking kopiëren (7 dagen)"
 
+msgid "Shared with"
+msgstr "Gedeeld met"
+
+msgid "Invite collaborators"
+msgstr "Medewerkers uitnodigen"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "Alleen uitgenodigde personen krijgen toegang. De playlist wordt ook van je profiel verwijderd."
+
+msgid "Anyone with the link will have access."
+msgstr "Iedereen met de link krijgt toegang."
+
 msgid "Find more"
 msgstr "Meer zoeken"
 

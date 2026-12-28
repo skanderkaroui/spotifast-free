@@ -621,7 +621,10 @@ append might already have succeeded.
 
 ## Playlist access on Free
 
-Opening **Playlist access** asks the web player for `playlistPermissions`.
+Opening **More** or **Shared with** on an editable or shared Free playlist
+asks the web player for `playlistPermissions` if the page has no answer yet.
+**Refresh** in **Shared with** requests a new answer. The playlist header's
+member links stay available while permissions load, but never grant edit rights.
 Only administrators can change access, and only to a level Spotify allows.
 After confirmation, the helper reads `/playlist-permission/v1/playlist/{id}/permission/base`
 and posts its revision and `BLOCKED` (private) or `VIEWER` (public) to the
@@ -634,7 +637,8 @@ new role to `permission/member/user/{username}`. Removing a member uses
 DELETE on that member instead. The client checks permissions again before
 writing and refreshes the list afterwards.
 
-Only **Copy collaborator invite (7 days)** asks for a permission grant.
+Opening **More → Invite collaborators** does not create a link. Only
+**Copy collaborator invite (7 days)** asks for a permission grant.
 When Spotify allows contributor invitations the helper posts a seven-day
 grant to `permission-grant`. The link goes to the clipboard, not the cache.
 

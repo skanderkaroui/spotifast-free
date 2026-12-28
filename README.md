@@ -60,12 +60,16 @@ every song and every ad itself, with its own DRM and restrictions.
 On editable Free playlists, **Recommended songs** appears below the songs.
 **Refresh** asks Spotify for another batch. **Add to playlist** adds only the chosen song.
 
-On your playlists, **Playlist access** changes who can open a link. Making a
-playlist private also takes it off your profile. **Show on profile** in the
-details editor controls only the profile listing. On shared playlists,
-**Playlist access** lists the creator, collaborators and listeners. If you
-manage the playlist, select a member’s role to change it or remove them.
-Copy a collaborator invitation there to share a link valid for seven days.
+On your playlists, choose **More → Make private** or **Make public** to
+change who can open a link. Making a playlist private also takes it off your
+profile. **Show on profile** in the details editor controls only the profile
+listing. **More → Invite collaborators** lets you copy a seven-day invite.
+
+Select **Collaborators** beside the playlist details to see **Shared with**,
+or choose **More → Shared with** if the playlist isn't shared yet. Select a
+name to open a profile. If you manage the playlist, select a member’s role
+to change it or remove them.
+
 At the end of an editable playlist, **Find more** searches for songs and
 episodes. Open an artist or album to browse its tracks, then choose **Add to playlist**.
 

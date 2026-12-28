@@ -4738,6 +4738,18 @@ msgstr "Удалить из плейлиста"
 msgid "Copy collaborator invite (7 days)"
 msgstr "Скопировать приглашение соавтору (7 дней)"
 
+msgid "Shared with"
+msgstr "У кого есть доступ"
+
+msgid "Invite collaborators"
+msgstr "Пригласить соавторов"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "Доступ будет только у приглашённых. Плейлист также исчезнет из вашего профиля."
+
+msgid "Anyone with the link will have access."
+msgstr "Доступ получат все, у кого есть ссылка."
+
 msgid "Find more"
 msgstr "Найти ещё"
 

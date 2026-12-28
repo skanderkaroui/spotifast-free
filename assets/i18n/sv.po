@@ -4685,6 +4685,18 @@ msgstr "Ta bort från spellista"
 msgid "Copy collaborator invite (7 days)"
 msgstr "Kopiera inbjudan till samarbete (7 dagar)"
 
+msgid "Shared with"
+msgstr "Delad med"
+
+msgid "Invite collaborators"
+msgstr "Bjud in medarbetare"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "Bara inbjudna personer får åtkomst. Spellistan tas också bort från din profil."
+
+msgid "Anyone with the link will have access."
+msgstr "Alla med länken får åtkomst."
+
 msgid "Find more"
 msgstr "Hitta mer"
 

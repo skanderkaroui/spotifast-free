@@ -4550,6 +4550,18 @@ msgstr "從播放清單移除"
 msgid "Copy collaborator invite (7 days)"
 msgstr "複製協作邀請（7 天）"
 
+msgid "Shared with"
+msgstr "分享對象"
+
+msgid "Invite collaborators"
+msgstr "邀請協作者"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "只有受邀的使用者可以存取。此播放清單也會從你的個人檔案移除。"
+
+msgid "Anyone with the link will have access."
+msgstr "任何取得連結的人都可以存取。"
+
 msgid "Find more"
 msgstr "尋找更多"
 

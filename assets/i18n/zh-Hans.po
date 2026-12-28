@@ -4544,6 +4544,18 @@ msgstr "从歌单移除"
 msgid "Copy collaborator invite (7 days)"
 msgstr "复制协作邀请（7 天）"
 
+msgid "Shared with"
+msgstr "共享对象"
+
+msgid "Invite collaborators"
+msgstr "邀请协作者"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "只有受邀用户才能访问。此歌单也会从你的个人资料中移除。"
+
+msgid "Anyone with the link will have access."
+msgstr "任何获得链接的人都可以访问。"
+
 msgid "Find more"
 msgstr "查找更多"
 

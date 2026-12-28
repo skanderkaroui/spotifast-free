@@ -4711,6 +4711,18 @@ msgstr "Remover da playlist"
 msgid "Copy collaborator invite (7 days)"
 msgstr "Copiar convite para colaborar (7 dias)"
 
+msgid "Shared with"
+msgstr "Compartilhada com"
+
+msgid "Invite collaborators"
+msgstr "Convidar colaboradores"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "Só as pessoas convidadas terão acesso. A playlist também será removida do seu perfil."
+
+msgid "Anyone with the link will have access."
+msgstr "Qualquer pessoa com o link terá acesso."
+
 msgid "Find more"
 msgstr "Encontrar mais"
 

@@ -98,6 +98,10 @@ pub(super) fn hero_images<'a>(
 }
 
 pub(super) fn hero(app: &mut App, ui: &mut egui::Ui, hero: Hero<'_>) {
+    hero_with_collaborators(app, ui, hero, None);
+}
+
+fn hero_with_collaborators(app: &mut App, ui: &mut egui::Ui, hero: Hero<'_>, shared: Option<&str>) {
     let palette = app.palette;
     let art = app.backend.art().clone();
     let softened = hero
@@ -233,6 +237,20 @@ pub(super) fn hero(app: &mut App, ui: &mut egui::Ui, hero: Hero<'_>) {
                         response.on_hover_text(tooltip);
                     }
                 }
+                if let Some(id) = shared {
+                    theme::text(ui, "•", theme::regular(13.5), palette.secondary);
+                    if theme::link(
+                        ui,
+                        gettext(app.locale, "Collaborators"),
+                        theme::semibold(13.5),
+                        palette.text,
+                    )
+                    .clicked()
+                    {
+                        app.actions
+                            .push(Action::ShowDialog(Dialog::SharedWith(id.into())));
+                    }
+                }
             });
         });
     });
@@ -339,6 +357,16 @@ pub fn actions_row(
     ui: &mut egui::Ui,
     actions: Actions<'_>,
     filter: Option<&mut String>,
+) {
+    actions_row_with_sharing(app, ui, actions, filter, None);
+}
+
+fn actions_row_with_sharing(
+    app: &mut App,
+    ui: &mut egui::Ui,
+    actions: Actions<'_>,
+    filter: Option<&mut String>,
+    sharing: Option<super::playlist_access::Sharing<'_>>,
 ) {
     let palette = app.palette;
     let locale = app.locale;
@@ -490,7 +518,10 @@ pub fn actions_row(
                 palette.text,
                 &gettext(locale, "More"),
             );
-            fastframe_ui::Menu::new().show(&more, |ui| {
+            let menu = fastframe_ui::Menu::new();
+            #[cfg(feature = "demo")]
+            let menu = menu.default_open(sharing.as_ref().is_some_and(|s| s.state.demo_menu));
+            menu.show(&more, |ui| {
                 if let Some(seed) = &actions.save_radio {
                     // As narrow as every other item menu.
                     ui.ui().set_min_width(200.0);
@@ -518,6 +549,9 @@ pub fn actions_row(
                         && uri.starts_with("spotify:playlist:")
                     {
                         widgets::add_to_playlist_menu(ui, app, widgets::PickerSource::Playlist(id));
+                        if let Some(sharing) = sharing {
+                            sharing.menu(app, ui, id);
+                        }
                     }
                     widgets::menu_separator(ui, &palette);
                     refresh_menu_item(app, ui, page, *loading);
@@ -3229,30 +3263,28 @@ pub fn playlist(app: &mut App, ui: &mut egui::Ui, id: &str) {
             // is no collaborative playlist anyone could add to.
             let collaborative =
                 playlist.collaborative || (made_together && !spotify_owned(owner_id));
-            playlist_hero(app, ui, playlist, images, byline, collaborative);
-            if app.free_web_player() && playlist.web_members.len() > 1 {
-                ui.collapsing(gettext(app.locale, "Collaborators"), |ui| {
-                    for member in &playlist.web_members {
-                        ui.horizontal(|ui| {
-                            if ui.link(&member.name).clicked() {
-                                app.actions.push(Action::Open(Page::Profile(
-                                    member.username.clone(),
-                                    crate::free_profiles::Tab::Overview,
-                                )))
-                            }
-                            if member.owner {
-                                ui.weak(gettext(app.locale, "Owner"));
-                            } else if member.contributor {
-                                ui.weak(gettext(app.locale, "Contributor"));
-                            }
-                        });
-                    }
+            let shared = collaborative
+                || page
+                    .access
+                    .data
+                    .as_ref()
+                    .map_or(playlist.web_members.len(), |data| data.members.len())
+                    > 1;
+            let sharing = (app.free_web_player() && (app.can_edit_playlist(playlist) || shared))
+                .then_some(super::playlist_access::Sharing {
+                    state: &page.access,
+                    in_byline: shared,
                 });
-            }
+            playlist_hero(
+                app,
+                ui,
+                playlist,
+                images,
+                byline,
+                collaborative,
+                sharing.as_ref(),
+            );
             let owned = playlist.owned_by(&user_id);
-            if app.free_web_player() && (app.can_edit_playlist(playlist) || collaborative) {
-                super::playlist_access::show(app, ui, id, &page.access);
-            }
             let saved = app.is_saved(&playlist.uri).unwrap_or(false);
             let needle = page.filter.trim().to_lowercase();
             let sort = app
@@ -3283,7 +3315,7 @@ pub fn playlist(app: &mut App, ui: &mut egui::Ui, id: &str) {
             if !app.network_reachable {
                 disabled_actions_row(app, ui, actions, Some(&mut page.filter));
             } else {
-                actions_row(app, ui, actions, Some(&mut page.filter));
+                actions_row_with_sharing(app, ui, actions, Some(&mut page.filter), sharing);
             }
             if page.items.base_offset > 0 && !page.filter.trim().is_empty() {
                 app.actions
@@ -3702,7 +3734,15 @@ fn playlist_loading_hero(app: &mut App, ui: &mut egui::Ui, playlist: &Playlist) 
     if count > 0 {
         byline.push((song_count(app.locale, count), None));
     }
-    playlist_hero(app, ui, playlist, images, byline, playlist.collaborative);
+    playlist_hero(
+        app,
+        ui,
+        playlist,
+        images,
+        byline,
+        playlist.collaborative,
+        None,
+    );
 }
 
 /// What a playlist's header calls it, as Spotify's own app does.
@@ -3728,6 +3768,7 @@ fn playlist_hero<'a>(
     images: HeroImages<'a>,
     byline: Vec<(String, Option<Page>)>,
     collaborative: bool,
+    sharing: Option<&super::playlist_access::Sharing<'_>>,
 ) {
     // The slot always shows: the official app draws the placeholder circle
     // as soon as the page opens, before (and instead of) a picture.
@@ -3743,14 +3784,28 @@ fn playlist_hero<'a>(
             None => Avatar::Placeholder,
         },
     );
-    hero(
+    // On Free a playlist can be public without being listed on its owner's profile.
+    let kind = if let Some(sharing) = sharing
+        && !collaborative
+    {
+        match &sharing.state.data {
+            Some(data) if data.base == crate::free_access::Level::Blocked => {
+                gettext(app.locale, "Private Playlist")
+            }
+            Some(_) => gettext(app.locale, "Public Playlist"),
+            None => gettext(app.locale, "Playlist"),
+        }
+    } else {
+        playlist_kind(app.locale, playlist, collaborative)
+    };
+    hero_with_collaborators(
         app,
         ui,
         Hero {
             images,
             album_uri: None,
             liked: false,
-            kind: playlist_kind(app.locale, playlist, collaborative),
+            kind,
             title: &playlist.name,
             description: playlist.description.clone(),
             byline,
@@ -3758,6 +3813,9 @@ fn playlist_hero<'a>(
             avatar,
             round: false,
         },
+        sharing
+            .filter(|s| s.in_byline)
+            .map(|_| playlist.id.as_str()),
     );
 }
 
@@ -7711,99 +7769,252 @@ mod tests {
     }
 
     #[cfg(all(free_helper, feature = "demo"))]
-    #[test]
-    fn shared_playlist_profiles_access_search_and_recommendations_act_independently() {
-        use crate::free_access::Change;
+    mod free_playlist {
+        use super::*;
+        use crate::free_access::{Change, Level};
         use crate::free_profiles::Tab;
-        use egui::accesskit::{Action as AccessibleAction, ActionRequest, TreeId};
+        use egui::accesskit::{Action as AccessibleAction, ActionRequest, TreeId, TreeUpdate};
 
-        let mut app = test_app();
-        crate::demo::populate(&mut app);
-        crate::demo::apply_flags(
-            &mut app,
-            None,
-            Some("playlist-access,find-more,recommended-songs,shared-members"),
-        );
-        app.locale = Locale::English;
-        app.network_reachable = true;
-        let page = app.playlist_pages.get_mut("pl1").unwrap();
-        page.playlist.get_mut().unwrap().collaborative = true;
+        struct View {
+            app: App,
+            ctx: egui::Context,
+            time: f64,
+            size: Vec2,
+        }
 
-        let ctx = egui::Context::default();
-        ctx.enable_accesskit();
-        theme::install(&ctx);
-        let mut time = 0.0;
-        let mut frame = |events| {
-            time += 0.5;
-            app.actions.clear();
-            let mut output = ctx.run_ui(
-                egui::RawInput {
-                    screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(1000.0, 1800.0))),
-                    time: Some(time),
-                    events,
-                    ..Default::default()
-                },
-                |ui| {
-                    egui::ScrollArea::vertical().show(ui, |ui| playlist(&mut app, ui, "pl1"));
-                },
-            );
-            output.textures_delta.clear();
-            // Inspect emitted actions only. Never dispatch a playlist edit.
-            (
-                output.platform_output.accesskit_update.unwrap(),
-                std::mem::take(&mut app.actions),
-            )
-        };
-        frame(vec![]);
-        let mut click = |label: &str, index: usize| {
-            let (tree, _) = frame(vec![]);
-            let mut controls: Vec<_> = tree
-                .nodes
+        impl View {
+            fn new(flags: &str) -> Self {
+                let mut app = test_app();
+                crate::demo::populate(&mut app);
+                crate::demo::apply_flags(&mut app, None, Some(flags));
+                app.locale = Locale::English;
+                app.network_reachable = true;
+                let page = app.playlist_pages.get_mut("pl1").unwrap();
+                page.playlist.get_mut().unwrap().collaborative = true;
+                let ctx = egui::Context::default();
+                ctx.enable_accesskit();
+                theme::install(&ctx);
+                Self {
+                    app,
+                    ctx,
+                    time: 0.0,
+                    size: vec2(1000.0, 1800.0),
+                }
+            }
+
+            fn frame(&mut self, events: Vec<egui::Event>) -> (TreeUpdate, Vec<Action>) {
+                self.time += 0.5;
+                self.app.actions.clear();
+                let mut output = self.ctx.run_ui(
+                    egui::RawInput {
+                        screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, self.size)),
+                        time: Some(self.time),
+                        events,
+                        ..Default::default()
+                    },
+                    |ui| {
+                        crate::ui::keys::handle(&mut self.app, ui.ctx());
+                        if self.app.dialog.is_none() {
+                            egui::ScrollArea::vertical()
+                                .show(ui, |ui| playlist(&mut self.app, ui, "pl1"));
+                        }
+                        crate::ui::dialogs::show(&mut self.app, ui.ctx());
+                    },
+                );
+                output.textures_delta.clear();
+                let actions = std::mem::take(&mut self.app.actions);
+                // Draw real dialogs, but never dispatch a playlist edit or network request.
+                for action in &actions {
+                    if matches!(action, Action::ShowDialog(_) | Action::CloseDialog) {
+                        self.app.apply(action.clone(), &self.ctx);
+                    }
+                }
+                (output.platform_output.accesskit_update.unwrap(), actions)
+            }
+
+            fn settled(&mut self) -> TreeUpdate {
+                self.frame(vec![]);
+                self.frame(vec![]).0
+            }
+
+            fn click(&mut self, label: &str, index: usize) -> Vec<Action> {
+                let tree = self.settled();
+                let mut controls: Vec<_> = tree
+                    .nodes
+                    .iter()
+                    .filter(|(_, node)| node.label() == Some(label))
+                    .collect();
+                controls.sort_by(|a, b| {
+                    a.1.bounds()
+                        .unwrap()
+                        .y0
+                        .total_cmp(&b.1.bounds().unwrap().y0)
+                });
+                let target_node = controls
+                    .get(index)
+                    .unwrap_or_else(|| panic!("missing {label} #{index}"))
+                    .0;
+                self.frame(vec![egui::Event::AccessKitActionRequest(ActionRequest {
+                    action: AccessibleAction::Click,
+                    target_tree: TreeId::ROOT,
+                    target_node,
+                    data: None,
+                })])
+                .1
+            }
+
+            fn key(&mut self, key: egui::Key) -> Vec<Action> {
+                self.frame(vec![egui::Event::Key {
+                    key,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers: egui::Modifiers::NONE,
+                }])
+                .1
+            }
+        }
+
+        fn has(tree: &TreeUpdate, label: &str) -> bool {
+            tree.nodes
                 .iter()
-                .filter(|(_, node)| node.label() == Some(label))
-                .collect();
-            controls.sort_by(|a, b| {
-                a.1.bounds()
-                    .unwrap()
-                    .y0
-                    .total_cmp(&b.1.bounds().unwrap().y0)
-            });
-            let target_node = controls
-                .get(index)
-                .unwrap_or_else(|| panic!("missing {label} #{index}"))
-                .0;
-            let (_, actions) = frame(vec![egui::Event::AccessKitActionRequest(ActionRequest {
-                action: AccessibleAction::Click,
-                target_tree: TreeId::ROOT,
-                target_node,
-                data: None,
-            })]);
-            actions
-        };
-        assert!(
-            matches!(click("Person 1", 0).as_slice(), [Action::Open(Page::Profile(user, Tab::Overview))] if user == "person1")
-        );
-        assert!(click("Collaborators", 0).is_empty());
-        assert!(
-            matches!(click("Person 2", 0).as_slice(), [Action::Open(Page::Profile(user, Tab::Overview))] if user == "person2")
-        );
-        assert!(
-            matches!(click("Refresh", 0).as_slice(), [Action::PlaylistAccess(id, Change::Read)] if id == "pl1")
-        );
-        assert!(
-            matches!(click("Refresh", 1).as_slice(), [Action::RequestRecommendedSongs(id)] if id == "pl1")
-        );
-        for (index, uri) in [
-            "spotify:track:track00000000000000003",
-            "spotify:episode:episode000000000000001",
-            "spotify:track:track00000000000000001",
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            assert!(matches!(click("Add to playlist", index).as_slice(),
-                [Action::AddToPlaylist { playlist_id, items, .. }]
-                if playlist_id == "pl1" && items.len() == 1 && items[0].uri() == uri));
+                .any(|(_, node)| node.label() == Some(label) || node.value() == Some(label))
+        }
+
+        #[test]
+        fn sharing_is_on_demand_and_privacy_requires_confirmation() {
+            let mut view = View::new("playlist-access,recommended-songs");
+            view.size = vec2(860.0, 640.0);
+            let closed = view.settled();
+            assert!(has(&closed, "Collaborators"));
+            for label in [
+                "Playlist access",
+                "Shared with",
+                "Sam",
+                "Make private",
+                "Invite collaborators",
+            ] {
+                assert!(!has(&closed, label), "unexpected {label}");
+            }
+            view.click("More", 0);
+            let menu = view.settled();
+            for label in ["Make private", "Invite collaborators", "Refresh"] {
+                let bounds = menu
+                    .nodes
+                    .iter()
+                    .find(|(_, node)| node.label() == Some(label))
+                    .and_then(|(_, node)| node.bounds())
+                    .unwrap_or_else(|| panic!("missing {label}"));
+                assert!(
+                    bounds.y0 >= 0.0 && bounds.y1 <= 640.0 && bounds.x1 <= 860.0,
+                    "{label}: {bounds:?}"
+                );
+            }
+            assert!(!has(&menu, "Shared with"));
+            assert!(
+                matches!(view.click("Make private", 0).as_slice(), [Action::ShowDialog(Dialog::ConfirmPlaylistAccess {id, change: Change::Base(Level::Blocked)})] if id == "pl1")
+            );
+            view.settled();
+            assert!(
+                view.key(egui::Key::Escape)
+                    .iter()
+                    .all(|a| matches!(a, Action::CloseDialog))
+            );
+            assert!(view.app.dialog.is_none());
+        }
+
+        #[test]
+        fn invite_discloses_expiry_before_requesting_the_link() {
+            let mut view = View::new("playlist-access,recommended-songs");
+            view.click("More", 0);
+            assert!(
+                matches!(view.click("Invite collaborators", 0).as_slice(), [Action::ShowDialog(Dialog::ConfirmPlaylistAccess {id, change: Change::Invite})] if id == "pl1")
+            );
+            assert!(
+                matches!(view.click("Copy collaborator invite (7 days)", 0).as_slice(), [Action::PlaylistAccess(id, Change::Invite), Action::CloseDialog] if id == "pl1")
+            );
+        }
+
+        #[test]
+        fn non_admin_cannot_invite_or_change_access() {
+            let mut view = View::new("playlist-access,recommended-songs");
+            view.app
+                .playlist_pages
+                .get_mut("pl1")
+                .unwrap()
+                .access
+                .data
+                .as_mut()
+                .unwrap()
+                .admin = false;
+            view.click("More", 0);
+            let menu = view.settled();
+            assert!(has(&menu, "Copy link"));
+            for label in ["Make private", "Make public", "Invite collaborators"] {
+                assert!(!has(&menu, label));
+            }
+        }
+
+        #[test]
+        fn opening_shared_with_reads_permissions_and_keeps_profiles_on_failure() {
+            let mut view = View::new("shared-members,recommended-songs");
+            let (_, actions) = view.frame(vec![]);
+            assert!(
+                !actions
+                    .iter()
+                    .any(|a| matches!(a, Action::PlaylistAccess(..)))
+            );
+            view.click("Collaborators", 0);
+            let (_, actions) = view.frame(vec![]);
+            assert!(
+                actions
+                    .iter()
+                    .any(|a| matches!(a, Action::PlaylistAccess(id, Change::Read) if id == "pl1"))
+            );
+            view.app
+                .playlist_pages
+                .get_mut("pl1")
+                .unwrap()
+                .access
+                .failed = true;
+            let failed = view.settled();
+            assert!(has(&failed, "Could not update playlist access."));
+            assert!(
+                matches!(view.click("Person 2", 0).as_slice(), [Action::CloseDialog, Action::Open(Page::Profile(user, Tab::Overview))] if user == "person2")
+            );
+        }
+
+        #[test]
+        fn shared_playlist_profiles_access_search_and_recommendations_act_independently() {
+            let mut view = View::new("playlist-access,find-more,recommended-songs,shared-members");
+            assert!(
+                matches!(view.click("Person 1", 0).as_slice(), [Action::Open(Page::Profile(user, Tab::Overview))] if user == "person1")
+            );
+            assert!(
+                matches!(view.click("Collaborators", 0).as_slice(), [Action::ShowDialog(Dialog::SharedWith(id))] if id == "pl1")
+            );
+            assert!(has(&view.settled(), "Shared with"));
+            assert!(
+                matches!(view.click("Refresh", 0).as_slice(), [Action::PlaylistAccess(id, Change::Read)] if id == "pl1")
+            );
+            assert!(
+                matches!(view.click("Person 2", 0).as_slice(), [Action::CloseDialog, Action::Open(Page::Profile(user, Tab::Overview))] if user == "person2")
+            );
+            assert!(
+                matches!(view.click("Refresh", 0).as_slice(), [Action::RequestRecommendedSongs(id)] if id == "pl1")
+            );
+            for (index, uri) in [
+                "spotify:track:track00000000000000003",
+                "spotify:episode:episode000000000000001",
+                "spotify:track:track00000000000000001",
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                assert!(matches!(view.click("Add to playlist", index).as_slice(),
+                    [Action::AddToPlaylist { playlist_id, items, .. }]
+                    if playlist_id == "pl1" && items.len() == 1 && items[0].uri() == uri));
+            }
         }
     }
 

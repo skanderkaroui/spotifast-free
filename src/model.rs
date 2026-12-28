@@ -1275,6 +1275,11 @@ pub struct DragEntry {
 
 #[derive(Clone, Debug)]
 pub enum Dialog {
+    SharedWith(String),
+    ConfirmPlaylistAccess {
+        id: String,
+        change: crate::free_access::Change,
+    },
     Credits {
         uri: String,
         title: String,

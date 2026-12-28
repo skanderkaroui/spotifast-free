@@ -4709,6 +4709,18 @@ msgstr "Çalma listesinden kaldır"
 msgid "Copy collaborator invite (7 days)"
 msgstr "İş birliği davetini kopyala (7 gün)"
 
+msgid "Shared with"
+msgstr "Paylaşılan kişiler"
+
+msgid "Invite collaborators"
+msgstr "Ortak çalışanları davet et"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "Yalnızca davet edilen kişiler erişebilir. Çalma listesi profilinden de kaldırılır."
+
+msgid "Anyone with the link will have access."
+msgstr "Bağlantıya sahip herkes erişebilir."
+
 msgid "Find more"
 msgstr "Daha fazla bul"
 

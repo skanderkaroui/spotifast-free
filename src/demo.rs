@@ -1603,7 +1603,7 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                     Some(("/home/you/Music".into(), std::sync::Arc::new(uris.into())));
             }
             #[cfg(free_helper)]
-            "find-more" | "playlist-access" => {
+            "find-more" | "playlist-access" | "playlist-more" | "shared-with" => {
                 app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
                 app.open(Page::Playlist("pl1".into()));
                 if let Some(page) = app.playlist_pages.get_mut("pl1") {
@@ -1624,6 +1624,10 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                         );
                     } else {
                         use crate::free_access::{Access, Level, Member};
+                        page.access.demo_menu = surface == "playlist-more";
+                        if surface == "shared-with" {
+                            app.dialog = Some(Dialog::SharedWith("pl1".into()));
+                        }
                         page.access.data = Some(Access {
                             admin: true,
                             base: Level::Viewer,
@@ -1639,7 +1643,7 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                                     username: "sam".into(),
                                     name: "Sam".into(),
                                     owner: false,
-                                    level: Level::Viewer,
+                                    level: Level::Contributor,
                                 },
                             ],
                         });
@@ -1778,14 +1782,18 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 let body =
                     serde_json::from_str(include_str!("testdata/free/playlist-members.json"))
                         .expect("recorded members");
-                if let Some(playlist) = app
-                    .playlist_pages
-                    .get_mut("pl1")
-                    .and_then(|page| page.playlist.get_mut())
+                if let Some(page) = app.playlist_pages.get_mut("pl1")
+                    && let Some(playlist) = page.playlist.get_mut()
                 {
                     let members = crate::free_reads::playlist(&body).unwrap().web_members;
                     playlist.owner.id = Some(members[0].username.clone());
                     playlist.owner.display_name = Some(members[0].name.clone());
+                    if let Some(access) = &mut page.access.data {
+                        for (member, source) in access.members.iter_mut().zip(&members) {
+                            member.username.clone_from(&source.username);
+                            member.name.clone_from(&source.name);
+                        }
+                    }
                     playlist.web_members = members;
                 }
             }

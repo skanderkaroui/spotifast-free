@@ -4697,6 +4697,18 @@ msgstr "プレイリストから削除"
 msgid "Copy collaborator invite (7 days)"
 msgstr "コラボへの招待をコピー（7日間）"
 
+msgid "Shared with"
+msgstr "共有相手"
+
+msgid "Invite collaborators"
+msgstr "共同編集者を招待"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "招待された人だけがアクセスできます。このプレイリストはプロフィールからも削除されます。"
+
+msgid "Anyone with the link will have access."
+msgstr "リンクを知っている人なら誰でもアクセスできます。"
+
 msgid "Find more"
 msgstr "さらに検索"
 
