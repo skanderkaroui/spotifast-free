@@ -4579,3 +4579,9 @@ msgstr "在個人檔案顯示粉絲和追蹤名單"
 
 msgid "Show published playlists on my profile"
 msgstr "在個人檔案顯示已發佈的播放清單"
+
+msgid "Exclude from your taste profile"
+msgstr "從品味檔案排除"
+
+msgid "Include in your taste profile"
+msgstr "納入品味檔案"

@@ -4738,3 +4738,9 @@ msgstr "Profilimde takipçilerimi ve takip ettiklerimi göster"
 
 msgid "Show published playlists on my profile"
 msgstr "Profilimde yayınlanan çalma listelerini göster"
+
+msgid "Exclude from your taste profile"
+msgstr "Zevk profilinden çıkar"
+
+msgid "Include in your taste profile"
+msgstr "Zevk profiline ekle"

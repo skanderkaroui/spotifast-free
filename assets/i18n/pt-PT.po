@@ -4755,3 +4755,9 @@ msgstr "Mostrar seguidores e quem sigo no meu perfil"
 
 msgid "Show published playlists on my profile"
 msgstr "Mostrar playlists publicadas no meu perfil"
+
+msgid "Exclude from your taste profile"
+msgstr "Excluir do teu perfil de gostos"
+
+msgid "Include in your taste profile"
+msgstr "Incluir no teu perfil de gostos"

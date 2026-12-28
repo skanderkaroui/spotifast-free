@@ -4573,3 +4573,9 @@ msgstr "在个人资料中显示粉丝和关注列表"
 
 msgid "Show published playlists on my profile"
 msgstr "在个人资料中显示已发布的歌单"
+
+msgid "Exclude from your taste profile"
+msgstr "从品味档案中排除"
+
+msgid "Include in your taste profile"
+msgstr "包含在品味档案中"

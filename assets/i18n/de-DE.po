@@ -4777,3 +4777,9 @@ msgstr "Follower und gefolgte Personen in meinem Profil anzeigen"
 
 msgid "Show published playlists on my profile"
 msgstr "Veröffentlichte Playlists in meinem Profil anzeigen"
+
+msgid "Exclude from your taste profile"
+msgstr "Aus deinem Geschmacksprofil ausschließen"
+
+msgid "Include in your taste profile"
+msgstr "In dein Geschmacksprofil aufnehmen"

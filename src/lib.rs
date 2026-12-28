@@ -50,6 +50,7 @@ pub mod free_reads;
 mod free_recommendations;
 #[cfg(free_helper)]
 mod free_releases;
+pub mod free_taste;
 pub mod history;
 pub mod http;
 #[cfg(target_os = "linux")]

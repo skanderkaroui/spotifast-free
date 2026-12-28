@@ -4684,3 +4684,9 @@ msgstr "Tampilkan pengikut dan yang diikuti di profil saya"
 
 msgid "Show published playlists on my profile"
 msgstr "Tampilkan playlist yang dipublikasikan di profil saya"
+
+msgid "Exclude from your taste profile"
+msgstr "Kecualikan dari profil seleramu"
+
+msgid "Include in your taste profile"
+msgstr "Sertakan dalam profil seleramu"

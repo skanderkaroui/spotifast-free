@@ -4790,3 +4790,9 @@ msgstr "Afficher mes abonnés et abonnements sur mon profil"
 
 msgid "Show published playlists on my profile"
 msgstr "Afficher mes playlists publiées sur mon profil"
+
+msgid "Exclude from your taste profile"
+msgstr "Exclure de votre profil de goûts"
+
+msgid "Include in your taste profile"
+msgstr "Inclure dans votre profil de goûts"

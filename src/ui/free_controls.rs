@@ -35,3 +35,38 @@ pub(super) fn person(app: &App, ui: &mut egui::Ui, user: &str) -> Option<Action>
         Some(Status::Reading | Status::Unavailable) => None,
     }
 }
+
+pub(super) fn taste(app: &mut App, ui: &mut fastframe_ui::MenuUi<'_>, uri: &str) {
+    if !app.free_web_player() || !crate::free_taste::supported(uri) {
+        return;
+    }
+    let key = Key::Taste(uri.to_owned());
+    let status = app.web_account.controls.status(&key);
+    let (text, target, enabled) = match status {
+        Some(Status::Ready(excluded) | Status::Saving(excluded)) => {
+            let text = if excluded {
+                gettext(app.locale, "Include in your taste profile")
+            } else {
+                gettext(app.locale, "Exclude from your taste profile")
+            };
+            (
+                text,
+                Some(!excluded),
+                matches!(status, Some(Status::Ready(_))),
+            )
+        }
+        Some(Status::Failed) => (gettext(app.locale, "Retry"), None, true),
+        Some(Status::Unavailable) => return,
+        None | Some(Status::Reading) => {
+            if status.is_none() {
+                app.actions
+                    .push(Action::FreeAccount(Request::Control(key.clone(), None)));
+            }
+            (gettext(app.locale, "Loading…"), None, false)
+        }
+    };
+    if super::widgets::menu_item_enabled(ui, &app.palette, None, &text, enabled) {
+        app.actions
+            .push(Action::FreeAccount(Request::Control(key, target)));
+    }
+}

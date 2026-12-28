@@ -1178,3 +1178,8 @@ and `isFollowingUsers` for the displayed user. Only the follow button sends
 `profile-privacy/v2/read-settings`. A switch sends only its own field mask to
 `store-settings`, then checks the result. Locked settings cannot be changed.
 The playlist switch affects the profile, not an individual playlist's access.
+
+Opening a song or playlist menu on Free checks that one URI in the
+`ignoreinrecs` set through `collection/v2/contains`. Only choosing **Exclude
+from your taste profile** or **Include in your taste profile** sends a
+single-item `collection/v2/write`, followed by a membership check.

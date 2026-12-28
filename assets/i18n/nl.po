@@ -4752,3 +4752,9 @@ msgstr "Volgers en wie ik volg op mijn profiel tonen"
 
 msgid "Show published playlists on my profile"
 msgstr "Gepubliceerde playlists op mijn profiel tonen"
+
+msgid "Exclude from your taste profile"
+msgstr "Uitsluiten van je smaakprofiel"
+
+msgid "Include in your taste profile"
+msgstr "Opnemen in je smaakprofiel"

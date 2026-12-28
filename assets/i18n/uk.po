@@ -4780,3 +4780,9 @@ msgstr "Показувати підписників і підписки в пр�
 
 msgid "Show published playlists on my profile"
 msgstr "Показувати опубліковані плейлісти в профілі"
+
+msgid "Exclude from your taste profile"
+msgstr "Виключити з профілю смаків"
+
+msgid "Include in your taste profile"
+msgstr "Додати до профілю смаків"

@@ -4771,3 +4771,9 @@ msgstr "Pokaż na profilu obserwujących i obserwowane osoby"
 
 msgid "Show published playlists on my profile"
 msgstr "Pokaż opublikowane playlisty na moim profilu"
+
+msgid "Exclude from your taste profile"
+msgstr "Wyklucz z profilu gustu"
+
+msgid "Include in your taste profile"
+msgstr "Uwzględnij w profilu gustu"

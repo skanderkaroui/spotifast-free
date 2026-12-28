@@ -549,6 +549,11 @@ for (const name of fixtureNames) {
   let refuse = true;
   const fetchFake = async (input, init = {}) => {
     const url = typeof input === 'string' ? input : input.url;
+    if (url.includes('/collection/v2/')) {
+      assert.equal(init.method, 'POST');
+      asked.push({ url, body: JSON.parse(init.body) });
+      return { ok: true, status: 200, text: async () => '{"found":[false]}' };
+    }
     if (url.includes('/profile-privacy/')) {
       assert.equal(init.method, 'POST');
       asked.push({ url, bytes: Array.from(init.body) });
@@ -588,6 +593,16 @@ for (const name of fixtureNames) {
   assert.equal(answers[0].status, 200);
   assert.equal(JSON.parse(answers[0].body).data.me.profile.username, 'u');
   assert.ok(!JSON.stringify(answers).includes('Bearer'), 'the sign-in never leaves the page');
+  for (const kind of ['playlist', 'track']) {
+    const uri = `spotify:${kind}:${'a'.repeat(22)}`;
+    for (const exclude of [undefined, true, false, 0, 1]) {
+      await page.window.__spotifastQuery(11, { taste: { username: 'abc', uri, exclude } });
+      assert.equal(asked.at(-1).url, `https://spclient.wg.spotify.com/collection/v2/${exclude === undefined ? 'contains' : 'write'}`);
+      assert.deepEqual(asked.at(-1).body, { username: 'abc', set: 'ignoreinrecs', items: [exclude === false || exclude === 0 ? { uri, is_removed: true } : { uri }] });
+    }
+  }
+  await page.window.__spotifastQuery(12, { taste: { username: 'abc', uri: 'spotify:artist:a', exclude: true } });
+  assert.equal(out.at(-1).status, 400);
   await page.window.__spotifastQuery(8, { profilePrivacy: { username: 'abc' } });
   assert.equal(asked.at(-1).url, 'https://spclient.wg.spotify.com/profile-privacy/v2/read-settings');
   assert.deepEqual(asked.at(-1).bytes, [10, 3, 97, 98, 99]);

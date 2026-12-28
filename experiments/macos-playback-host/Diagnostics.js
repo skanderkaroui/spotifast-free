@@ -586,6 +586,18 @@
       body: Uint8Array.from(bytes),
     };
   };
+  // The add/remove identifiers in the bundle both POST to /write.
+  // Missing exclude means read only, never a default write.
+  const tasteProfile = ({ username, uri, exclude }) => {
+    if (typeof username !== 'string' || !USERNAME.test(username) || typeof uri !== 'string'
+      || !/^spotify:(playlist|track):[A-Za-z0-9]{22}$/.test(uri)) return null;
+    const write = exclude !== undefined;
+    if (write && ![true, false, 1, 0].includes(exclude)) return null;
+    return {
+      url: `https://spclient.wg.spotify.com/collection/v2/${write ? 'write' : 'contains'}`,
+      body: { username, set: 'ignoreinrecs', items: [write && !exclude ? { uri, is_removed: true } : { uri }] },
+    };
+  };
   const getRoutes = {
     // The account's recently played contexts (REA: recently-played/v3).
     recentlyPlayed: (recent) => (recent && typeof recent === 'object' && USERNAME.test(recent.username ?? '')
@@ -662,12 +674,14 @@
         if (changes && !changesTarget) return post('query', { id, status: 400, body: 'refused: not a playlist change' });
         const privacy = query?.profilePrivacy && profilePrivacy(query.profilePrivacy);
         if (query?.profilePrivacy && !privacy) return post('query', { id, status: 400, body: 'refused: invalid profile setting' });
+        const taste = query?.taste && tasteProfile(query.taste);
+        if (query?.taste && !taste) return post('query', { id, status: 400, body: 'refused: invalid taste item' });
         const extender = query?.playlistExtender;
         if (extender && (!/^spotify:playlist:[A-Za-z0-9]{22}$/.test(extender.playlistURI) || extender.numResults !== 20 || !Array.isArray(extender.trackSkipIDs) || extender.trackSkipIDs.length > 20 || !extender.trackSkipIDs.every(id => typeof id === 'string' && /^[A-Za-z0-9]{22}$/.test(id)))) {
           return post('query', { id, status: 400, body: 'refused: invalid playlist recommendations' });
         }
-        const target = privacy?.url ?? getTarget ?? changesTarget ?? (extender ? 'https://spclient.wg.spotify.com/playlistextender/extendp/' : query?.collection ? COLLECTION : PATHFINDER);
-        const body = changes ? changes.body : extender ? { playlistURI: extender.playlistURI, trackSkipIDs: extender.trackSkipIDs, numResults: 20 } : query?.collection ? { ...query.collection } : query;
+        const target = privacy?.url ?? taste?.url ?? getTarget ?? changesTarget ?? (extender ? 'https://spclient.wg.spotify.com/playlistextender/extendp/' : query?.collection ? COLLECTION : PATHFINDER);
+        const body = taste ? taste.body : changes ? changes.body : extender ? { playlistURI: extender.playlistURI, trackSkipIDs: extender.trackSkipIDs, numResults: 20 } : query?.collection ? { ...query.collection } : query;
         const permission = query?.playlistPermission && playlistPermission(query.playlistPermission);
         if (query?.playlistPermission && !permission) return post('query', { id, status: 400, body: 'invalid permission' });
         const response = permission ? await pageFetch(permission.url, {
@@ -681,6 +695,9 @@
           const renewed = Date.now() + 5000;
           while (connect.auth.authorization === used && Date.now() < renewed) await sleep(200);
           continue;
+        }
+        if (taste && query.taste.exclude !== undefined && response.ok) {
+          return post('query', { id, status: response.status, body: '{}' });
         }
         if (privacy) {
           const bytes = response.ok ? Array.from(new Uint8Array(await response.arrayBuffer())) : [];

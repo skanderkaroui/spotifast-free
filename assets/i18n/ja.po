@@ -4726,3 +4726,9 @@ msgstr "プロフィールにフォロワーとフォロー中のユーザーを
 
 msgid "Show published playlists on my profile"
 msgstr "プロフィールに公開したプレイリストを表示"
+
+msgid "Exclude from your taste profile"
+msgstr "テイストプロフィールから除外"
+
+msgid "Include in your taste profile"
+msgstr "テイストプロフィールに含める"

@@ -5,6 +5,7 @@ use std::collections::HashMap;
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Key {
     Person(String),
+    Taste(String),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -134,6 +135,7 @@ mod wire {
         target: Option<bool>,
     ) -> Result<Status, ApiError> {
         match key {
+            Key::Taste(uri) => crate::free_taste::handle(reader, account, uri, target).await,
             Key::Person(user) => {
                 if !valid_person(user)
                     || user == account

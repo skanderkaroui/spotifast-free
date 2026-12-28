@@ -4714,3 +4714,9 @@ msgstr "Visa följare och vilka jag följer i min profil"
 
 msgid "Show published playlists on my profile"
 msgstr "Visa publicerade spellistor i min profil"
+
+msgid "Exclude from your taste profile"
+msgstr "Uteslut från din smakprofil"
+
+msgid "Include in your taste profile"
+msgstr "Inkludera i din smakprofil"
