@@ -28,6 +28,11 @@ chapter times come from Spotify, with titles from matching timestamps in
 the description. Opening **More like this** requests related episodes.
 None of these reads starts playback or changes listening progress.
 
+**Your updates** in the account menu reads up to 20 notifications at a time.
+It is separate from the **What’s New** feed of releases by creators you follow.
+Opening a linked page or leaving the list never marks an update as read.
+Spotifast only asks for older notifications when you choose **Load more**.
+
 On Spotify Free, **View credits** in a song’s menu (including the player bar)
 asks the signed-in web player for that song’s contributor roles and credit
 sources. Opening the dialog does not start playback or change the library.

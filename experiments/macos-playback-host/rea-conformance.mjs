@@ -171,6 +171,7 @@ const pathEvidence = {
   '/connect-state/v1/connect/volume/from/*/to/*': [/@webgate\/connect-state"/, /`connect\/\$\{\w\}`/, /_sendConnectCommand\("volume"/],
   '/connect-state/v1/cluster': [/connect-state\\\/v1\\\/cluster/, /\/v1\/cluster[`?]/],
   '/melody/v1/time': ['@webgate/melody/v1/time'],
+  '/gander/v2/GetNotifications': ['/gander/v2`', '.withoutMarket().withMethod("GET").withPath(`/GetNotifications?', 'locale:"",limit:"20"'],
   '/podcast-charts-service/v2/charts/hubs': ['/podcast-charts-service/v2/charts/hubs`', 'usePodcastV3Charts:"true"', 'page_uri:'],
   '/user-profile-view/v3/profile/*': ['/user-profile-view/v3`', /path:`\/profile\/\$\{encodeURIComponent\(/, /playlist_limit:\w,artist_limit:\w,episode_limit:\w/],
   '/recently-played/v3/user/*/recently-played': ['/recently-played/v3`', /withPath\(`\/user\/\$\{encodeURIComponent\(\w\)\}\/recently-played`\)/],

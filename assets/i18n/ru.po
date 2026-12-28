@@ -4849,3 +4849,11 @@ msgstr "Об эпизоде"
 #: src/ui/details.rs
 msgid "Podcast chapters"
 msgstr "Главы подкаста"
+
+#: src/ui/details.rs
+msgid "Your updates"
+msgstr "Ваши уведомления"
+
+#: src/ui/details.rs
+msgid "You're all caught up"
+msgstr "Новых уведомлений нет"

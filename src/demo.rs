@@ -1202,6 +1202,17 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 crate::free_details::demo(app, crate::free_details::View::Events(view), sheet);
             }
             #[cfg(free_helper)]
+            "free-updates" => {
+                let body =
+                    serde_json::from_str(include_str!("testdata/free/notifications.json")).unwrap();
+                let sheet = crate::free_notifications::parse(&body, "").unwrap();
+                crate::free_details::demo(
+                    app,
+                    crate::free_details::View::Notifications(String::new()),
+                    sheet,
+                );
+            }
+            #[cfg(free_helper)]
             "free-episode" => {
                 let body: serde_json::Value =
                     serde_json::from_str(include_str!("testdata/free/episode-detail.json"))

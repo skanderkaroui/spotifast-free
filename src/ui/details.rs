@@ -31,6 +31,16 @@ pub(super) fn menu(app: &mut App, ui: &mut fastframe_ui::MenuUi<'_>) {
             "spotify:podcastcharts:regions".into(),
         ))));
     }
+    if widgets::menu_item(
+        ui,
+        &app.palette,
+        Some(Icon::Info),
+        &gettext(app.locale, "Your updates"),
+    ) {
+        let page = Page::Details(View::Notifications(String::new()));
+        app.actions.push(Action::Open(page.clone()));
+        app.actions.push(Action::Reload(page));
+    }
     widgets::menu_separator(ui, &app.palette);
 }
 
@@ -74,6 +84,7 @@ fn title(locale: crate::i18n::Locale, view: &View) -> std::borrow::Cow<'static, 
     match view {
         View::Events(_) => gettext(locale, "Concerts"),
         View::Chart(_) => gettext(locale, "Podcast charts"),
+        View::Notifications(_) => gettext(locale, "Your updates"),
         View::Merch(_) => gettext(locale, "Album merch"),
         View::Episode(_) => gettext(locale, "Episode details"),
         View::Song(_) => gettext(locale, "Song info"),
@@ -148,13 +159,12 @@ pub(super) fn show(app: &mut App, ui: &mut Ui, view: View) {
         ui.label(&sheet.description);
     }
     if sheet.rows.is_empty() && sheet.description.is_empty() {
-        let empty = if !matches!(
-            view,
-            View::Events(Events::Tour(_) | Events::Concerts { .. })
-        ) {
-            gettext(locale, "No matches.")
-        } else {
-            gettext(locale, "No upcoming concerts")
+        let empty = match view {
+            View::Notifications(_) => gettext(locale, "You're all caught up"),
+            View::Events(Events::Tour(_) | Events::Concerts { .. }) => {
+                gettext(locale, "No upcoming concerts")
+            }
+            _ => gettext(locale, "No matches."),
         };
         theme::subtle(ui, &palette, &empty);
     }
@@ -189,9 +199,37 @@ fn render(app: &mut App, ui: &mut Ui, row: &Row) {
             });
         }
 
+        Row::Notice {
+            title,
+            date,
+            unread,
+            page,
+        } => {
+            ui.add_space(8.0);
+            let text = if *unread {
+                format!("●  {title}")
+            } else {
+                title.clone()
+            };
+            if let Some(page) = page {
+                if theme::link(ui, &text, theme::semibold(15.0), palette.text).clicked() {
+                    app.actions.push(Action::Open(page.clone()));
+                }
+            } else {
+                ui.label(text);
+            }
+            if !date.is_empty() {
+                theme::subtle(ui, &palette, date);
+            }
+        }
         Row::More(view) => {
             ui.add_space(8.0);
-            if theme::pill_button(ui, &palette, &title(app.locale, view), false).clicked() {
+            let label = if matches!(view, View::Notifications(_)) {
+                gettext(app.locale, "Load more")
+            } else {
+                title(app.locale, view)
+            };
+            if theme::pill_button(ui, &palette, &label, false).clicked() {
                 app.actions.push(Action::Open(Page::Details(view.clone())));
             }
         }

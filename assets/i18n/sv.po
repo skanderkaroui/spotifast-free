@@ -4796,3 +4796,11 @@ msgstr "Avsnittsinformation"
 #: src/ui/details.rs
 msgid "Podcast chapters"
 msgstr "Poddavsnittets kapitel"
+
+#: src/ui/details.rs
+msgid "Your updates"
+msgstr "Dina uppdateringar"
+
+#: src/ui/details.rs
+msgid "You're all caught up"
+msgstr "Du är helt uppdaterad"

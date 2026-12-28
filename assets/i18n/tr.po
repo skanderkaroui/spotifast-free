@@ -4820,3 +4820,11 @@ msgstr "Bölüm ayrıntıları"
 #: src/ui/details.rs
 msgid "Podcast chapters"
 msgstr "Podcast bölümleri"
+
+#: src/ui/details.rs
+msgid "Your updates"
+msgstr "Güncellemelerin"
+
+#: src/ui/details.rs
+msgid "You're all caught up"
+msgstr "Yeni bir bildirim yok"

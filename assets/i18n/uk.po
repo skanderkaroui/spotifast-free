@@ -4862,3 +4862,11 @@ msgstr "Відомості про епізод"
 #: src/ui/details.rs
 msgid "Podcast chapters"
 msgstr "Розділи подкасту"
+
+#: src/ui/details.rs
+msgid "Your updates"
+msgstr "Ваші сповіщення"
+
+#: src/ui/details.rs
+msgid "You're all caught up"
+msgstr "Нових сповіщень немає"

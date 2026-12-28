@@ -4838,3 +4838,11 @@ msgstr "Dettagli episodio"
 #: src/ui/details.rs
 msgid "Podcast chapters"
 msgstr "Capitoli del podcast"
+
+#: src/ui/details.rs
+msgid "Your updates"
+msgstr "I tuoi aggiornamenti"
+
+#: src/ui/details.rs
+msgid "You're all caught up"
+msgstr "Non ci sono altre novità"

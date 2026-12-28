@@ -4766,3 +4766,11 @@ msgstr "Detail episode"
 #: src/ui/details.rs
 msgid "Podcast chapters"
 msgstr "Bab podcast"
+
+#: src/ui/details.rs
+msgid "Your updates"
+msgstr "Pembaruanmu"
+
+#: src/ui/details.rs
+msgid "You're all caught up"
+msgstr "Tidak ada kabar baru"

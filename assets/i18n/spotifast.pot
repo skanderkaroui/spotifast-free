@@ -86,7 +86,7 @@ msgstr ""
 
 #: src/ui/sidebar.rs:1106 src/app.rs:11680 src/app.rs:11714 src/ui/keys.rs:328
 #: src/ui/keys.rs:468 src/ui/palette.rs:124 src/ui/curation.rs:27
-#: src/ui/details.rs:60
+#: src/ui/details.rs:70
 msgid "Search"
 msgstr ""
 
@@ -175,7 +175,7 @@ msgstr ""
 msgid "Nothing here yet."
 msgstr ""
 
-#: src/ui/sidebar.rs:1496 src/ui/curation.rs:62 src/ui/details.rs:155
+#: src/ui/sidebar.rs:1496 src/ui/curation.rs:62 src/ui/details.rs:167
 msgid "No matches."
 msgstr ""
 
@@ -475,7 +475,7 @@ msgid "Played songs appear here."
 msgstr ""
 
 #: src/ui/queue.rs:756 src/ui/artist.rs:252 src/ui/discovery.rs:383
-#: src/ui/curation.rs:147 src/ui/sidebar/spotify.rs:127
+#: src/ui/curation.rs:147 src/ui/sidebar/spotify.rs:127 src/ui/details.rs:228
 msgid "Load more"
 msgstr ""
 
@@ -2203,7 +2203,7 @@ msgid "Checking…"
 msgstr ""
 
 #: src/ui/settings.rs:2504 src/ui/collection.rs:1341 src/ui/collection.rs:1373
-#: src/ui/details.rs:111 src/ui/details.rs:139
+#: src/ui/details.rs:122 src/ui/details.rs:150
 msgid "Unavailable"
 msgstr ""
 
@@ -3262,7 +3262,7 @@ msgstr ""
 msgid "Playlist name"
 msgstr ""
 
-#: src/ui/dialogs.rs:583 src/ui/details.rs:178
+#: src/ui/dialogs.rs:583 src/ui/details.rs:188
 msgid "Description"
 msgstr ""
 
@@ -3874,7 +3874,7 @@ msgstr ""
 msgid "Follow podcast"
 msgstr ""
 
-#: src/ui/show.rs:391 src/ui/details.rs:173
+#: src/ui/show.rs:391 src/ui/details.rs:183
 msgid "Only for the podcast's subscribers"
 msgstr ""
 
@@ -4089,7 +4089,7 @@ msgid "Big window"
 msgstr ""
 
 #: src/ui/winamp/mod.rs:1041 src/ui/winamp/playlist.rs:748
-#: src/ui/winamp/playlist.rs:753 src/ui/details.rs:79
+#: src/ui/winamp/playlist.rs:753 src/ui/details.rs:90
 msgid "Song info"
 msgstr ""
 
@@ -4606,50 +4606,58 @@ msgstr ""
 msgid "Exclude from your taste profile"
 msgstr ""
 
-#: src/ui/details.rs:17 src/ui/details.rs:39 src/ui/details.rs:75
+#: src/ui/details.rs:17 src/ui/details.rs:49 src/ui/details.rs:85
 msgid "Concerts"
 msgstr ""
 
-#: src/ui/details.rs:28 src/ui/details.rs:76
+#: src/ui/details.rs:28 src/ui/details.rs:86
 msgid "Podcast charts"
 msgstr ""
 
-#: src/ui/details.rs:55
+#: src/ui/details.rs:38 src/ui/details.rs:87
+msgid "Your updates"
+msgstr ""
+
+#: src/ui/details.rs:65
 msgid "Search cities"
 msgstr ""
 
-#: src/ui/details.rs:77 src/ui/details.rs:287 src/ui/details.rs:299
+#: src/ui/details.rs:88 src/ui/details.rs:325 src/ui/details.rs:337
 msgid "Album merch"
 msgstr ""
 
-#: src/ui/details.rs:78
+#: src/ui/details.rs:89
 msgid "Episode details"
 msgstr ""
 
-#: src/ui/details.rs:80
+#: src/ui/details.rs:91
 msgid "More like this"
 msgstr ""
 
-#: src/ui/details.rs:81
+#: src/ui/details.rs:92
 msgid "Recommended releases"
 msgstr ""
 
-#: src/ui/details.rs:82 src/ui/details.rs:269
+#: src/ui/details.rs:93 src/ui/details.rs:307
 msgid "Other versions"
 msgstr ""
 
-#: src/ui/details.rs:157
+#: src/ui/details.rs:163
+msgid "You're all caught up"
+msgstr ""
+
+#: src/ui/details.rs:165
 msgid "No upcoming concerts"
 msgstr ""
 
-#: src/ui/details.rs:185
+#: src/ui/details.rs:195
 msgid "Podcast chapters"
 msgstr ""
 
-#: src/ui/details.rs:247
+#: src/ui/details.rs:285
 msgid "Find tickets on Spotify"
 msgstr ""
 
-#: src/ui/details.rs:315
+#: src/ui/details.rs:353
 msgid "More by this artist"
 msgstr ""

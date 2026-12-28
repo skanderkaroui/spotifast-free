@@ -4661,3 +4661,11 @@ msgstr "單集詳細資料"
 #: src/ui/details.rs
 msgid "Podcast chapters"
 msgstr "Podcast 章節"
+
+#: src/ui/details.rs
+msgid "Your updates"
+msgstr "你的動態"
+
+#: src/ui/details.rs
+msgid "You're all caught up"
+msgstr "目前沒有新通知"

@@ -4761,3 +4761,11 @@ msgstr "Chi tiết tập"
 #: src/ui/details.rs
 msgid "Podcast chapters"
 msgstr "Các chương podcast"
+
+#: src/ui/details.rs
+msgid "Your updates"
+msgstr "Thông báo của bạn"
+
+#: src/ui/details.rs
+msgid "You're all caught up"
+msgstr "Bạn đã xem hết thông báo"

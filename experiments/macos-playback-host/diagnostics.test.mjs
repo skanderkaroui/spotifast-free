@@ -741,7 +741,7 @@ for (const name of fixtureNames) {
     window: { webkit: { messageHandlers: { probe: { postMessage: (t) => out.push(JSON.parse(t)) } } },
       fetch: async (input, init = {}) => {
         const url = typeof input === 'string' ? input : input.url;
-        if (url.includes('/recently-played/') || url.includes('/podcast-charts-service/') || url.includes('/podcast-chapters/')) {
+        if (url.includes('/recently-played/') || url.includes('/podcast-charts-service/') || url.includes('/podcast-chapters/') || url.includes('/gander/')) {
           asked.push({ url, method: init.method });
           return { ok: true, status: 200, text: async () => '{"playContexts":[]}' };
         }
@@ -772,6 +772,15 @@ for (const name of fixtureNames) {
   await page.window.__spotifastQuery(7, { podcastChapters: 'spotify:chapter:chapter000000000000001' });
   assert.deepEqual(asked.slice(3), [{url: 'https://spclient.wg.spotify.com/playlist/v2/list/podcast-chapters/spotify%3Aepisode%3Aepisode000000000000001?decorate=revision%2Clength%2Cattributes%2Ctimestamp%2Cowner%2Ccapabilities', method: undefined}]);
   assert.equal(out.find((a) => a.event === 'query' && a.id === 7).status, 400);
+  const notices = 'https://spclient.wg.spotify.com/gander/v2/GetNotifications?locale=&limit=20';
+  await page.window.__spotifastQuery(8, { notifications: '' });
+  await page.window.__spotifastQuery(9, { notifications: 'a+b=&limit=5' });
+  await page.window.__spotifastQuery(10, { notifications: { cursor: 'a' } });
+  assert.deepEqual(asked.slice(4), [
+    { url: notices, method: undefined },
+    { url: `${notices}&cursor=a%2Bb%3D%26limit%3D5`, method: undefined },
+  ]);
+  assert.equal(out.find((a) => a.event === 'query' && a.id === 10).status, 400);
 }
 
 // A Free account's playlist list with its folders: the page reads the web

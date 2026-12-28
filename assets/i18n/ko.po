@@ -4750,3 +4750,11 @@ msgstr "에피소드 세부정보"
 #: src/ui/details.rs
 msgid "Podcast chapters"
 msgstr "팟캐스트 챕터"
+
+#: src/ui/details.rs
+msgid "Your updates"
+msgstr "내 소식"
+
+#: src/ui/details.rs
+msgid "You're all caught up"
+msgstr "새로운 소식이 없습니다"

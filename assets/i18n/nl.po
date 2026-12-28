@@ -4834,3 +4834,11 @@ msgstr "Afleveringsdetails"
 #: src/ui/details.rs
 msgid "Podcast chapters"
 msgstr "Podcasthoofdstukken"
+
+#: src/ui/details.rs
+msgid "Your updates"
+msgstr "Jouw updates"
+
+#: src/ui/details.rs
+msgid "You're all caught up"
+msgstr "Je bent helemaal bij"

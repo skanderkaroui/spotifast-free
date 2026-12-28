@@ -370,7 +370,7 @@ fn central(app: &mut App, ui: &mut egui::Ui) {
             // it. The page's offset is known once it has been laid out, so
             // the previous frame's serves.
             let page_key = match &page {
-                Page::Details(view) => format!("details:{view:?}"),
+                Page::Details(view) => format!("details:{}", Id::unique(view).value()),
                 _ => page.encode(),
             };
             let scrolled_id = Id::unique(("page-scrolled", &page_key));

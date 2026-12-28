@@ -9,6 +9,7 @@ use std::sync::Arc;
 pub enum View {
     Events(Events),
     Chart(String),
+    Notifications(String),
     Song(String),
     Episode(String),
     RelatedEpisodes(String),
@@ -32,6 +33,12 @@ pub enum Row {
     SubscribersOnly,
     Description(String),
     Chapters(Vec<String>),
+    Notice {
+        title: String,
+        date: String,
+        unread: bool,
+        page: Option<Page>,
+    },
     More(View),
     Link {
         title: String,
@@ -127,6 +134,10 @@ pub async fn read(reader: &crate::web_player::Reader, view: &View) -> ApiResult<
             crate::free_concerts::parse(events, &read(crate::free_concerts::query(events)).await?)
         }
         View::Chart(uri) => crate::free_charts::parse(&read(crate::free_charts::query(uri)).await?),
+        View::Notifications(cursor) => crate::free_notifications::parse(
+            &read(crate::free_notifications::query(cursor)).await?,
+            cursor,
+        ),
         View::Merch(uri) => {
             crate::free_album_page::merch(&read(crate::free_album_page::merch_query(uri)).await?)
         }

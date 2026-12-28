@@ -603,6 +603,12 @@
     };
   };
   const getRoutes = {
+    // Your Updates only reads. Closing the page must never reset the cursor.
+    notifications: (cursor) => {
+      if (typeof cursor !== 'string' || cursor.length > 4096) return null;
+      const next = cursor ? `&cursor=${encodeURIComponent(cursor)}` : '';
+      return `https://spclient.wg.spotify.com/gander/v2/GetNotifications?locale=&limit=20${next}`;
+    },
     podcastChapters: (uri) => (typeof uri === 'string' && /^spotify:episode:[a-zA-Z0-9]{22}$/.test(uri)
       ? `${PLAYLISTS}/list/podcast-chapters/${encodeURIComponent(uri)}?decorate=revision%2Clength%2Cattributes%2Ctimestamp%2Cowner%2Ccapabilities`
       : null),
