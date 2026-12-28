@@ -199,6 +199,74 @@ assert.equal(await endpointOf('setQueue', { before: shownQueue, after: [] }), un
 cluster = beforeEdit;
 console.log('ok: a queue edit changes only the queued songs shown');
 
+// 5c. Playback moves to another Free computer as the web player's device
+// picker moves it, commands and state follow it there, and it comes back.
+const [laptop, phone] = ['c'.repeat(40), 'd'.repeat(40)];
+const plays = { can_play: true, license: 'tft', capabilities: { supported_types: ['audio/track'] } };
+cluster = {
+  ...beforeEdit,
+  devices: {
+    [device]: { ...plays, device_id: device, name: 'Web Player (Safari)', device_type: 'COMPUTER', volume: 65535 },
+    [laptop]: { ...plays, device_id: laptop, name: 'Laptop', device_type: 'COMPUTER', volume: 30000 },
+    [phone]: { ...plays, device_id: phone, name: 'Phone', device_type: 'SMARTPHONE', volume: 1 },
+  },
+};
+shown['user-widget-link'] = {};
+await context.window.__spotifastQuery(70, { devices: true });
+const listed = JSON.parse(take('query').find((answer) => answer.id === 70).body).devices;
+assert.deepEqual(listed.map((row) => [row.name, row.local, row.refused]),
+  [['Web Player (Safari)', true, 'unavailable'], ['Laptop', false, null], ['Phone', false, 'premium']]);
+const transferTo = async (id) => {
+  sent.length = 0;
+  await context.window.__spotifastConnect('transfer', { device: id });
+  return sent.find((request) => request.url.includes('/connect/transfer/'));
+};
+assert.equal(await transferTo(phone), undefined, 'a phone needs Premium: nothing is sent');
+assert.equal(take('control').at(-1).status, 403);
+const devicesListed = cluster;
+for (const patch of [
+  { player_state: null },
+  { player_state: { ...devicesListed.player_state, restrictions: { disallow_transferring_playback_reasons: ['blocked'] } } },
+  { devices: { ...devicesListed.devices, [laptop]: { ...devicesListed.devices[laptop], can_play: false } } },
+  { devices: { ...devicesListed.devices, [laptop]: { ...devicesListed.devices[laptop], license: 'on-demand' } } },
+  { devices: { ...devicesListed.devices, [laptop]: { ...devicesListed.devices[laptop], capabilities: {} } } },
+]) {
+  cluster = { ...devicesListed, ...patch };
+  assert.equal(await transferTo(laptop), undefined, 'an ineligible device gets no request');
+  assert.equal(take('control').at(-1).status, 403);
+}
+cluster = devicesListed;
+shown['ad-controls'] = {};
+assert.equal(await transferTo(laptop), undefined, 'do not transfer during an ad');
+delete shown['ad-controls'];
+assert.equal(await transferTo('missing'), undefined);
+assert.equal(take('control').at(-1).status, 404);
+assert.ok(await transferTo(laptop));
+assert.equal(take('control').at(-1).how, 'not-taken', 'a successful POST alone is not a handoff');
+cluster = Object.defineProperty({ ...devicesListed }, 'active_device_id', {
+  get: () => (sent.some((request) => request.url.includes('/connect/transfer/')) ? laptop : device),
+});
+const moved = await transferTo(laptop);
+assert.equal(moved.url, `https://gew1-spclient.spotify.com/connect-state/v1/connect/transfer/from/${device}/to/${laptop}`);
+assert.deepEqual(moved.body.transfer_options, { restore_paused: 'restore' });
+assert.equal(take('control').at(-1).handled, true);
+assert.ok(!sent.some((request) => request.body?.command?.endpoint === 'resume'));
+cluster = { ...devicesListed, active_device_id: laptop };
+const settled = async () => { for (let i = 0; i < 20; i += 1) await new Promise((resolve) => setImmediate(resolve)); };
+await settled();
+sent.length = 0;
+await context.window.__spotifastConnect('next');
+await settled();
+assert.ok(sent.find((request) => request.url.includes('/player/command/')).url.endsWith(`/from/${device}/to/${laptop}`));
+assert.equal(take('state').at(-1).on.name, 'Laptop');
+cluster = { ...devicesListed, active_device_id: device };
+await context.window.__spotifastConnect('next');
+await settled();
+assert.equal(take('state').at(-1).on, null, 'playback came back to this page');
+delete shown['user-widget-link'];
+cluster = beforeEdit;
+console.log('ok: playback moves to another Free computer and back');
+
 // 6. A list of songs plays as one page of tracks.
 const list = await endpointOf('play', { tracks: ['spotify:track:a', 'spotify:track:b'], trackIndex: 1 });
 assert.equal(list.context.uri, 'spotify:internal:harmony-play-tracks');

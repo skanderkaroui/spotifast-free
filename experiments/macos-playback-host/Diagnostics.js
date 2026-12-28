@@ -260,9 +260,12 @@
     return h;
   };
   const base = () => `https://${connect.host}/connect-state/v1`;
+  // Where this account plays: this page's own device, or the one the user
+  // moved playback to. Every command goes there, as the web player's do.
+  const playsOn = () => connect.target ?? connect.device;
   const commandId = () => (crypto.randomUUID?.() ?? `${Date.now()}${Math.random()}`).replace(/[^a-f0-9]/gi, '').slice(0, 32);
 
-  // One Connect player command to this page's own device. A rejected token
+  // One Connect player command to the chosen device. A rejected token
   // (the page renews it about hourly) is retried once with the renewed one.
   // A 404 or 410 means Spotify does not know this device under a live
   // connection. Spotify's own player answers that by reading the cluster
@@ -270,17 +273,21 @@
   // still listed the command goes once more, and if it is gone the page
   // reports "device-lost" so the helper can reload it and register again.
   const send = async (endpoint, fields = {}) => {
+    const to = playsOn();
     const body = JSON.stringify({ command: { endpoint, ...fields, logging_params: { command_id: commandId() } } });
     let retriedLost = false;
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const used = connect.auth.authorization;
-      const response = await pageFetch(`${base()}/player/command/from/${connect.device}/to/${connect.device}`,
+      if (to !== playsOn()) return 409;
+      const response = await pageFetch(`${base()}/player/command/from/${connect.device}/to/${to}`,
         { method: 'POST', headers: headers(), body });
       if (response.status === 401 && attempt === 0) {
         const end = Date.now() + 5000;
         while (connect.auth.authorization === used && Date.now() < end) await sleep(200);
         continue;
       }
+      // The other device went away; this page's own is not lost with it.
+      if ((response.status === 404 || response.status === 410) && to !== connect.device) return response.status;
       if ((response.status === 404 || response.status === 410) && !retriedLost) {
         retriedLost = true;
         if (await deviceListed()) continue;
@@ -339,6 +346,37 @@
     queue: held(r.disallow_add_to_queue_reasons),
     queueEdit: held(r.disallow_set_queue_reasons),
   });
+  // Why Spotify would not move playback to a device, by the web player's own
+  // rule (REA: _shouldDisallowTransfer), or null when it may. A Free account
+  // moves between Free devices that are not phones; anything else needs
+  // Premium.
+  const transferRefusal = (cluster, device) => {
+    const state = cluster.player_state;
+    if (!device.can_play || !device.device_id || device.device_id === cluster.active_device_id) return 'unavailable';
+    if (!state || byTestId('ad-controls') || state.restrictions?.disallow_transferring_playback_reasons?.length) return 'restricted';
+    const active = cluster.devices?.[cluster.active_device_id];
+    if (!active?.license) return 'restricted';
+    if (active.license === 'tft' && (device.license !== 'tft' || device.device_type === 'SMARTPHONE')) return 'premium';
+    const uri = state.track?.uri;
+    if (uri) {
+      const media = state.track.metadata?.['media.type'] || state.track.metadata?.track_player;
+      const type = `${media && media !== 'mixed' ? media : 'audio'}/${uri.split(':')[1]}`;
+      if (!(device.capabilities?.supported_types ?? []).includes(type)) return 'incompatible';
+    }
+    return null;
+  };
+  const deviceRow = (cluster, device) => ({
+    id: device.device_id,
+    name: device.name ?? '',
+    type: String(device.device_type ?? 'unknown').toLowerCase(),
+    local: device.device_id === connect.device,
+    active: device.device_id === cluster.active_device_id,
+    volume: device.capabilities?.disable_volume ? null : device.volume ?? null,
+  });
+  const readCluster = async () => {
+    const response = await pageFetch(`${base()}/cluster`, { headers: headers() });
+    return response.ok ? response.json() : null;
+  };
   let lastState = '';
   const readState = async () => {
     if (!connect.auth || !connect.prefix) return;
@@ -349,8 +387,15 @@
       ?? Object.keys(cluster.devices ?? {}).find((id) => id.startsWith(connect.prefix)) ?? null;
     if (!connect.device) return;
     connect.license = cluster.devices?.[connect.device]?.license ?? connect.license;
+    // Playback left the device the user moved it to: back to this page, or
+    // on to one they chose elsewhere, which is not followed.
+    if (connect.target && cluster.active_device_id !== connect.target) {
+      connect.target = null;
+      lastState = '';
+      if (cluster.active_device_id !== connect.device) return post('state', { paused: true, on: null });
+    }
     const player = cluster.player_state;
-    if (!player || cluster.active_device_id !== connect.device) return;
+    if (!player || cluster.active_device_id !== playsOn()) return;
     const options = player.options ?? {};
     const meta = player.track?.metadata ?? {};
     // Artists come as artist_name, artist_name:1, ... with matching uris.
@@ -385,6 +430,8 @@
           && track.metadata?.hidden !== 'true')
         .slice(0, 50)
         .map((track) => track.uri),
+      // The other device that plays, if the user moved playback there.
+      on: connect.target ? deviceRow(cluster, cluster.devices[connect.target]) : null,
     };
     const key = JSON.stringify(state);
     if (key !== lastState) {
@@ -462,7 +509,7 @@
       if (!response.ok) return response.status;
       const cluster = await response.json();
       const player = cluster.player_state;
-      if (!player || cluster.active_device_id !== connect.device) return 409;
+      if (!player || cluster.active_device_id !== playsOn()) return 409;
       if (held(player.restrictions?.disallow_set_queue_reasons)) return 403;
       const isQueued = (track) => track.provider === 'queue' || track.metadata?.is_queued === 'true';
       const take = (list, uri) => {
@@ -488,9 +535,39 @@
     // _sendConnectCommand("volume")). Tested live: accepted and applied.
     volume: async (args) => {
       const volume = Math.max(0, Math.min(65535, Math.round(args.volume ?? 65535)));
-      const response = await pageFetch(`${base()}/connect/volume/from/${connect.device}/to/${connect.device}`,
+      const response = await pageFetch(`${base()}/connect/volume/from/${connect.device}/to/${playsOn()}`,
         { method: 'PUT', headers: headers(), body: JSON.stringify({ volume }) });
       return response.status;
+    },
+    // Moves playback, with its song, place and queue, to another of the
+    // account's devices, or back here ("local"), as the web player's device
+    // picker does (REA: POST connect/transfer/from/<id>/to/<id>). Followed
+    // only once Spotify's own state names the new device.
+    transfer: async (args) => {
+      const cluster = await readCluster();
+      const wanted = args.device === 'local' ? connect.device : args.device;
+      const device = cluster?.devices?.[wanted];
+      if (!wanted || device?.device_id !== wanted) return 404;
+      if (cluster.active_device_id !== wanted) {
+        if (transferRefusal(cluster, device)) return 403;
+        const response = await pageFetch(`${base()}/connect/transfer/from/${connect.device}/to/${wanted}`, {
+          method: 'POST',
+          headers: headers(),
+          body: JSON.stringify({ transfer_options: { restore_paused: 'restore' }, command_id: commandId() }),
+        });
+        if (!response.ok) return response.status;
+        let moved = false;
+        for (let tries = 0; tries < 10 && !moved; tries += 1) {
+          await sleep(400);
+          moved = (await readCluster())?.active_device_id === wanted;
+        }
+        // Tested live: a web player that has not played since it opened
+        // answers 200 and never takes the song.
+        if (!moved) throw Object.assign(new Error('not taken'), { notTaken: true, status: 504 });
+      }
+      connect.target = wanted === connect.device ? null : wanted;
+      lastState = '';
+      return 200;
     },
     // Radio, as open.spotify.com's "Go to radio": ask which playlist Spotify
     // builds for the seed (REA: inspiredby-mix/v2/seed_to_playlist), then
@@ -681,6 +758,15 @@
     if (account === 'signed-out') return post('query', { id, status: 0, how: 'signed-out' });
     if (!connect.auth || account !== 'signed-in') return post('query', { id, status: 0, how: 'not-ready' });
     if (query?.playlistImage) return uploadPlaylistImage(id, query.playlistImage);
+    // The account's devices, for the device picker.
+    if (query?.devices) {
+      if (!(await ready())) return post('query', { id, status: 0, how: 'not-ready' });
+      const cluster = await readCluster().catch(() => null);
+      if (!cluster) return post('query', { id, status: 0, how: 'network' });
+      const devices = Object.values(cluster.devices ?? {})
+        .map((device) => ({ ...deviceRow(cluster, device), refused: transferRefusal(cluster, device) }));
+      return post('query', { id, status: 200, body: JSON.stringify({ devices }) });
+    }
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const used = connect.auth.authorization;
       try {
@@ -762,7 +848,9 @@
       const status = await run(args);
       post('control', { action, handled: status >= 200 && status < 300, status });
     } catch (error) {
-      if (error?.lost) {
+      if (error?.notTaken) {
+        post('control', { action, handled: false, how: 'not-taken', status: error.status });
+      } else if (error?.lost) {
         post('control', { action, args, handled: false, how: 'device-lost', status: error.status });
       } else {
         post('control', { action, handled: false, how: 'network', message: text(error) });
