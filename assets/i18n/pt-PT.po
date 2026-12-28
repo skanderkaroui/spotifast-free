@@ -4686,3 +4686,21 @@ msgstr "Mais audiolivros como este"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Mais podcasts como este"
+
+msgid "Playlist access"
+msgstr "Acesso à playlist"
+
+msgid "Make private"
+msgstr "Tornar privada"
+
+msgid "Make public"
+msgstr "Tornar pública"
+
+msgid "Show on profile"
+msgstr "Mostrar no perfil"
+
+msgid "Could not update playlist access."
+msgstr "Não foi possível alterar o acesso à playlist."
+
+msgid "Private playlist"
+msgstr "Playlist privada"

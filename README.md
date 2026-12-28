@@ -60,6 +60,10 @@ every song and every ad itself, with its own DRM and restrictions.
 On editable Free playlists, **Recommended songs** appears below the songs.
 **Refresh** asks Spotify for another batch. **Add to playlist** adds only the chosen song.
 
+On your playlists, **Playlist access** changes who can open a link. Making a
+playlist private also takes it off your profile. **Show on profile** in the
+details editor controls only the profile listing.
+
 The helper keeps its own Spotify sign-in, separate from your browsers. It
 starts with Spotifast Free and keeps running, so the first press plays at
 once. How it works, its limits, and how it is

@@ -619,6 +619,15 @@ removes only the unaccepted additions. Songs already accepted stay queued.
 Network failures and server errors are not retried automatically because an
 append might already have succeeded.
 
+## Playlist access on Free
+
+Opening **Playlist access** asks the web player for `playlistPermissions`.
+Only administrators can change access, and only to a level Spotify allows.
+After confirmation, the helper reads `/playlist-permission/v1/playlist/{id}/permission/base`
+and posts its revision and `BLOCKED` (private) or `VIEWER` (public) to the
+same URL. Making a list private also removes it from the profile via the
+rootlist. Making it public does not put it on the profile automatically.
+
 ## Playlist cover uploads
 
 Since 0.9.0, **Edit details → Change cover** opens the native file

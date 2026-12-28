@@ -4683,3 +4683,21 @@ msgstr "Vergelijkbare luisterboeken"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Vergelijkbare podcasts"
+
+msgid "Playlist access"
+msgstr "Toegang tot playlist"
+
+msgid "Make private"
+msgstr "Privé maken"
+
+msgid "Make public"
+msgstr "Openbaar maken"
+
+msgid "Show on profile"
+msgstr "Op profiel tonen"
+
+msgid "Could not update playlist access."
+msgstr "Kan de toegang tot de playlist niet bijwerken."
+
+msgid "Private playlist"
+msgstr "Privéplaylist"

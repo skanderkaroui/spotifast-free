@@ -4615,3 +4615,21 @@ msgstr "Buku audio serupa"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Podcast serupa"
+
+msgid "Playlist access"
+msgstr "Akses playlist"
+
+msgid "Make private"
+msgstr "Jadikan pribadi"
+
+msgid "Make public"
+msgstr "Jadikan publik"
+
+msgid "Show on profile"
+msgstr "Tampilkan di profil"
+
+msgid "Could not update playlist access."
+msgstr "Tidak dapat memperbarui akses playlist."
+
+msgid "Private playlist"
+msgstr "Playlist pribadi"

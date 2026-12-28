@@ -993,6 +993,7 @@ pub struct SearchState {
 pub struct PlaylistPage {
     pub recommended: Loadable<Vec<Track>>,
     pub recommendations_pending: Option<u64>,
+    pub access: crate::free_access::State,
     pub generation: u64,
     /// Generation that produced the rows, which may lag during refresh.
     pub items_generation: u64,
@@ -1505,6 +1506,7 @@ pub enum Action {
         rows: Vec<u32>,
         to: u32,
     },
+    PlaylistAccess(String, crate::free_access::Change),
     ShowDialog(Dialog),
     CloseDialog,
     CreatePlaylist {

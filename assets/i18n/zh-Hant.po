@@ -4510,3 +4510,21 @@ msgstr "更多類似的有聲書"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "更多類似的 Podcast"
+
+msgid "Playlist access"
+msgstr "播放清單存取權限"
+
+msgid "Make private"
+msgstr "設為私人"
+
+msgid "Make public"
+msgstr "設為公開"
+
+msgid "Show on profile"
+msgstr "在個人檔案顯示"
+
+msgid "Could not update playlist access."
+msgstr "無法更新播放清單存取權限。"
+
+msgid "Private playlist"
+msgstr "私人播放清單"

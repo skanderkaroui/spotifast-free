@@ -11082,6 +11082,11 @@ impl App {
                     }
                 }
             }
+            ApiResponse::PlaylistAccess {
+                id,
+                generation,
+                result,
+            } => self.receive_access(id, generation, result),
             ApiResponse::PlaylistHolds { id, uri, result } => {
                 // An edit made meanwhile knows better than this read.
                 if uri == self.song_playlists_uri && self.song_playlists.get(&id) == Some(&None) {
@@ -17036,6 +17041,7 @@ impl App {
                     });
                 }
             }
+            Action::PlaylistAccess(id, change) => self.playlist_access(id, change),
             Action::ShowDialog(mut dialog) => {
                 if let Dialog::Credits { uri, .. } = &dialog {
                     if !self.free_web_player() {
@@ -20163,6 +20169,7 @@ fn cover_error(locale: Locale, error: &crate::api::client::ApiError) -> String {
 
 #[cfg(test)]
 mod free_matrix_tests;
+mod playlist_access;
 mod radio;
 
 /// A list read before the playback session is up may come from a personal

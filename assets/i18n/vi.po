@@ -4610,3 +4610,21 @@ msgstr "Sách nói tương tự"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Podcast tương tự"
+
+msgid "Playlist access"
+msgstr "Quyền truy cập danh sách phát"
+
+msgid "Make private"
+msgstr "Đặt ở chế độ riêng tư"
+
+msgid "Make public"
+msgstr "Đặt ở chế độ công khai"
+
+msgid "Show on profile"
+msgstr "Hiện trên hồ sơ"
+
+msgid "Could not update playlist access."
+msgstr "Không thể cập nhật quyền truy cập danh sách phát."
+
+msgid "Private playlist"
+msgstr "Danh sách phát riêng tư"

@@ -19,6 +19,7 @@ pub mod device_history;
 pub mod discovery;
 pub mod emoji;
 pub mod eq;
+pub mod free_access;
 pub mod free_artist;
 pub mod free_books;
 pub mod free_credits;

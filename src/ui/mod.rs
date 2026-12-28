@@ -21,6 +21,7 @@ pub mod new_releases;
 mod now_artist;
 pub mod palette;
 pub mod player_bar;
+mod playlist_access;
 mod prerelease;
 mod profile;
 pub mod queue;

@@ -603,6 +603,16 @@
       ? `https://spclient.wg.spotify.com/user-profile-view/v3/profile/${encodeURIComponent(username)}?playlist_limit=0&artist_limit=0&episode_limit=0`
       : null),
   };
+  const playlistPermission = ({ id, action, revision, level }) => {
+    if (typeof id !== 'string' || !/^[A-Za-z0-9]{22}$/.test(id)) return null;
+    const root = `https://spclient.wg.spotify.com/playlist-permission/v1/playlist/${id}`;
+    const base = `${root}/permission/base`;
+    if (action === 'base') return { url: base, method: 'GET' };
+    if (typeof revision !== 'string' || !revision) return null;
+    const body = JSON.stringify({ revision, permissionLevel: level });
+    if (action === 'setBase' && ['BLOCKED', 'VIEWER'].includes(level)) return { url: base, method: 'POST', body };
+    return null;
+  };
   window.__spotifastQuery = async (id, query) => {
     // A signed-out page has an anonymous token too; a read with it answers
     // an empty profile. Wait for Spotify's own sign-in marker instead.
@@ -630,7 +640,11 @@
         }
         const target = getTarget ?? changesTarget ?? (extender ? 'https://spclient.wg.spotify.com/playlistextender/extendp/' : query?.collection ? COLLECTION : PATHFINDER);
         const body = changes ? changes.body : extender ? { playlistURI: extender.playlistURI, trackSkipIDs: extender.trackSkipIDs, numResults: 20 } : query?.collection ? { ...query.collection } : query;
-        const response = await pageFetch(target, getTarget
+        const permission = query?.playlistPermission && playlistPermission(query.playlistPermission);
+        if (query?.playlistPermission && !permission) return post('query', { id, status: 400, body: 'invalid permission' });
+        const response = permission ? await pageFetch(permission.url, {
+          headers: { ...headers(), accept: 'application/json' }, method: permission.method, body: permission.body,
+        }) : await pageFetch(target, getTarget
           ? { headers: { ...headers(), accept: 'application/json' } }
           : { method: 'POST', headers: { ...headers(), accept: 'application/json' }, body: JSON.stringify(body) });
         if (response.status === 401 && attempt === 0) {
@@ -638,7 +652,8 @@
           while (connect.auth.authorization === used && Date.now() < renewed) await sleep(200);
           continue;
         }
-        return post('query', { id, status: response.status, body: await response.text() });
+        const reply = await response.text();
+        return post('query', { id, status: response.status, body: permission && !reply ? '{}' : reply });
       } catch (error) {
         return post('query', { id, status: 0, how: 'network', message: text(error) });
       }

@@ -4698,3 +4698,21 @@ msgstr "Похожие аудиокниги"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Похожие подкасты"
+
+msgid "Playlist access"
+msgstr "Доступ к плейлисту"
+
+msgid "Make private"
+msgstr "Сделать приватным"
+
+msgid "Make public"
+msgstr "Сделать общедоступным"
+
+msgid "Show on profile"
+msgstr "Показывать в профиле"
+
+msgid "Could not update playlist access."
+msgstr "Не удалось изменить доступ к плейлисту."
+
+msgid "Private playlist"
+msgstr "Приватный плейлист"

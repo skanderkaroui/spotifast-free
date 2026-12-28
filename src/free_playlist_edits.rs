@@ -28,6 +28,15 @@ pub async fn handle(
     request: &ApiRequest,
 ) -> Option<ApiResponse> {
     Some(match request {
+        ApiRequest::PlaylistAccess {
+            id,
+            generation,
+            change,
+        } => ApiResponse::PlaylistAccess {
+            id: id.clone(),
+            generation: *generation,
+            result: crate::free_access::web::run(reader, account, id, change).await,
+        },
         ApiRequest::AddToPlaylist {
             playlist_id,
             playlist_name,
@@ -681,6 +690,47 @@ mod tests {
         use std::sync::atomic::{AtomicU64, Ordering};
         static NEXT: AtomicU64 = AtomicU64::new(0);
         NEXT.fetch_add(1, Ordering::Relaxed)
+    }
+
+    #[test]
+    fn playlist_access_confirms_permissions_and_uses_the_base_revision() {
+        use crate::free_access::{Change, Level};
+        let access = include_str!("testdata/free/playlist-access.json");
+        let base = include_str!("testdata/free/playlist-base.json");
+        let new = access.replacen("VIEWER", "BLOCKED", 1);
+        let request = ApiRequest::PlaylistAccess {
+            id: ID.into(),
+            generation: 1,
+            change: Change::Base(Level::Blocked),
+        };
+        let (response, sent) = run(
+            &[
+                (200, access),
+                (200, base),
+                (200, "{}"),
+                (200, "{}"),
+                (200, &new),
+            ],
+            request.clone(),
+        );
+        assert!(matches!(
+            response,
+            Some(ApiResponse::PlaylistAccess { result: Ok(_), .. })
+        ));
+        assert_eq!(sent[0]["operationName"], "playlistPermissions");
+        assert_eq!(sent[1]["playlistPermission"]["action"], "base");
+        assert_eq!(sent[2], published_query("owner", &playlist_uri(ID), false));
+        assert_eq!(
+            sent[3]["playlistPermission"],
+            json!({"id":ID,"action":"setBase","level":"BLOCKED","revision":"revision1"})
+        );
+        assert_eq!(sent[4], sent[0]);
+        let (response, sent) = run(&[(200, access), (403, "{}")], request);
+        assert!(matches!(
+            response,
+            Some(ApiResponse::PlaylistAccess { result: Err(_), .. })
+        ));
+        assert_eq!(sent.len(), 2);
     }
 
     fn read(offset: u32, limit: u32) -> Value {

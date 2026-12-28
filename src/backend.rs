@@ -217,6 +217,11 @@ pub enum ApiRequest {
         generation: u64,
         skip: Vec<String>,
     },
+    PlaylistAccess {
+        id: String,
+        generation: u64,
+        change: crate::free_access::Change,
+    },
     Me,
     Devices,
     PlaybackState {
@@ -542,6 +547,11 @@ pub enum ApiResponse {
         id: String,
         generation: u64,
         result: ApiResult<Vec<Track>>,
+    },
+    PlaylistAccess {
+        id: String,
+        generation: u64,
+        result: ApiResult<crate::free_access::Access>,
     },
     Me(ApiResult<User>),
     Devices(ApiResult<Vec<Device>>),
@@ -6435,7 +6445,8 @@ fn operation_for(api: &ApiGateway, request: &ApiRequest) -> Operation {
         | ApiRequest::CheckPlaylistDuplicates {
             playlist_id: id, ..
         } => Operation::PlaylistItems(api.playlist_access(id)),
-        ApiRequest::UploadPlaylistCover { id, .. }
+        ApiRequest::PlaylistAccess { id, .. }
+        | ApiRequest::UploadPlaylistCover { id, .. }
         | ApiRequest::UpdatePlaylist { id, .. }
         | ApiRequest::FollowPlaylist { id, .. } => {
             Operation::PlaylistMutation(api.playlist_access(id))
@@ -7764,6 +7775,11 @@ async fn handle(
             result: Err(ApiError::NotSignedIn),
         },
         ApiRequest::RecommendedSongs { id, generation, .. } => ApiResponse::RecommendedSongs {
+            id,
+            generation,
+            result: Err(ApiError::NotSignedIn),
+        },
+        ApiRequest::PlaylistAccess { id, generation, .. } => ApiResponse::PlaylistAccess {
             id,
             generation,
             result: Err(ApiError::NotSignedIn),

@@ -376,6 +376,11 @@ fn create_playlist(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;
     let locale = app.locale;
     let busy = app.playlist_busy;
+    let profile_label = if app.free_web_player() {
+        gettext(locale, "Show on profile")
+    } else {
+        gettext(locale, "Public playlist")
+    };
     let Some(Dialog::CreatePlaylist {
         name,
         public,
@@ -408,13 +413,8 @@ fn create_playlist(app: &mut App, ui: &mut egui::Ui) {
     );
     ui.add_space(10.0);
     ui.horizontal(|ui| {
-        super::widgets::switch(ui, &palette, &gettext(locale, "Public playlist"), public);
-        theme::text(
-            ui,
-            gettext(locale, "Public playlist"),
-            theme::regular(14.0),
-            palette.text,
-        );
+        super::widgets::switch(ui, &palette, &profile_label, public);
+        theme::text(ui, profile_label, theme::regular(14.0), palette.text);
     });
     if !add_uris.is_empty() {
         ui.add_space(6.0);
@@ -473,6 +473,11 @@ fn edit_playlist(app: &mut App, ui: &mut egui::Ui) {
     let palette = app.palette;
     let locale = app.locale;
     let busy = app.playlist_busy;
+    let profile_label = if app.free_web_player() {
+        gettext(locale, "Show on profile")
+    } else {
+        gettext(locale, "Public playlist")
+    };
     let Some(Dialog::EditPlaylist {
         cover,
         id,
@@ -595,22 +600,10 @@ fn edit_playlist(app: &mut App, ui: &mut egui::Ui) {
                 // Unknown shows as off; only a change of the switch is sent, so
                 // a playlist nothing has described keeps whatever it was.
                 let mut shown = public.unwrap_or(false);
-                if super::widgets::switch(
-                    ui,
-                    &palette,
-                    &gettext(locale, "Public playlist"),
-                    &mut shown,
-                )
-                .changed()
-                {
+                if super::widgets::switch(ui, &palette, &profile_label, &mut shown).changed() {
                     *public = Some(shown);
                 }
-                theme::text(
-                    ui,
-                    gettext(locale, "Public playlist"),
-                    theme::regular(14.0),
-                    palette.text,
-                );
+                theme::text(ui, profile_label, theme::regular(14.0), palette.text);
             });
         });
     ui.add_space(20.0);

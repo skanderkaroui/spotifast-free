@@ -4669,3 +4669,21 @@ msgstr "Benzer sesli kitaplar"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Benzer podcast’ler"
+
+msgid "Playlist access"
+msgstr "Çalma listesi erişimi"
+
+msgid "Make private"
+msgstr "Gizli yap"
+
+msgid "Make public"
+msgstr "Herkese açık yap"
+
+msgid "Show on profile"
+msgstr "Profilde göster"
+
+msgid "Could not update playlist access."
+msgstr "Çalma listesi erişimi güncellenemedi."
+
+msgid "Private playlist"
+msgstr "Gizli çalma listesi"

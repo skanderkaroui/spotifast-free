@@ -4599,3 +4599,21 @@ msgstr "비슷한 오디오북"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "비슷한 팟캐스트"
+
+msgid "Playlist access"
+msgstr "플레이리스트 접근 권한"
+
+msgid "Make private"
+msgstr "비공개로 설정"
+
+msgid "Make public"
+msgstr "공개로 설정"
+
+msgid "Show on profile"
+msgstr "프로필에 표시"
+
+msgid "Could not update playlist access."
+msgstr "플레이리스트 접근 권한을 변경할 수 없습니다."
+
+msgid "Private playlist"
+msgstr "비공개 플레이리스트"

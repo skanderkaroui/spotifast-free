@@ -4657,3 +4657,21 @@ msgstr "似ているオーディオブック"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "似ているポッドキャスト"
+
+msgid "Playlist access"
+msgstr "プレイリストへのアクセス"
+
+msgid "Make private"
+msgstr "非公開にする"
+
+msgid "Make public"
+msgstr "公開する"
+
+msgid "Show on profile"
+msgstr "プロフィールに表示"
+
+msgid "Could not update playlist access."
+msgstr "プレイリストへのアクセスを更新できませんでした。"
+
+msgid "Private playlist"
+msgstr "非公開プレイリスト"

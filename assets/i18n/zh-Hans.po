@@ -4504,3 +4504,21 @@ msgstr "更多相似的有声书"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "更多相似的播客"
+
+msgid "Playlist access"
+msgstr "歌单访问权限"
+
+msgid "Make private"
+msgstr "设为私密"
+
+msgid "Make public"
+msgstr "设为公开"
+
+msgid "Show on profile"
+msgstr "在个人资料中显示"
+
+msgid "Could not update playlist access."
+msgstr "无法更新歌单访问权限。"
+
+msgid "Private playlist"
+msgstr "私密歌单"

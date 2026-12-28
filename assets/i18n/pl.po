@@ -4702,3 +4702,21 @@ msgstr "Podobne audiobooki"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Podobne podcasty"
+
+msgid "Playlist access"
+msgstr "Dostęp do playlisty"
+
+msgid "Make private"
+msgstr "Ustaw jako prywatną"
+
+msgid "Make public"
+msgstr "Ustaw jako publiczną"
+
+msgid "Show on profile"
+msgstr "Pokaż w profilu"
+
+msgid "Could not update playlist access."
+msgstr "Nie udało się zmienić dostępu do playlisty."
+
+msgid "Private playlist"
+msgstr "Prywatna playlista"

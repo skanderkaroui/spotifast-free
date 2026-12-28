@@ -4645,3 +4645,21 @@ msgstr "Liknande ljudböcker"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Liknande poddar"
+
+msgid "Playlist access"
+msgstr "Åtkomst till spellista"
+
+msgid "Make private"
+msgstr "Gör privat"
+
+msgid "Make public"
+msgstr "Gör offentlig"
+
+msgid "Show on profile"
+msgstr "Visa i profil"
+
+msgid "Could not update playlist access."
+msgstr "Det gick inte att ändra åtkomsten till spellistan."
+
+msgid "Private playlist"
+msgstr "Privat spellista"
