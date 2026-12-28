@@ -835,3 +835,129 @@ fn only_premium_can_arm_a_sleep_timer() {
         }
     });
 }
+
+fn discovery_history() -> crate::api::models::PlayHistory {
+    use crate::api::models::{Context, PlayHistory, Track};
+    PlayHistory {
+        track: Track {
+            uri: SONG.into(),
+            ..Default::default()
+        },
+        context: Some(Context {
+            uri: "spotify:playlist:p".into(),
+            kind: "playlist".into(),
+        }),
+        played_at: Some("2026-01-01T12:00:00Z".into()),
+    }
+}
+
+#[test]
+fn free_home_updates_sidebar_quick_access_and_offline_snapshot() {
+    use crate::api::models::{Album, CursorPage, User};
+    let mut app = app_for("discovery-shared-home", true, SONG);
+    app.backend.set_offline(true);
+    app.user = Some(User {
+        id: "example".into(),
+        ..Default::default()
+    });
+    app.load_home(false);
+    assert!(app.home.recently_played.is_loading());
+    app.handle_api(ApiResponse::RecentlyPlayed {
+        who: RecentsFor::Home,
+        generation: app.home.generation,
+        limit: HOME_RECENTS,
+        result: Ok(CursorPage {
+            items: vec![discovery_history()],
+            ..Default::default()
+        }),
+    });
+    assert!(
+        app.recent_contexts
+            .iter()
+            .any(|u| u == "spotify:playlist:p")
+    );
+    assert_eq!(
+        app.home.recently_played.get().unwrap(),
+        &[discovery_history()]
+    );
+    let release = Album {
+        uri: "spotify:album:r".into(),
+        ..Default::default()
+    };
+    app.handle_api(ApiResponse::NewReleases {
+        generation: app.home.new_releases_generation,
+        result: Ok(vec![release.clone()]),
+    });
+    let stored = app.backend.take_home_cache_stores().pop().unwrap();
+    assert_eq!(stored.account_id, "example");
+    let mut restarted = app_for("discovery-shared-restart", true, SONG);
+    restarted.restore_home(stored.data);
+    assert_eq!(
+        restarted.home.recently_played.get().unwrap(),
+        &[discovery_history()]
+    );
+    assert_eq!(restarted.home.new_releases.get().unwrap(), &[release]);
+    restarted.backend.shutdown();
+    app.backend.shutdown();
+}
+
+#[test]
+fn free_discovery_timeline_does_not_replace_queue_recents() {
+    use crate::discovery::View;
+    let mut app = app_for("discovery-panel", true, SONG);
+    app.backend.set_offline(true);
+    app.handle_api(ApiResponse::RecentlyPlayed {
+        who: RecentsFor::Panel,
+        generation: app.recents_generation,
+        limit: 50,
+        result: Ok(crate::api::models::CursorPage {
+            items: vec![discovery_history()],
+            ..Default::default()
+        }),
+    });
+    assert!(app.recents_view.iter().any(|p| p.track.uri == SONG));
+    let old = app.recents_view.clone();
+    let serial = app.discovery.begin(&View::Timeline, 0).unwrap();
+    app.handle_api(ApiResponse::Discovery {
+        view: View::Timeline,
+        serial,
+        offset: 0,
+        result: Ok(Default::default()),
+    });
+    assert_eq!(app.recents_view, old);
+    app.backend.shutdown();
+}
+
+#[test]
+fn free_refresh_revalidates_the_visible_discovery_sheet() {
+    use crate::discovery::{FeedFilter, Kind, Sheet, View};
+    let mut app = app_for("discovery-refresh", true, SONG);
+    app.backend.set_offline(true);
+    app.network_reachable = true;
+    app.search.committed = "example".into();
+    for (page, view) in [
+        (Page::Home, View::Home(String::new())),
+        (Page::Search, View::Search("example".into(), Kind::All)),
+        (Page::NewReleases, View::Feed(FeedFilter::All)),
+        (Page::Discover(View::Timeline), View::Timeline),
+        (
+            Page::Discover(View::Genre("g".into())),
+            View::Genre("g".into()),
+        ),
+    ] {
+        let serial = app.discovery.begin(&view, 0).unwrap();
+        app.discovery.finish(
+            &view,
+            serial,
+            0,
+            Ok(Sheet {
+                title: "existing".into(),
+                ..Default::default()
+            }),
+        );
+        run(&mut app, Action::Reload(page));
+        assert_eq!(app.discovery.pending, Some(0));
+        assert_eq!(app.discovery.visible(&view).unwrap().title, "existing");
+    }
+    app.backend.shutdown();
+}

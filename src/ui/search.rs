@@ -13,15 +13,7 @@ use crate::theme::{self, Icon};
 use super::widgets::{self, TrackRow};
 
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
-    if app.free_web_player() {
-        let view = if app.search.committed.is_empty() {
-            crate::discovery::View::Browse
-        } else {
-            crate::discovery::View::Search(
-                app.search.committed.clone(),
-                crate::discovery::Kind::All,
-            )
-        };
+    if let Some(view) = app.discovery_page(&Page::Search) {
         super::discovery::show(app, ui, view);
         return;
     }

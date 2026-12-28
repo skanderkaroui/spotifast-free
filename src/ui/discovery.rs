@@ -157,7 +157,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
     }
     if !app.network_reachable {
         theme::section_title(ui, &palette, &gettext(locale, "You're offline"));
-        return;
+        if app.discovery.visible(&view).is_none() {
+            return;
+        }
     }
     if let View::Feed(active) = &view {
         use crate::discovery::FeedFilter::*;
@@ -208,7 +210,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
         }
     }
     if app.discovery.view.as_ref() != Some(&view) {
-        app.actions.push(Action::ReadDiscovery(view.clone(), 0));
+        if app.network_reachable {
+            app.actions.push(Action::ReadDiscovery(view.clone(), 0));
+        }
         if app.discovery.visible(&view).is_none() {
             widgets::loading_row(ui, &palette, locale);
             return;
@@ -368,6 +372,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
             );
         }
         if let Some(offset) = sheet.next
+            && app.network_reachable
             && app.discovery.pending.is_none()
             && app.discovery.error.is_none()
         {

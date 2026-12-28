@@ -83,6 +83,14 @@ pub fn handle(app: &mut App, ctx: &egui::Context) {
             );
         }
         key(Modifiers::COMMAND, Key::F, Action::FocusSearch);
+        if app.dialog.is_none() && app.discovery_page(app.page()).is_some() {
+            key(
+                Modifiers::COMMAND,
+                Key::R,
+                Action::Reload(app.page().clone()),
+            );
+            key(Modifiers::NONE, Key::F5, Action::Reload(app.page().clone()));
+        }
         key(Modifiers::COMMAND, Key::B, Action::ToggleSidebar);
         key(Modifiers::COMMAND, Key::Comma, Action::Open(Page::Settings));
         key(Modifiers::COMMAND, Key::Q, Action::Quit);

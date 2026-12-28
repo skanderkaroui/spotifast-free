@@ -13,7 +13,7 @@ use crate::theme::{self, Icon};
 use super::widgets::{self, TrackRow};
 
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
-    if app.free_web_player() {
+    if let Some(view) = app.discovery_page(&Page::Home) {
         if ui
             .button(gettext(app.locale, "What’s New").as_ref())
             .clicked()
@@ -28,7 +28,19 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 crate::discovery::View::Timeline,
             )));
         }
-        super::discovery::show(app, ui, crate::discovery::View::Home(String::new()));
+        super::discovery::show(app, ui, view.clone());
+        if !app.network_reachable && app.discovery.visible(&view).is_none() {
+            if app.home.recently_played.get().is_some() {
+                quick_access(app, ui);
+                recently_played(app, ui);
+            }
+            if app.home.new_releases.get().is_some() {
+                new_releases(app, ui);
+            }
+            if app.home.made_for_you.get().is_some() {
+                made_for_you(app, ui);
+            }
+        }
         return;
     }
     let palette = app.palette;
