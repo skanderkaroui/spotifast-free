@@ -4758,3 +4758,11 @@ msgstr "내 소식"
 #: src/ui/details.rs
 msgid "You're all caught up"
 msgstr "새로운 소식이 없습니다"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "내 플레이리스트에서"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "나머지 플레이리스트 확인"

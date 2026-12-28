@@ -15535,6 +15535,10 @@ impl App {
             .flatten()
     }
 
+    pub(crate) fn checking_playlists(&self, uri: &str) -> bool {
+        self.song_playlists_uri == uri && self.song_playlists.values().any(Option::is_none)
+    }
+
     /// Looks for a song in the playlists not read in full, the one playing
     /// first, a bounded number at a time. The playback session answers
     /// without Web API quota; without it they stay unknown (#1583).
@@ -42538,6 +42542,8 @@ mod tests {
         app.apply(Action::FindInPlaylists(uri.clone()), &ctx);
         let first = asked(&app);
         assert_eq!(first.len(), 20, "a bounded number at a time");
+        assert!(app.checking_playlists(&uri));
+        assert!(!app.checking_playlists("spotify:track:other"));
         assert_eq!(first[0], "playing");
         let answer = |app: &mut App, id: &str, result| {
             app.handle_api(ApiResponse::PlaylistHolds {
@@ -42559,6 +42565,9 @@ mod tests {
         assert_eq!(checks.mark("list1"), Mark::Unknown);
         assert_eq!(checks.mark("list2"), Mark::Unknown, "no answer yet");
         assert!(checks.changes(&app, &item).is_none(), "nothing to do yet");
+        let (holding, incomplete) = crate::ui::details::holding_playlists(&app, &item);
+        assert_eq!(holding, [("playing".into(), "playing".into())]);
+        assert!(incomplete);
 
         // Taking it out of a playlist outranks a read made before that.
         app.apply(

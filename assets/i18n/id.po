@@ -4774,3 +4774,11 @@ msgstr "Pembaruanmu"
 #: src/ui/details.rs
 msgid "You're all caught up"
 msgstr "Tidak ada kabar baru"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "Di playlist kamu"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "Periksa playlist lainnya"

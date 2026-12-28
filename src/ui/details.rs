@@ -173,9 +173,50 @@ pub(super) fn show(app: &mut App, ui: &mut Ui, view: View) {
     }
 }
 
+// Use the heart checklist's existing reads and optimistic edits, but offer
+// navigation only. Unknown playlists are never reported as missing the song.
+pub(crate) fn holding_playlists(
+    app: &App,
+    item: &crate::api::models::PlayableItem,
+) -> (Vec<(String, String)>, bool) {
+    let mut checks = widgets::PlaylistChecks::new(app, item);
+    checks.learn(app);
+    let mut playlists = app.editable_playlists();
+    playlists.retain(|(id, _)| checks.mark(id) == widgets::Mark::Checked);
+    (playlists, checks.has_unread())
+}
+
 fn render(app: &mut App, ui: &mut Ui, row: &Row) {
     let palette = app.palette;
     match row {
+        Row::SongPlaylists(item) => {
+            ui.add_space(12.0);
+            ui.collapsing(gettext(app.locale, "In your playlists"), |ui| {
+                let (playlists, incomplete) = holding_playlists(app, item);
+                if !incomplete && playlists.is_empty() {
+                    theme::subtle(ui, &palette, &gettext(app.locale, "No matches."));
+                }
+                for (id, title) in playlists {
+                    if theme::link(ui, &title, theme::semibold(15.0), palette.text).clicked() {
+                        app.actions.push(Action::Open(Page::Playlist(id)));
+                    }
+                }
+                if incomplete {
+                    if app.checking_playlists(item.uri()) {
+                        widgets::loading_row(ui, &palette, app.locale);
+                    } else if theme::pill_button(
+                        ui,
+                        &palette,
+                        &gettext(app.locale, "Check remaining playlists"),
+                        false,
+                    )
+                    .clicked()
+                    {
+                        app.actions.push(Action::FindInPlaylists(item.uri().into()));
+                    }
+                }
+            });
+        }
         Row::SubscribersOnly => {
             theme::subtle(
                 ui,

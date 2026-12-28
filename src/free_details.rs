@@ -33,6 +33,7 @@ pub enum Row {
     SubscribersOnly,
     Description(String),
     Chapters(Vec<String>),
+    SongPlaylists(Box<crate::api::models::PlayableItem>),
     Notice {
         title: String,
         date: String,

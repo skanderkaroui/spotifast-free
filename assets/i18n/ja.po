@@ -4816,3 +4816,11 @@ msgstr "あなたへのお知らせ"
 #: src/ui/details.rs
 msgid "You're all caught up"
 msgstr "新しいお知らせはありません"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "あなたのプレイリスト内"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "残りのプレイリストを確認"

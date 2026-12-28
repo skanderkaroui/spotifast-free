@@ -1,7 +1,7 @@
 //! Song info, recommended songs and releases. The web player's “more like
 //! this” route returns albums, not the five tracks on the song itself.
 use crate::api::ApiError;
-use crate::api::models::{Track, join_names, pick_image};
+use crate::api::models::{PlayableItem, Track, join_names, pick_image};
 use crate::backend::ApiResult;
 use crate::free_details::{Row, Sheet, View};
 use crate::free_reads::{self as free, persisted};
@@ -52,17 +52,17 @@ fn song_row(track: Track) -> Row {
 pub fn song(body: &Value) -> ApiResult<Sheet> {
     let track = free::single_track(body)?;
     let mut sheet = Sheet {
-        title: track.name,
+        title: track.name.clone(),
         description: crate::util::format_duration_ms(track.duration_ms),
         ..Sheet::default()
     };
-    for artist in track.artists {
-        if let Some(id) = artist.id {
+    for artist in &track.artists {
+        if let Some(id) = &artist.id {
             sheet.rows.push(Row::Link {
-                title: artist.name,
+                title: artist.name.clone(),
                 subtitle: String::new(),
                 image: None,
-                page: Page::Artist(id),
+                page: Page::Artist(id.clone()),
             });
         }
     }
@@ -79,7 +79,12 @@ pub fn song(body: &Value) -> ApiResult<Sheet> {
     sheet
         .rows
         .push(Row::More(View::SimilarSongs(track.uri.clone())));
-    sheet.rows.push(Row::More(View::Releases(track.uri)));
+    sheet
+        .rows
+        .push(Row::More(View::Releases(track.uri.clone())));
+    sheet
+        .rows
+        .push(Row::SongPlaylists(Box::new(PlayableItem::Track(track))));
     Ok(sheet)
 }
 
@@ -172,6 +177,9 @@ mod tests {
             serde_json::from_str(include_str!("testdata/free/song-detail.json")).unwrap();
         let page = song(&data).unwrap();
         assert_eq!(page.title, "Song 1");
+        assert!(
+            matches!(page.rows.last(), Some(Row::SongPlaylists(item)) if item.uri() == data["data"]["trackUnion"]["uri"])
+        );
         assert!(matches!(
             page.rows[0],
             Row::Link {

@@ -4804,3 +4804,11 @@ msgstr "Dina uppdateringar"
 #: src/ui/details.rs
 msgid "You're all caught up"
 msgstr "Du är helt uppdaterad"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "I dina spellistor"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "Kontrollera återstående spellistor"

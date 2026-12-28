@@ -4769,3 +4769,11 @@ msgstr "Thông báo của bạn"
 #: src/ui/details.rs
 msgid "You're all caught up"
 msgstr "Bạn đã xem hết thông báo"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "Trong danh sách phát của bạn"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "Kiểm tra các danh sách phát còn lại"

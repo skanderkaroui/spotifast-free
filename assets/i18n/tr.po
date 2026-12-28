@@ -4828,3 +4828,11 @@ msgstr "Güncellemelerin"
 #: src/ui/details.rs
 msgid "You're all caught up"
 msgstr "Yeni bir bildirim yok"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "Çalma listelerinde"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "Kalan çalma listelerini kontrol et"

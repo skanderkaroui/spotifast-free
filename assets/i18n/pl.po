@@ -4861,3 +4861,11 @@ msgstr "Twoje aktualizacje"
 #: src/ui/details.rs
 msgid "You're all caught up"
 msgstr "Jesteś na bieżąco"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "Na Twoich playlistach"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "Sprawdź pozostałe playlisty"

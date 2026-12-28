@@ -17,7 +17,9 @@ It requests the complete ranking only when you open that chart.
 **Song info** asks for the track, then related songs, recommended releases or
 other versions when selected. Versions use the album’s linked editions. When
 the title, position or artist does not match, the link opens the edition
-rather than guessing which song to show.
+rather than guessing which song to show. **In your playlists** shows confirmed
+matches in playlists you can edit. Checking the rest uses the same bounded
+reads as the heart menu, without adding or removing the song.
 
 On Free, the album read also supplies other editions and artist releases.
 The web player requests the album’s merchandise separately. Only links to

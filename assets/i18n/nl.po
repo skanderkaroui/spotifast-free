@@ -4842,3 +4842,11 @@ msgstr "Jouw updates"
 #: src/ui/details.rs
 msgid "You're all caught up"
 msgstr "Je bent helemaal bij"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "In je playlists"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "Overige playlists controleren"

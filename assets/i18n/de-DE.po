@@ -4867,3 +4867,11 @@ msgstr "Deine Updates"
 #: src/ui/details.rs
 msgid "You're all caught up"
 msgstr "Du bist auf dem neuesten Stand"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "In deinen Playlists"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "Übrige Playlists prüfen"

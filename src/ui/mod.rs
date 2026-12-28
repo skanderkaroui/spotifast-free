@@ -8,7 +8,7 @@ mod book;
 pub mod collection;
 mod credits;
 mod curation;
-mod details;
+pub(crate) mod details;
 pub(crate) mod devices;
 mod dialogs;
 mod discovery;

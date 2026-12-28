@@ -4870,3 +4870,11 @@ msgstr "Ваші сповіщення"
 #: src/ui/details.rs
 msgid "You're all caught up"
 msgstr "Нових сповіщень немає"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "У ваших плейлістах"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "Перевірити решту плейлістів"

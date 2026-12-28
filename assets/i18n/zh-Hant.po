@@ -4669,3 +4669,11 @@ msgstr "你的動態"
 #: src/ui/details.rs
 msgid "You're all caught up"
 msgstr "目前沒有新通知"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "在你的播放清單中"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "檢查其餘播放清單"

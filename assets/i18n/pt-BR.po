@@ -4830,3 +4830,11 @@ msgstr "Suas novidades"
 #: src/ui/details.rs
 msgid "You're all caught up"
 msgstr "Tudo em dia"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "Nas suas playlists"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "Verificar playlists restantes"
