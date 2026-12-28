@@ -1169,3 +1169,7 @@ The sidebar's **Spotify** shelf sends the selected filters, sort, search text
 and current folder to `libraryV3`. Its chips and sort choices come from the
 answer. **Load more** continues at the raw offset, in pages of 50. The
 ordinary shelves retain their local sorting, list and grid choices.
+
+On Free, public profiles check `accountAttributes` for social age restrictions
+and `isFollowingUsers` for the displayed user. Only the follow button sends
+`followUsers` or `unfollowUsers`. This does not save artists or playlists.

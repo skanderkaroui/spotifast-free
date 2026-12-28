@@ -6,6 +6,7 @@ use std::collections::HashSet;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Request {
     Pins,
+    Control(crate::free_controls::Key, Option<bool>),
     Library(crate::free_library::Query),
     Pin(String, bool),
     Folder(crate::free_folders::Edit),
@@ -14,6 +15,7 @@ pub enum Request {
 #[derive(Debug)]
 pub enum Reply {
     Pins(Pins),
+    Control(crate::free_controls::Status),
     Library(Box<crate::free_library::Results>),
     Changed,
     PinLimit,
@@ -28,6 +30,7 @@ pub struct Pins {
 #[derive(Default)]
 pub struct State {
     pub pins: Pins,
+    pub controls: crate::free_controls::Controls,
     pub library: crate::free_library::Browser,
     pub previous_tree: Option<Vec<crate::player::RootlistEntry>>,
     pub requested: bool,
@@ -53,6 +56,11 @@ impl App {
         };
         let state = &mut self.web_account;
         match &request {
+            Request::Control(key, target) => {
+                if !state.controls.begin(key, *target) {
+                    return;
+                }
+            }
             Request::Library(q) => {
                 if !state.library.begin(q) {
                     return;
@@ -94,6 +102,16 @@ impl App {
         }
         let state = &mut self.web_account;
         match request {
+            Request::Control(key, target) => {
+                let value = if let Ok(Reply::Control(status)) = result {
+                    Some(status)
+                } else {
+                    None
+                };
+                if state.controls.finish(key, target, value) {
+                    self.toast_error(gettext(self.locale, "Spotify couldn't save this change."));
+                }
+            }
             Request::Library(q) => {
                 let page = if let Ok(Reply::Library(page)) = result {
                     Some(*page)
@@ -177,7 +195,7 @@ mod wire {
 
     fn query(request: &Request, account: &str) -> Value {
         match request {
-            Request::Folder(_) => unreachable!("folder requests require a fresh revision"),
+            Request::Control(..) | Request::Folder(_) => unreachable!("handled separately"),
             Request::Pins => crate::free_library::query(&Default::default()),
             Request::Library(q) => crate::free_library::query(q),
             Request::Pin(key, pin) => {
@@ -208,7 +226,7 @@ mod wire {
             Request::Library(q) => crate::free_library::parse(v, q)
                 .map(Box::new)
                 .map(Reply::Library),
-            Request::Folder(_) => Err(failed()),
+            Request::Control(..) | Request::Folder(_) => Err(failed()),
             Request::Pins => {
                 let mut pins = Pins::default();
                 let rows = v
@@ -254,6 +272,11 @@ mod wire {
         account: &str,
         request: &Request,
     ) -> Result<Reply, ApiError> {
+        if let Request::Control(key, target) = request {
+            return crate::free_controls::handle(reader, account, key, *target)
+                .await
+                .map(Reply::Control);
+        }
         if let Request::Folder(edit) = request {
             return crate::free_folders::apply(reader, account, edit)
                 .await

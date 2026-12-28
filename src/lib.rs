@@ -23,6 +23,7 @@ pub mod free_access;
 pub mod free_account;
 pub mod free_artist;
 pub mod free_books;
+pub mod free_controls;
 pub mod free_credits;
 pub mod free_curation;
 #[cfg(free_helper)]

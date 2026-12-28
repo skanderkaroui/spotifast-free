@@ -11,6 +11,7 @@ mod curation;
 pub(crate) mod devices;
 mod dialogs;
 mod discovery;
+mod free_controls;
 mod free_folders;
 pub(crate) mod friends;
 pub mod home;
