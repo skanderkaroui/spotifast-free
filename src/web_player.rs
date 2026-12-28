@@ -2044,6 +2044,135 @@ mod live {
         );
     }
 
+    /// Spotify moves Free playback to the account's other Free computer, the
+    /// controls work there, and it comes back. A second helper stands in for
+    /// the other computer; mute this one.
+    #[test]
+    #[ignore = "needs the helper signed in to Spotify; takes over playback, aloud"]
+    fn free_playback_moves_to_another_computer_and_back() {
+        use crate::player::{LoadSpec, LocalState, Playback, PlayerCommand};
+        use std::time::{Duration, Instant};
+
+        fn wait_for(
+            player: &super::WebPlayer,
+            step: &str,
+            ready: impl Fn(&LocalState) -> bool,
+        ) -> LocalState {
+            let deadline = Instant::now() + Duration::from_secs(35);
+            loop {
+                let state = player.state.lock().unwrap().clone();
+                let song = state
+                    .track
+                    .as_ref()
+                    .is_some_and(|track| track.uri.starts_with("spotify:track:"));
+                if song && !state.loading && state.asked_playback.is_none() && ready(&state) {
+                    return state;
+                }
+                assert!(
+                    Instant::now() < deadline,
+                    "{step}: {:?}, remote={}, awaiting confirmation={}",
+                    state.playback,
+                    state.playing_on.is_some(),
+                    state.asked_playback.is_some()
+                );
+                std::thread::sleep(Duration::from_millis(200));
+            }
+        }
+        let start = || {
+            super::WebPlayer::start(
+                std::sync::Arc::new(|_| {}),
+                std::sync::Arc::new(|_| {}),
+                None,
+            )
+            .unwrap()
+        };
+        let mut player = start();
+        let mut second = start();
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .unwrap();
+            // The second helper's own row in the list is the other computer's.
+            let rows = runtime.block_on(second.query(&serde_json::json!({ "devices": true })));
+            let rows = crate::free_reads::answer(rows).unwrap();
+            let other = rows["devices"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|row| row["local"] == true)
+                .and_then(|row| row["id"].as_str())
+                .unwrap()
+                .to_owned();
+            let load = LoadSpec {
+                context_uri: Some("spotify:album:4yP0hdKOZPNshxUOjY0cZj".into()),
+                play: true,
+                ..Default::default()
+            };
+            // A web player that has not played since it opened takes nothing over.
+            let playing = |state: &LocalState| state.playback == Playback::Playing;
+            second
+                .command(&PlayerCommand::Load(load.clone()))
+                .unwrap()
+                .unwrap();
+            wait_for(&second, "warm receiver", playing);
+            player.command(&PlayerCommand::Load(load)).unwrap().unwrap();
+            let here = wait_for(&player, "start locally", playing);
+            assert!(here.playing_on.is_none());
+            let devices = runtime
+                .block_on(crate::free_player::handle(
+                    &player.reader(),
+                    None,
+                    &crate::backend::ApiRequest::Devices,
+                ))
+                .unwrap();
+            let crate::backend::ApiResponse::Devices(Ok(devices)) = devices else {
+                panic!("could not read the web player’s device list");
+            };
+            assert!(
+                devices
+                    .iter()
+                    .any(|device| device.id.as_ref() == Some(&other) && !device.is_restricted),
+                "the other computer is offered"
+            );
+            let remote =
+                |state: &LocalState| state.playing_on.as_ref().is_some_and(|on| on.id == other);
+            let song = |state: &LocalState| state.track.as_ref().unwrap().uri.clone();
+            player
+                .command(&PlayerCommand::TransferTo(Some(other.clone())))
+                .unwrap()
+                .unwrap();
+            let there = wait_for(&player, "move to receiver", |s| remote(s) && playing(s));
+            assert!(song(&there) == song(&here), "same song after handoff");
+            assert!(!there.restrictions.skip_next, "Spotify has restricted Next");
+            player.command(&PlayerCommand::Next).unwrap().unwrap();
+            let next = wait_for(&player, "remote Next", |s| {
+                remote(s) && playing(s) && song(s) != song(&there)
+            });
+            player.command(&PlayerCommand::Toggle).unwrap().unwrap();
+            wait_for(&player, "remote pause", |s| {
+                remote(s) && s.playback == Playback::Paused
+            });
+            player.command(&PlayerCommand::Toggle).unwrap().unwrap();
+            wait_for(&player, "remote resume", |s| remote(s) && playing(s));
+            player
+                .command(&PlayerCommand::TransferTo(None))
+                .unwrap()
+                .unwrap();
+            let back = wait_for(&player, "return locally", |s| {
+                s.playing_on.is_none() && playing(s)
+            });
+            assert!(song(&back) == song(&next), "same song after return");
+            player.command(&PlayerCommand::Toggle).unwrap().unwrap();
+            wait_for(&player, "local pause", |s| s.playback == Playback::Paused);
+        }));
+        player.shutdown();
+        second.shutdown();
+        if let Err(error) = result {
+            std::panic::resume_unwind(error);
+        }
+    }
+
     /// Spotify takes a Free queue edit: queued songs are reordered, removed
     /// and cleared in place, and the list being played stays. Plays at
     /// volume 0, on the account's only player.
