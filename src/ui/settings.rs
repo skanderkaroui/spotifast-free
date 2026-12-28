@@ -591,6 +591,10 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         .is_some_and(|wanted| app.web_app.as_deref() == Some(wanted));
     let account = gettext(locale, "Account");
     let sign_out = gettext(locale, "Sign out");
+    let free_account = matches!(
+        app.user.as_ref().and_then(|user| user.product.as_deref()),
+        Some("free" | "open")
+    );
     let account_rows = [
         RowText::new(
             gettext(locale, "Spotify registration"),
@@ -638,6 +642,8 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         )
         .when(!in_use && wanted.is_some()),
         RowText::new(sign_out.clone(), account.clone()),
+        RowText::new(gettext(locale, "Edit login methods"), "").when(free_account),
+        RowText::new(gettext(locale, "Import music from other apps"), "").when(free_account),
     ];
     if section_matches(&needle, &account, &account_rows) {
         any_visible = true;
@@ -695,6 +701,18 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                     });
                 });
                 ui.add_space(10.0);
+            }
+            for (row, destination) in account_rows[5..].iter().zip([
+                "https://www.spotify.com/account/login-methods/",
+                "https://www.spotify.com/import-music",
+            ]) {
+                filtered_row(ui, &palette, &needle, &account, row, |ui| {
+                    if theme::pill_button(ui, &palette, &gettext(locale, "Open page"), false)
+                        .clicked()
+                    {
+                        app.actions.push(Action::OpenUrl(destination.into()));
+                    }
+                });
             }
             // What is typed stays a draft while it is empty: clearing the
             // field must not forget the app the session signs in with.

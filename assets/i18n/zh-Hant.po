@@ -4585,3 +4585,11 @@ msgstr "從品味檔案排除"
 
 msgid "Include in your taste profile"
 msgstr "納入品味檔案"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "編輯登入方式"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "從其他應用程式匯入音樂"

@@ -4744,3 +4744,11 @@ msgstr "Zevk profilinden çıkar"
 
 msgid "Include in your taste profile"
 msgstr "Zevk profiline ekle"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "Oturum açma yöntemlerini düzenle"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "Diğer uygulamalardan müzik aktar"

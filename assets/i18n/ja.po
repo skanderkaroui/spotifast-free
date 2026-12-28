@@ -4732,3 +4732,11 @@ msgstr "テイストプロフィールから除外"
 
 msgid "Include in your taste profile"
 msgstr "テイストプロフィールに含める"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "ログイン方法を編集"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "他のアプリから音楽をインポート"

@@ -4786,3 +4786,11 @@ msgstr "Виключити з профілю смаків"
 
 msgid "Include in your taste profile"
 msgstr "Додати до профілю смаків"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "Змінити способи входу"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "Імпортувати музику з інших застосунків"

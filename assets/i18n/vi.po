@@ -4685,3 +4685,11 @@ msgstr "Loại khỏi hồ sơ sở thích"
 
 msgid "Include in your taste profile"
 msgstr "Đưa vào hồ sơ sở thích"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "Chỉnh sửa phương thức đăng nhập"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "Nhập nhạc từ ứng dụng khác"

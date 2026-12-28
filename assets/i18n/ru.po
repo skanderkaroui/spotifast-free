@@ -4773,3 +4773,11 @@ msgstr "Исключить из профиля вкусов"
 
 msgid "Include in your taste profile"
 msgstr "Включить в профиль вкусов"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "Изменить способы входа"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "Импортировать музыку из других приложений"

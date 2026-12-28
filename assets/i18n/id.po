@@ -4690,3 +4690,11 @@ msgstr "Kecualikan dari profil seleramu"
 
 msgid "Include in your taste profile"
 msgstr "Sertakan dalam profil seleramu"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "Edit metode masuk"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "Impor musik dari aplikasi lain"

@@ -1181,6 +1181,15 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
     }
     for surface in show.unwrap_or("").split(',').map(str::trim) {
         match surface {
+            "free-account" => {
+                if let Some(user) = &mut app.user {
+                    user.product = Some("free".into());
+                }
+                #[cfg(free_helper)]
+                {
+                    app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+                }
+            }
             "recommendations-denied-before"
             | "recommendations-denied"
             | "recommendations-network"
@@ -2643,6 +2652,57 @@ mod tests {
                 let rect = app.dialog_rect.unwrap();
                 assert!(rect.left() >= 0.0 && rect.top() >= 0.0, "{rect:?}");
                 assert!(rect.right() <= width && rect.bottom() <= height, "{rect:?}");
+                app.backend.shutdown();
+            }
+        }
+    }
+
+    #[cfg(feature = "demo")]
+    #[test]
+    fn free_account_links_open_spotify_in_the_browser_only_on_free() {
+        use egui::accesskit::{Action as Input, Role};
+        for (label, url) in [
+            (
+                "Edit login methods",
+                "https://www.spotify.com/account/login-methods/",
+            ),
+            (
+                "Import music from other apps",
+                "https://www.spotify.com/import-music",
+            ),
+        ] {
+            for plan in [None, Some("premium"), Some("free"), Some("open")] {
+                let (ctx, mut app) = accessible_app("free-account-links");
+                app.user.as_mut().unwrap().product = plan.map(str::to_owned);
+                app.winamp.demo_settings_filter = Some(label.into());
+                let frame = |app: &mut App, events| {
+                    let mut output = ctx.run_ui(
+                        egui::RawInput {
+                            events,
+                            ..Default::default()
+                        },
+                        |ui| crate::ui::settings::show(app, ui),
+                    );
+                    output.textures_delta.clear();
+                    output.platform_output.accesskit_update.unwrap()
+                };
+                frame(&mut app, vec![]);
+                let tree = frame(&mut app, vec![]);
+                let button = tree
+                    .nodes
+                    .iter()
+                    .find(|(_, n)| n.role() == Role::Button && n.label() == Some("Open page"));
+                if matches!(plan, Some("free" | "open")) {
+                    let id = button.expect("Free account link").0;
+                    frame(&mut app, vec![accessible_action(id, Input::Click, None)]);
+                    assert!(
+                        app.actions
+                            .iter()
+                            .any(|a| matches!(a, crate::model::Action::OpenUrl(u) if u == url))
+                    );
+                } else {
+                    assert!(button.is_none(), "{plan:?} should not gain a Free row");
+                }
                 app.backend.shutdown();
             }
         }

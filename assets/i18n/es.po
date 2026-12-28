@@ -4762,3 +4762,11 @@ msgstr "Excluir de tu perfil de gustos"
 
 msgid "Include in your taste profile"
 msgstr "Incluir en tu perfil de gustos"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "Editar métodos de inicio de sesión"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "Importar música de otras aplicaciones"

@@ -4758,3 +4758,11 @@ msgstr "Uitsluiten van je smaakprofiel"
 
 msgid "Include in your taste profile"
 msgstr "Opnemen in je smaakprofiel"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "Inlogmethoden bewerken"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "Muziek uit andere apps importeren"

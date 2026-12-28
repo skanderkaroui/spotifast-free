@@ -359,6 +359,10 @@ This is the first part of screen-reader support. Windows testing with NVDA
 remains tracked in [#262](https://github.com/crmne/spotifast/issues/262).
 Winamp skins do not yet have equivalent accessibility coverage.
 
+## Free account links
+
+In Settings, **Edit login methods** and **Import music from other apps** open Spotify in your browser.
+
 ## Keyboard shortcuts
 
 | Shortcut | What it does |
