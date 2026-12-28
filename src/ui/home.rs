@@ -208,8 +208,53 @@ fn quick_access_tiles(app: &App) -> Vec<Tile> {
 }
 
 fn quick_access(app: &mut App, ui: &mut egui::Ui) {
-    let palette = app.palette;
     let tiles = quick_access_tiles(app);
+    draw_quick_access(app, ui, &tiles);
+}
+
+/// The Free Home response supplies its own ordering. Fall back to ordinary cards for unknown entity types.
+pub(super) fn web_quick_access(
+    app: &mut App,
+    ui: &mut egui::Ui,
+    cards: &[crate::discovery::Card],
+) -> bool {
+    let tiles: Option<Vec<_>> = cards
+        .iter()
+        .map(|c| {
+            if !matches!(
+                c.kind.as_str(),
+                "Track" | "Artist" | "Album" | "Playlist" | "Podcast"
+            ) {
+                return None;
+            }
+            let song = match c.item.as_deref() {
+                Some(PlayableItem::Track(t)) => Some(t.clone()),
+                _ => None,
+            };
+            let page = Page::from_uri(&c.uri).or_else(|| {
+                song.as_ref()?
+                    .album
+                    .as_ref()
+                    .map(|a| Page::Album(a.id.clone()))
+            })?;
+            Some(Tile {
+                image: c.image.clone(),
+                name: c.title.clone(),
+                page,
+                uri: Some(c.uri.clone()),
+                liked: false,
+                owned_playlist: None,
+                song,
+            })
+        })
+        .collect();
+    let Some(tiles) = tiles else { return false };
+    draw_quick_access(app, ui, &tiles);
+    true
+}
+
+fn draw_quick_access(app: &mut App, ui: &mut egui::Ui, tiles: &[Tile]) {
+    let palette = app.palette;
     let available = ui.available_width();
     let columns = ((available / 300.0).floor() as usize).clamp(2, 4);
     let gap = 10.0;

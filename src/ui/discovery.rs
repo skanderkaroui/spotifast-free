@@ -243,6 +243,12 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
             } else {
                 section.title.clone()
             };
+            if matches!(view, View::Home(_))
+                && title.is_empty()
+                && super::home::web_quick_access(app, ui, &section.cards)
+            {
+                continue;
+            }
             if matches!(
                 view,
                 View::Home(_) | View::Genre(_) | View::Search(_, Kind::All)
