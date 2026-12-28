@@ -20,7 +20,7 @@ use crate::api::ApiError;
 use crate::api::models::{
     Album, Artist, ArtistRef, Context, CursorPage, Cursors, Image, Owner, Page, PlayHistory,
     PlayableItem, Playlist, PlaylistItem, SavedAlbum, SavedTrack, SearchResults, Track, TrackCount,
-    User,
+    User, UserRef,
 };
 
 pub(crate) fn persisted(operation: &str, hash: &str, variables: Value) -> Value {
@@ -790,17 +790,29 @@ fn next(offset: u32, count: usize, total: u32) -> Option<String> {
     (fetched < total && count > 0).then(|| format!("offset:{fetched}"))
 }
 
-/// A page of a playlist's songs. Episodes and local files the web player
-/// lists without a song are left out.
+/// The same playable rows for the playlist page and an ordered copy. The
+/// page skips unsupported items, but a copy must reject an incomplete list.
+pub(crate) fn playlist_playable(row: &Value) -> Option<PlayableItem> {
+    let data = row.pointer("/itemV2/data")?;
+    track(data, None)
+        .map(PlayableItem::Track)
+        .or_else(|| crate::free_podcasts::episode_data(data).map(PlayableItem::Episode))
+}
+
+/// A page of playlist songs and episodes, including who added each row.
 pub fn playlist_items(body: &Value, offset: u32) -> Result<Page<PlaylistItem>, ApiError> {
     let (rows, total) = rows(body)?;
     let items = rows
         .iter()
         .filter_map(|row| {
-            let track = track(row.pointer("/itemV2/data")?, None)?;
             Some(PlaylistItem {
                 added_at: str_at(row, "/addedAt/isoString").map(str::to_owned),
-                item: Some(PlayableItem::Track(track)),
+                added_by: str_at(row, "/addedBy/data/username")
+                    .filter(|name| !name.is_empty())
+                    .map(|name| UserRef {
+                        id: Some(name.to_owned()),
+                    }),
+                item: Some(playlist_playable(row)?),
                 ..PlaylistItem::default()
             })
         })

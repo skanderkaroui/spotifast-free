@@ -142,7 +142,9 @@ pub(crate) fn episode_data(data: &Value) -> Option<Episode> {
     Some(Episode {
         id: uri_id(&uri),
         name: str_at(data, "/name").unwrap_or_default().to_owned(),
-        duration_ms: u32_at(data, "/duration/totalMilliseconds").unwrap_or_default(),
+        duration_ms: u32_at(data, "/duration/totalMilliseconds")
+            .or_else(|| u32_at(data, "/episodeDuration/totalMilliseconds"))
+            .unwrap_or_default(),
         description: str_at(data, "/description").unwrap_or_default().to_owned(),
         images: images(data.get("coverArt")),
         release_date: str_at(data, "/releaseDate/isoString")

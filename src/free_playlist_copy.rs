@@ -42,10 +42,7 @@ fn append(items: &mut Vec<PlayableItem>, body: &Value, total: u32) -> Result<(),
         return Err(changed());
     }
     for row in rows {
-        let data = &row["itemV2"]["data"];
-        let item = free::track(data, None)
-            .map(PlayableItem::Track)
-            .or_else(|| crate::free_podcasts::episode_data(data).map(PlayableItem::Episode))
+        let item = free::playlist_playable(row)
             .filter(|item| {
                 item.id().is_some_and(|id| {
                     id.len() == 22 && id.bytes().all(|c| c.is_ascii_alphanumeric())
@@ -87,7 +84,22 @@ mod tests {
         let episode = "spotify:episode:episode000000000000001";
         let page = |uris: &[&str]| json!({"data":{"playlistV2":{"content":{"totalCount":3,"items":uris.iter().map(|uri|json!({"itemV2":{"data":{"uri":uri}}})).collect::<Vec<_>>()}}}});
         let mut items = Vec::new();
-        append(&mut items, &page(&[track, episode, track]), 3).unwrap();
+        let mut source = page(&[track, episode, track]);
+        let row = &mut source["data"]["playlistV2"]["content"]["items"][1];
+        row["itemV2"]["data"]["episodeDuration"] = json!({"totalMilliseconds":12345});
+        row["addedBy"] = json!({"data":{"username":"contributor"}});
+        append(&mut items, &source, 3).unwrap();
+        let reloaded = free::playlist_items(&source, 0).unwrap();
+        assert_eq!(reloaded.items.len(), 3);
+        let middle = &reloaded.items[1];
+        assert_eq!(middle.playable(), Some(&items[1]));
+        assert!(
+            matches!(middle.playable(), Some(PlayableItem::Episode(e)) if e.duration_ms == 12345)
+        );
+        assert_eq!(
+            middle.added_by.as_ref().unwrap().id.as_deref(),
+            Some("contributor")
+        );
         assert_eq!(
             items.iter().map(PlayableItem::uri).collect::<Vec<_>>(),
             [track, episode, track]

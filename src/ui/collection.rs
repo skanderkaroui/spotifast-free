@@ -3250,7 +3250,7 @@ pub fn playlist(app: &mut App, ui: &mut egui::Ui, id: &str) {
                 });
             }
             let owned = playlist.owned_by(&user_id);
-            if app.free_web_player() && (owned || collaborative) {
+            if app.free_web_player() && (app.can_edit_playlist(playlist) || collaborative) {
                 super::playlist_access::show(app, ui, id, &page.access);
             }
             let saved = app.is_saved(&playlist.uri).unwrap_or(false);

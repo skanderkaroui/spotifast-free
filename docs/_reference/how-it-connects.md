@@ -650,7 +650,9 @@ and subsequent pages of 50 with `fetchPlaylistContents`. Since those later
 pages have no revision, a final header read checks for changes. A gap,
 unsupported row (such as a local file), or changed revision stops the copy
 before any write. New playlist opens the creation dialog. For an existing
-playlist the ordinary duplicate prompt comes before the append.
+playlist the ordinary duplicate prompt comes before the append. Reopening
+the playlist reads songs and episodes in the same order and uses Spotify's
+row attribution to recognise contributors, not to grant editing rights.
 
 ## Playlist cover uploads
 
