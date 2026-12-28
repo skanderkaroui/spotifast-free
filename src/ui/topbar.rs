@@ -117,9 +117,9 @@ fn topbar_fit(room: f32, controls: f32, labelled: f32, icons: f32) -> TopbarFit 
 
 /// The controls at the right end that make way, one at a time in this order,
 /// when a window held narrow by its monitor leaves less than `least_width`.
-/// Most are within reach elsewhere: Settings in the account menu, MilkDrop on
-/// its shortcut, the device in the player bar. Listening activity is not, so
-/// it is the last of the buttons to go. The offline sign goes after
+/// Most are within reach elsewhere: Settings and What’s New in the account menu,
+/// MilkDrop on its shortcut, the device in the player bar. Listening activity
+/// is not, so it is the last button to go. The offline sign goes after
 /// everything: without it the pages still say so.
 const YIELDING: [Yielding; 7] = [
     Yielding::Settings,
@@ -428,6 +428,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
             let icons = device_width(false) + update_width(false);
             let dropped = controls_to_drop(search_room, controls + icons + SEARCH_MIN, widths);
             let shows = |control: Yielding| !YIELDING[..dropped].contains(&control);
+            let show_bell = free && shows(Yielding::PlayerTool);
             let fit = if dropped == 0 {
                 topbar_fit(
                     search_room,
@@ -595,7 +596,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                         let ui = menu;
                         super::widgets::menu_separator(ui, &palette);
                         if free {
-                            free_account_menu(ui, app, &palette);
+                            free_account_menu(ui, app, &palette, show_bell);
                             super::widgets::menu_separator(ui, &palette);
                         }
                         if super::widgets::menu_item(
@@ -669,8 +670,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 {
                     app.actions.push(Action::Open(Page::Settings));
                 }
-                if free
-                    && shows(Yielding::PlayerTool)
+                if show_bell
                     && theme::icon_button(
                         ui,
                         Icon::Bell,
@@ -776,7 +776,12 @@ fn capitalize(text: &str) -> String {
 }
 
 /// The web account menu's links leave sign-in and account edits to Spotify.
-fn free_account_menu(ui: &mut fastframe_ui::MenuUi<'_>, app: &mut App, palette: &Palette) {
+fn free_account_menu(
+    ui: &mut fastframe_ui::MenuUi<'_>,
+    app: &mut App,
+    palette: &Palette,
+    show_bell: bool,
+) {
     let locale = app.locale;
     if super::widgets::menu_item(
         ui,
@@ -832,10 +837,19 @@ fn free_account_menu(ui: &mut fastframe_ui::MenuUi<'_>, app: &mut App, palette: 
         );
     }
     if super::widgets::menu_item(ui, palette, Some(Icon::Clock), &gettext(locale, "Recent")) {
-        app.actions.extend([
-            Action::Open(Page::Queue),
-            Action::SetQueueTab(crate::model::QueueTab::Recents),
-        ]);
+        app.actions.push(Action::Open(Page::Discover(
+            crate::discovery::View::Timeline,
+        )));
+    }
+    if !show_bell
+        && super::widgets::menu_item(
+            ui,
+            palette,
+            Some(Icon::Bell),
+            &gettext(locale, "What’s New"),
+        )
+    {
+        app.actions.push(Action::Open(Page::NewReleases));
     }
     for (label, url) in [
         (

@@ -14,20 +14,6 @@ use super::widgets::{self, TrackRow};
 
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
     if let Some(view) = app.discovery_page(&Page::Home) {
-        if ui
-            .button(gettext(app.locale, "What’s New").as_ref())
-            .clicked()
-        {
-            app.actions.push(Action::Open(Page::NewReleases));
-        }
-        if ui
-            .button(gettext(app.locale, "Listening history").as_ref())
-            .clicked()
-        {
-            app.actions.push(Action::Open(Page::Discover(
-                crate::discovery::View::Timeline,
-            )));
-        }
         super::discovery::show(app, ui, view.clone());
         if !app.network_reachable && app.discovery.visible(&view).is_none() {
             if app.home.recently_played.get().is_some() {

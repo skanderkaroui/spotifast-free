@@ -2661,33 +2661,55 @@ mod tests {
     #[test]
     fn free_bell_and_account_menu_leave_premium_alone() {
         use egui::accesskit::{Action as Input, Role};
-        for (free, open_profile) in [(false, false), (true, false), (true, true)] {
+        // Width here is the space left for the page after any side panels.
+        for (width, choice) in [
+            (1240.0, None),
+            (1240.0, Some("Support")),
+            (1240.0, Some("Profile")),
+            (860.0, Some("Recent")),
+            (320.0, Some("What’s New")),
+        ] {
+            let free = choice.is_some();
             let (ctx, mut app) = accessible_app("account-menu-free");
             if free {
-                apply_flags(&mut app, None, Some("free-account"));
+                apply_flags(&mut app, None, Some("free-account,free-discovery-home"));
             }
             let frame = |app: &mut App, events| {
                 let mut output = ctx.run_ui(
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             egui::Pos2::ZERO,
-                            egui::vec2(1240.0, 800.0),
+                            egui::vec2(width, 800.0),
                         )),
                         events,
                         ..Default::default()
                     },
-                    |ui| crate::ui::topbar::show(app, ui),
+                    |ui| {
+                        crate::ui::topbar::show(app, ui);
+                        if free {
+                            crate::ui::home::show(app, ui);
+                        }
+                    },
                 );
                 output.textures_delta.clear();
                 output.platform_output.accesskit_update.unwrap()
             };
             frame(&mut app, vec![]);
             let tree = frame(&mut app, vec![]);
-            let bell = tree
+            assert!(
+                !tree
+                    .nodes
+                    .iter()
+                    .any(|(_, n)| n.label() == Some("Listening history"))
+            );
+            let mut bells = tree
                 .nodes
                 .iter()
-                .find(|(_, n)| n.label() == Some("What’s New") && n.role() == Role::Button);
-            assert_eq!(bell.is_some(), free);
+                .filter(|(_, n)| n.label() == Some("What’s New") && n.role() == Role::Button);
+            let bell = bells.next();
+            let overflow = choice == Some("What’s New");
+            assert_eq!(bell.is_some(), free && !overflow);
+            assert!(bells.next().is_none(), "Home must not repeat the bell");
             if let Some((id, _)) = bell {
                 frame(&mut app, vec![accessible_action(*id, Input::Click, None)]);
                 assert!(
@@ -2716,25 +2738,37 @@ mod tests {
                     "{label}"
                 );
             }
-            if open_profile {
-                let profile = accessible_node(&menu, "Profile", Role::Button);
-                frame(
-                    &mut app,
-                    vec![accessible_action(profile, Input::Click, None)],
-                );
+            assert_eq!(
+                menu.nodes
+                    .iter()
+                    .any(|(_, n)| n.label() == Some("What’s New") && n.role() == Role::MenuItem),
+                overflow,
+            );
+            if let Some(label) = choice {
+                let item = accessible_node(&menu, label, Role::Button);
+                app.actions.clear();
+                frame(&mut app, vec![accessible_action(item, Input::Click, None)]);
+            }
+            if choice == Some("Profile") {
                 let submenu = frame(&mut app, vec![]);
                 let open = accessible_node(&submenu, "Open page", Role::Button);
                 frame(&mut app, vec![accessible_action(open, Input::Click, None)]);
                 assert!(app.actions.iter().any(|a| matches!(a,
                     Action::Open(Page::Profile(id, crate::free_profiles::Tab::Overview)) if id == "demo"
                 )));
-            } else if free {
-                let support = accessible_node(&menu, "Support", Role::Button);
-                frame(
-                    &mut app,
-                    vec![accessible_action(support, Input::Click, None)],
-                );
+            } else if choice == Some("Support") {
                 assert!(app.actions.iter().any(|a| matches!(a, crate::model::Action::OpenUrl(url) if url == "https://support.spotify.com/")));
+            } else if let Some(label) = choice {
+                let expected = if label == "Recent" {
+                    Page::Discover(crate::discovery::View::Timeline)
+                } else {
+                    Page::NewReleases
+                };
+                assert!(
+                    app.actions
+                        .iter()
+                        .any(|a| matches!(a, Action::Open(page) if page == &expected))
+                );
             }
             app.backend.shutdown();
         }
