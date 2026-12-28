@@ -23,7 +23,8 @@ fn card_action(c: &Card) -> Option<Action> {
         return None;
     }
     match kind {
-        "user" | "genre" | "author" => Some(Action::OpenUrl(format!(
+        "genre" | "page" => Some(open(View::Genre(c.uri.clone()))),
+        "user" | "author" => Some(Action::OpenUrl(format!(
             "https://open.spotify.com/{kind}/{id}"
         ))),
         "show" if c.kind == "Audiobook" => Some(Action::OpenUrl(format!(
@@ -126,6 +127,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
         }
     }
     if let Some(sheet) = app.discovery.sheet.clone() {
+        if !sheet.title.is_empty() {
+            theme::section_title(ui, &palette, &sheet.title);
+        }
         for section in &sheet.sections {
             if section.cards.is_empty() {
                 continue;

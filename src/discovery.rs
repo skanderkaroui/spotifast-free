@@ -42,6 +42,8 @@ pub enum View {
     Search(String, Kind),
     Browse,
     RecentSearches,
+    Genre(String),
+    GenreSection(String),
 }
 #[derive(Clone, Debug, PartialEq)]
 pub struct Card {
@@ -60,6 +62,7 @@ pub struct Section {
 }
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Sheet {
+    pub title: String,
     pub sections: Vec<Section>,
     pub chips: Vec<Kind>,
     pub next: Option<u32>,

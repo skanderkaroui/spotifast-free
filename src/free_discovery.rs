@@ -161,6 +161,16 @@ fn spec(k: Kind) -> Option<(&'static str, &'static str, &'static str, u32)> {
 }
 fn query(view: &View, offset: u32) -> Option<Value> {
     Some(match view {
+        View::Genre(uri) => persisted(
+            "browsePage",
+            "b59fec47e2f28e739e0932e3213132c4feea2d7b0c931872d7d636e83f9d4796",
+            json!({"uri":uri,"pagePagination":{"offset":offset,"limit":10},"sectionPagination":{"offset":0,"limit":10},"browseEndUserIntegration":"INTEGRATION_WEB_PLAYER","includeEpisodeContentRatingsV2":true}),
+        ),
+        View::GenreSection(uri) => persisted(
+            "browseSection",
+            "aedbffb7d84e1d6cad0f77800c8d5d1e489044dc269e9ffe445a55ee2a9b1247",
+            json!({"uri":uri,"pagination":{"offset":offset,"limit":20},"browseEndUserIntegration":"INTEGRATION_WEB_PLAYER","includeEpisodeContentRatingsV2":true}),
+        ),
         View::Browse => persisted(
             "browseAll",
             "dbd8b55e09a58afc52eab438bc228ba28fd72ac2f2148c6c26354980e4579001",
@@ -185,6 +195,41 @@ fn query(view: &View, offset: u32) -> Option<Value> {
             };
             persisted(op, hash, vars)
         }
+    })
+}
+fn next_page(block: &Value, offset: u32) -> Option<u32> {
+    u32::try_from(block.pointer("/pagingInfo/nextOffset")?.as_u64()?)
+        .ok()
+        .filter(|n| *n > offset)
+}
+fn genre_section(s: &Value, allow_more: bool) -> Result<Section, ApiError> {
+    let rows = list(s, "/sectionItems/items")?;
+    let cards = rows
+        .iter()
+        .filter_map(|r| {
+            let d = &r["content"]["data"];
+            if d["__typename"] == "BrowseSectionContainer" {
+                let mut data = d.clone();
+                data["uri"] = r["uri"].clone();
+                card(&data)
+            } else {
+                card(d)
+            }
+        })
+        .collect();
+    Ok(Section {
+        title: text(s, &["/data/title/transformedLabel"])
+            .unwrap_or_default()
+            .into(),
+        cards,
+        more: allow_more
+            .then(|| s["uri"].as_str())
+            .flatten()
+            .filter(|u| {
+                u.starts_with("spotify:section:")
+                    && s["sectionItems"]["totalCount"].as_u64().unwrap_or(0) > rows.len() as u64
+            })
+            .map(|u| View::GenreSection(u.into())),
     })
 }
 fn parse(view: &View, b: &Value, offset: u32) -> Result<Sheet, ApiError> {
@@ -237,21 +282,22 @@ fn parse(view: &View, b: &Value, offset: u32) -> Result<Sheet, ApiError> {
                 .filter_map(|r| card(&r["data"]))
                 .collect();
         }
-        View::Browse => {
-            for s in list(b, "/data/browseStart/sections/items")? {
-                let cards = list(s, "/sectionItems/items")
-                    .unwrap_or_default()
-                    .iter()
-                    .filter_map(|row| card(&row["content"]["data"]))
-                    .collect();
-                sheet.sections.push(Section {
-                    title: text(s, &["/data/title/transformedLabel"])
-                        .unwrap_or_default()
-                        .into(),
-                    cards,
-                    more: None,
-                });
+        View::Browse | View::Genre(_) => {
+            let is_genre = matches!(view, View::Genre(_));
+            let container = &b["data"][if is_genre { "browse" } else { "browseStart" }];
+            sheet.title = text(container, &["/header/title/transformedLabel"])
+                .unwrap_or_default()
+                .into();
+            let sections = list(container, "/sections/items")?;
+            for s in sections {
+                sheet.sections.push(genre_section(s, is_genre)?)
             }
+            sheet.next = next_page(&container["sections"], offset);
+        }
+        View::GenreSection(_) => {
+            let s = &b["data"]["browseSection"];
+            section = genre_section(s, false)?;
+            sheet.next = next_page(&s["sectionItems"], offset);
         }
     }
     if !section.cards.is_empty() {
@@ -386,4 +432,36 @@ pub fn demo_search(app: &mut crate::app::App) {
         app.discovery.finish(&view, serial, 0, Ok(page))
     }
     app.open(crate::model::Page::Search);
+}
+#[cfg(test)]
+mod genre_tests {
+    use super::*;
+    #[test]
+    fn genre_and_show_all_follow_the_recorded_cursors() {
+        let f: Value =
+            serde_json::from_str(include_str!("testdata/free/discovery-genre.json")).unwrap();
+        let v = View::Genre("spotify:page:example".into());
+        let g = parse(&v, &f["genre"], 0).unwrap();
+        assert!(!g.title.is_empty());
+        assert!(g.sections.iter().any(|s| !s.cards.is_empty()));
+        assert_eq!(g.next, Some(10));
+        let v = g.sections.iter().find_map(|s| s.more.clone()).unwrap();
+        let s = parse(&v, &f["section"], 0).unwrap();
+        assert_eq!(s.next, Some(20));
+        assert_eq!(
+            query(&v, 20).unwrap()["variables"]["pagination"],
+            json!({"offset":20,"limit":20})
+        );
+        assert!(
+            parse(
+                &v,
+                &json!({"data":{"browseSection":{"sectionItems":{"items":[]}}}}),
+                0
+            )
+            .unwrap()
+            .sections
+            .is_empty()
+        );
+        assert!(parse(&v, &json!({"data":null}), 0).is_err());
+    }
 }
