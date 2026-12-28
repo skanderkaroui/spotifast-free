@@ -1,0 +1,108 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "data": {
+  "searchV2": {
+   "albumsV2": {
+    "items": [
+     {
+      "__typename": "AlbumResponseWrapper",
+      "data": {
+       "__typename": "Album",
+       "name": "Sample",
+       "uri": "spotify:album:album00000000000000001"
+      }
+     }
+    ]
+   },
+   "artists": {
+    "items": [
+     {
+      "__typename": "ArtistResponseWrapper",
+      "data": {
+       "__typename": "Artist",
+       "profile": {
+        "name": "Sample"
+       },
+       "uri": "spotify:artist:artist0000000000000002"
+      }
+     }
+    ]
+   },
+   "episodes": {
+    "items": [
+     {
+      "__typename": "EpisodeResponseWrapper",
+      "data": {
+       "__typename": "Episode",
+       "name": "Sample",
+       "podcastV2": {
+        "data": {
+         "__typename": "Podcast",
+         "name": "Sample",
+         "uri": "spotify:show:show000000000000000001"
+        }
+       },
+       "uri": "spotify:episode:episode000000000000001"
+      }
+     }
+    ]
+   },
+   "topResultsV2": {
+    "itemsV2": [
+     {
+      "item": {
+       "__typename": "TrackResponseWrapper",
+       "data": {
+        "__typename": "Track",
+        "albumOfTrack": {
+         "name": "Sample",
+         "uri": "spotify:album:album00000000000000003"
+        },
+        "artists": {
+         "items": [
+          {
+           "profile": {
+            "name": "Sample"
+           },
+           "uri": "spotify:artist:artist0000000000000003"
+          }
+         ]
+        },
+        "name": "Sample",
+        "uri": "spotify:track:track00000000000000003"
+       }
+      }
+     }
+    ]
+   },
+   "tracksV2": {
+    "items": [
+     {
+      "item": {
+       "__typename": "TrackResponseWrapper",
+       "data": {
+        "__typename": "Track",
+        "albumOfTrack": {
+         "name": "Sample",
+         "uri": "spotify:album:album00000000000000003"
+        },
+        "artists": {
+         "items": [
+          {
+           "profile": {
+            "name": "Sample"
+           },
+           "uri": "spotify:artist:artist0000000000000003"
+          }
+         ]
+        },
+        "name": "Sample",
+        "uri": "spotify:track:track00000000000000003"
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

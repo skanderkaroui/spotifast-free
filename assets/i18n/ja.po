@@ -4696,3 +4696,6 @@ msgstr "プレイリストから削除"
 
 msgid "Copy collaborator invite (7 days)"
 msgstr "コラボへの招待をコピー（7日間）"
+
+msgid "Find more"
+msgstr "さらに検索"

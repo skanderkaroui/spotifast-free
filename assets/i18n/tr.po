@@ -4708,3 +4708,6 @@ msgstr "Çalma listesinden kaldır"
 
 msgid "Copy collaborator invite (7 days)"
 msgstr "İş birliği davetini kopyala (7 gün)"
+
+msgid "Find more"
+msgstr "Daha fazla bul"

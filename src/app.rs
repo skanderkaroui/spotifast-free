@@ -11082,6 +11082,15 @@ impl App {
                     }
                 }
             }
+            ApiResponse::Curate {
+                id,
+                generation,
+                result,
+            } => {
+                if let Some(page) = self.playlist_pages.get_mut(&id) {
+                    page.curation.receive(generation, result.ok());
+                }
+            }
             ApiResponse::PlaylistAccess {
                 id,
                 generation,
@@ -17039,6 +17048,27 @@ impl App {
                         generation: self.load_generation,
                         skip,
                     });
+                }
+            }
+            Action::Curate(id, action) => {
+                if self.free_web_player()
+                    && self.network_reachable
+                    && self
+                        .playlist_pages
+                        .get(&id)
+                        .and_then(|p| p.playlist.get())
+                        .is_some_and(|p| self.can_edit_playlist(p))
+                    && let Some(page) = self.playlist_pages.get_mut(&id)
+                {
+                    self.load_generation = self.load_generation.wrapping_add(1);
+                    let generation = self.load_generation;
+                    if let Some(query) = page.curation.start(action, generation) {
+                        self.backend.api(ApiRequest::Curate {
+                            id,
+                            generation,
+                            query,
+                        });
+                    }
                 }
             }
             Action::PlaylistAccess(id, change) => self.playlist_access(id, change),

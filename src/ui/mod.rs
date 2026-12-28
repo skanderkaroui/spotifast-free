@@ -7,6 +7,7 @@ mod artist_sections;
 mod book;
 pub mod collection;
 mod credits;
+mod curation;
 pub(crate) mod devices;
 mod dialogs;
 mod discovery;

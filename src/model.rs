@@ -994,6 +994,7 @@ pub struct PlaylistPage {
     pub recommended: Loadable<Vec<Track>>,
     pub recommendations_pending: Option<u64>,
     pub access: crate::free_access::State,
+    pub curation: crate::free_curation::State,
     pub generation: u64,
     /// Generation that produced the rows, which may lag during refresh.
     pub items_generation: u64,
@@ -1507,6 +1508,7 @@ pub enum Action {
         to: u32,
     },
     PlaylistAccess(String, crate::free_access::Change),
+    Curate(String, crate::free_curation::Action),
     ShowDialog(Dialog),
     CloseDialog,
     CreatePlaylist {

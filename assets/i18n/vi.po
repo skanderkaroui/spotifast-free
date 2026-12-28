@@ -4649,3 +4649,6 @@ msgstr "Xóa khỏi danh sách phát"
 
 msgid "Copy collaborator invite (7 days)"
 msgstr "Sao chép lời mời cộng tác (7 ngày)"
+
+msgid "Find more"
+msgstr "Tìm thêm"

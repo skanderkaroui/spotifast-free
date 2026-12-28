@@ -217,6 +217,11 @@ pub enum ApiRequest {
         generation: u64,
         skip: Vec<String>,
     },
+    Curate {
+        id: String,
+        generation: u64,
+        query: crate::free_curation::Query,
+    },
     PlaylistAccess {
         id: String,
         generation: u64,
@@ -547,6 +552,11 @@ pub enum ApiResponse {
         id: String,
         generation: u64,
         result: ApiResult<Vec<Track>>,
+    },
+    Curate {
+        id: String,
+        generation: u64,
+        result: ApiResult<crate::free_curation::Results>,
     },
     PlaylistAccess {
         id: String,
@@ -6457,6 +6467,7 @@ fn operation_for(api: &ApiGateway, request: &ApiRequest) -> Operation {
             Operation::PlaylistMutation(api.playlist_access(playlist_id))
         }
         ApiRequest::ArtistTopTracks { .. } => Operation::ArtistTopTracks,
+        ApiRequest::Curate { .. } => Operation::Catalog,
         ApiRequest::RelatedArtists { .. } => Operation::RelatedArtists,
         ApiRequest::Recommendations { .. } => Operation::UnsupportedDevelopmentMode,
         ApiRequest::Artist { .. }
@@ -7780,6 +7791,11 @@ async fn handle(
             result: Err(ApiError::NotSignedIn),
         },
         ApiRequest::PlaylistAccess { id, generation, .. } => ApiResponse::PlaylistAccess {
+            id,
+            generation,
+            result: Err(ApiError::NotSignedIn),
+        },
+        ApiRequest::Curate { id, generation, .. } => ApiResponse::Curate {
             id,
             generation,
             result: Err(ApiError::NotSignedIn),

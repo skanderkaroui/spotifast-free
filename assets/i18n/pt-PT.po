@@ -4725,3 +4725,6 @@ msgstr "Remover da playlist"
 
 msgid "Copy collaborator invite (7 days)"
 msgstr "Copiar convite para colaborar (7 dias)"
+
+msgid "Find more"
+msgstr "Encontrar mais"

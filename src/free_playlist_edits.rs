@@ -28,6 +28,17 @@ pub async fn handle(
     request: &ApiRequest,
 ) -> Option<ApiResponse> {
     Some(match request {
+        ApiRequest::Curate {
+            id,
+            generation,
+            query,
+        } => ApiResponse::Curate {
+            id: id.clone(),
+            generation: *generation,
+            result: ask(reader, crate::free_curation::web::query(query))
+                .await
+                .and_then(|body| crate::free_curation::web::parse(query, &body)),
+        },
         ApiRequest::PlaylistAccess {
             id,
             generation,

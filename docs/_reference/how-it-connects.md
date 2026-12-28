@@ -638,6 +638,12 @@ Only **Copy collaborator invite (7 days)** asks for a permission grant.
 When Spotify allows contributor invitations the helper posts a seven-day
 grant to `permission-grant`. The link goes to the clipboard, not the cache.
 
+**Find more** uses `queryInlineCurationSearchV2` after a pause in typing.
+Artists and albums open through `queryInlineCurationSearchArtist` and
+`queryInlineCurationSearchAlbum` in pages of 100. Returning to the previous
+results needs no request. Only Add invokes the normal playlist duplicate
+check and append.
+
 ## Playlist cover uploads
 
 Since 0.9.0, **Edit details → Change cover** opens the native file

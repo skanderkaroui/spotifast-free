@@ -4750,3 +4750,6 @@ msgstr "Вилучити з плейліста"
 
 msgid "Copy collaborator invite (7 days)"
 msgstr "Копіювати запрошення до співпраці (7 днів)"
+
+msgid "Find more"
+msgstr "Знайти ще"

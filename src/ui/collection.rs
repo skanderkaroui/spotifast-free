@@ -3323,6 +3323,7 @@ pub fn playlist(app: &mut App, ui: &mut egui::Ui, id: &str) {
                     plays_shown_rows: hides,
                 },
             );
+            super::curation::show(app, ui, playlist, &page);
             super::recommended_songs::show(app, ui, playlist, &page);
         }
         Loadable::Loading | Loadable::NotLoaded => {
@@ -7698,6 +7699,103 @@ mod tests {
             "the menu must not stretch across the page: {}",
             refresh.width()
         );
+    }
+
+    #[cfg(free_helper)]
+    #[test]
+    fn shared_playlist_profiles_access_search_and_recommendations_act_independently() {
+        use crate::free_access::Change;
+        use crate::free_profiles::Tab;
+        use egui::accesskit::{Action as AccessibleAction, ActionRequest, TreeId};
+
+        let mut app = test_app();
+        crate::demo::populate(&mut app);
+        crate::demo::apply_flags(
+            &mut app,
+            None,
+            Some("playlist-access,find-more,recommended-songs,shared-members"),
+        );
+        app.locale = Locale::English;
+        app.network_reachable = true;
+        let page = app.playlist_pages.get_mut("pl1").unwrap();
+        page.playlist.get_mut().unwrap().collaborative = true;
+
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        theme::install(&ctx);
+        let mut time = 0.0;
+        let mut frame = |events| {
+            time += 0.5;
+            app.actions.clear();
+            let mut output = ctx.run_ui(
+                egui::RawInput {
+                    screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(1000.0, 1800.0))),
+                    time: Some(time),
+                    events,
+                    ..Default::default()
+                },
+                |ui| {
+                    egui::ScrollArea::vertical().show(ui, |ui| playlist(&mut app, ui, "pl1"));
+                },
+            );
+            output.textures_delta.clear();
+            // Inspect emitted actions only. Never dispatch a playlist edit.
+            (
+                output.platform_output.accesskit_update.unwrap(),
+                std::mem::take(&mut app.actions),
+            )
+        };
+        frame(vec![]);
+        let mut click = |label: &str, index: usize| {
+            let (tree, _) = frame(vec![]);
+            let mut controls: Vec<_> = tree
+                .nodes
+                .iter()
+                .filter(|(_, node)| node.label() == Some(label))
+                .collect();
+            controls.sort_by(|a, b| {
+                a.1.bounds()
+                    .unwrap()
+                    .y0
+                    .total_cmp(&b.1.bounds().unwrap().y0)
+            });
+            let target_node = controls
+                .get(index)
+                .unwrap_or_else(|| panic!("missing {label} #{index}"))
+                .0;
+            let (_, actions) = frame(vec![egui::Event::AccessKitActionRequest(ActionRequest {
+                action: AccessibleAction::Click,
+                target_tree: TreeId::ROOT,
+                target_node,
+                data: None,
+            })]);
+            actions
+        };
+        assert!(
+            matches!(click("Person 1", 0).as_slice(), [Action::Open(Page::Profile(user, Tab::Overview))] if user == "person1")
+        );
+        assert!(click("Collaborators", 0).is_empty());
+        assert!(
+            matches!(click("Person 2", 0).as_slice(), [Action::Open(Page::Profile(user, Tab::Overview))] if user == "person2")
+        );
+        assert!(
+            matches!(click("Refresh", 0).as_slice(), [Action::PlaylistAccess(id, Change::Read)] if id == "pl1")
+        );
+        assert!(
+            matches!(click("Refresh", 1).as_slice(), [Action::RequestRecommendedSongs(id)] if id == "pl1")
+        );
+        for (index, uri) in [
+            "spotify:track:track00000000000000003",
+            "spotify:episode:episode000000000000001",
+            "spotify:track:track00000000000000001",
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            assert!(matches!(click("Add to playlist", index).as_slice(),
+                [Action::AddToPlaylist { playlist_id, items, .. }]
+                if playlist_id == "pl1" && items.len() == 1 && items[0].uri() == uri));
+        }
     }
 
     #[test]
