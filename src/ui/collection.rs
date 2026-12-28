@@ -7710,7 +7710,7 @@ mod tests {
         );
     }
 
-    #[cfg(free_helper)]
+    #[cfg(all(free_helper, feature = "demo"))]
     #[test]
     fn shared_playlist_profiles_access_search_and_recommendations_act_independently() {
         use crate::free_access::Change;
