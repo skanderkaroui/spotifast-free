@@ -4495,3 +4495,15 @@ msgstr "표시된 참여자가 없습니다."
 #: src/ui/credits.rs:54
 msgid "Sources"
 msgstr "출처"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "추천곡"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "추천곡을 불러올 수 없습니다."
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "추천곡이 없습니다."

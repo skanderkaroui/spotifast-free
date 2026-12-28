@@ -4541,3 +4541,15 @@ msgstr "Inga medverkande angivna."
 #: src/ui/credits.rs:54
 msgid "Sources"
 msgstr "Källor"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "Rekommenderade låtar"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "Det gick inte att läsa in rekommenderade låtar."
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "Inga rekommenderade låtar."

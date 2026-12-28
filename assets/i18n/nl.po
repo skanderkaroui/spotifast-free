@@ -4579,3 +4579,15 @@ msgstr "Geen bijdragers vermeld."
 #: src/ui/credits.rs:54
 msgid "Sources"
 msgstr "Bronnen"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "Aanbevolen nummers"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "De aanbevolen nummers konden niet worden geladen."
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "Geen aanbevolen nummers."

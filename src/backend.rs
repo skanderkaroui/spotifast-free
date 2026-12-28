@@ -200,6 +200,11 @@ pub enum ApiRequest {
         serial: u64,
         offset: u32,
     },
+    RecommendedSongs {
+        id: String,
+        generation: u64,
+        skip: Vec<String>,
+    },
     Me,
     Devices,
     PlaybackState {
@@ -503,6 +508,11 @@ pub enum ApiResponse {
         serial: u64,
         offset: u32,
         result: ApiResult<crate::discovery::Sheet>,
+    },
+    RecommendedSongs {
+        id: String,
+        generation: u64,
+        result: ApiResult<Vec<Track>>,
     },
     Me(ApiResult<User>),
     Devices(ApiResult<Vec<Device>>),
@@ -6414,6 +6424,7 @@ fn operation_for(api: &ApiGateway, request: &ApiRequest) -> Operation {
         | ApiRequest::ShowEpisodes { .. }
         | ApiRequest::HomeEpisodes { .. }
         | ApiRequest::TrackCredits { .. }
+        | ApiRequest::RecommendedSongs { .. }
         | ApiRequest::Track { .. }
         | ApiRequest::Episode { .. } => Operation::Catalog,
     }
@@ -7704,6 +7715,11 @@ async fn handle(
         },
         ApiRequest::TrackCredits { uri } => ApiResponse::TrackCredits {
             uri,
+            result: Err(ApiError::NotSignedIn),
+        },
+        ApiRequest::RecommendedSongs { id, generation, .. } => ApiResponse::RecommendedSongs {
+            id,
+            generation,
             result: Err(ApiError::NotSignedIn),
         },
         ApiRequest::RelatedArtists { id } => ApiResponse::RelatedArtists {

@@ -4567,3 +4567,15 @@ msgstr "Nenhum colaborador listado."
 #: src/ui/credits.rs:54
 msgid "Sources"
 msgstr "Fontes"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "Músicas recomendadas"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "Não foi possível carregar as músicas recomendadas."
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "Nenhuma música recomendada."

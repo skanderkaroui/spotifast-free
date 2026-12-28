@@ -4506,3 +4506,15 @@ msgstr "Không có người đóng góp nào được liệt kê."
 #: src/ui/credits.rs:54
 msgid "Sources"
 msgstr "Nguồn"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "Bài hát đề xuất"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "Không thể tải bài hát đề xuất."
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "Không có bài hát đề xuất."

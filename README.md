@@ -57,6 +57,9 @@ every song and every ad itself, with its own DRM and restrictions.
 | **Linux** | Free plays through a separate helper download (castLabs Electron, about 120 MB): unpack `spotifast-…-linux-free-helper-x86_64.tar.gz` (or `aarch64`) from the release into `~/.local/share`, so it sits at `~/.local/share/spotifast-free-helper`. Spotifast Free finds it, and its sign-in offers Spotify Free |
 | **Not yet** | Free playback on Windows. That build plays Premium only, like Spotifast |
 
+On editable Free playlists, **Recommended songs** appears below the songs.
+**Refresh** asks Spotify for another batch. **Add to playlist** adds only the chosen song.
+
 The helper keeps its own Spotify sign-in, separate from your browsers. It
 starts with Spotifast Free and keeps running, so the first press plays at
 once. How it works, its limits, and how it is

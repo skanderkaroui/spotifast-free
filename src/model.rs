@@ -976,6 +976,8 @@ pub struct SearchState {
 
 #[derive(Default)]
 pub struct PlaylistPage {
+    pub recommended: Loadable<Vec<Track>>,
+    pub recommendations_pending: Option<u64>,
     pub generation: u64,
     /// Generation that produced the rows, which may lag during refresh.
     pub items_generation: u64,
@@ -1329,6 +1331,7 @@ pub enum LyricsPosition {
 /// Actions emitted while drawing and applied afterward to avoid borrow conflicts.
 #[derive(Clone, Debug)]
 pub enum Action {
+    RequestRecommendedSongs(String),
     Open(Page),
     /// Opens the radio of a song shown in a list, after caching the row's
     /// song so the page has its name and cover (#644).

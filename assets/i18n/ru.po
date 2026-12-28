@@ -4594,3 +4594,15 @@ msgstr "Участники не указаны."
 #: src/ui/credits.rs:54
 msgid "Sources"
 msgstr "Источники"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "Рекомендуемые треки"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "Не удалось загрузить рекомендуемые треки."
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "Нет рекомендуемых треков."

@@ -1,0 +1,49 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "recommendedTracks": [
+  {
+   "id": "track00000000000000001",
+   "originalId": "spotify:track:track00000000000000001",
+   "name": "Song 1",
+   "artists": [
+    {
+     "id": "artist0000000000000001",
+     "name": "Artist 1"
+    }
+   ],
+   "album": {
+    "id": "album00000000000000001",
+    "name": "Album 1",
+    "largeImageUrl": "https://i.scdn.co/image/large1",
+    "imageUrl": "https://i.scdn.co/image/image1"
+   },
+   "duration": 130944,
+   "explicit": true,
+   "popularity": 69,
+   "score": 91,
+   "contentRating": []
+  },
+  {
+   "id": "track00000000000000002",
+   "originalId": "spotify:track:track00000000000000002",
+   "name": "Song 2",
+   "artists": [
+    {
+     "id": "artist0000000000000002",
+     "name": "Artist 2"
+    }
+   ],
+   "album": {
+    "id": "album00000000000000002",
+    "name": "Album 2",
+    "largeImageUrl": "https://i.scdn.co/image/large2",
+    "imageUrl": "https://i.scdn.co/image/image2"
+   },
+   "duration": 155151,
+   "explicit": false,
+   "popularity": 78,
+   "score": 91,
+   "contentRating": []
+  }
+ ]
+}

@@ -4406,3 +4406,15 @@ msgstr "未列出貢獻者。"
 #: src/ui/credits.rs:54
 msgid "Sources"
 msgstr "來源"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "推薦歌曲"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "無法載入推薦歌曲。"
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "沒有推薦歌曲。"

@@ -4553,3 +4553,15 @@ msgstr "参加者の記載はありません。"
 #: src/ui/credits.rs:54
 msgid "Sources"
 msgstr "情報源"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "おすすめの曲"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "おすすめの曲を読み込めませんでした。"
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "おすすめの曲はありません。"

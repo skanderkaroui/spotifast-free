@@ -1729,6 +1729,20 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
             }
             "shortcuts" => app.dialog = Some(Dialog::Shortcuts),
             #[cfg(free_helper)]
+            "recommended-songs" => {
+                app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+                if let Some(page) = app.playlist_pages.get_mut("pl1") {
+                    page.items.items.truncate(1);
+                    page.items.total = Some(1);
+                    page.items.next_offset = None;
+                    let body =
+                        serde_json::from_str(include_str!("testdata/free/recommended-songs.json"))
+                            .expect("recorded recommendations");
+                    page.recommended =
+                        Loadable::from_result(crate::free_recommendations::parse(&body));
+                }
+            }
+            #[cfg(free_helper)]
             "credits" => {
                 let body = serde_json::from_str(include_str!("testdata/free/track-credits.json"))
                     .expect("recorded credits");

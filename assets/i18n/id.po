@@ -4511,3 +4511,15 @@ msgstr "Tidak ada kontributor yang tercantum."
 #: src/ui/credits.rs:54
 msgid "Sources"
 msgstr "Sumber"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "Lagu rekomendasi"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "Tidak dapat memuat lagu rekomendasi."
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "Tidak ada lagu rekomendasi."

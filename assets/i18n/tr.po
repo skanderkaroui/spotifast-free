@@ -4565,3 +4565,15 @@ msgstr "Katkıda bulunan kimse belirtilmemiş."
 #: src/ui/credits.rs:54
 msgid "Sources"
 msgstr "Kaynaklar"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "Önerilen şarkılar"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "Önerilen şarkılar yüklenemedi."
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "Önerilen şarkı yok."

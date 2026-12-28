@@ -11723,6 +11723,18 @@ impl App {
                     *credits = Loadable::from_result(result);
                 }
             }
+            ApiResponse::RecommendedSongs {
+                id,
+                generation,
+                result,
+            } => {
+                if let Some(page) = self.playlist_pages.get_mut(&id)
+                    && page.recommendations_pending == Some(generation)
+                {
+                    page.recommendations_pending = None;
+                    page.recommended.refresh(result);
+                }
+            }
             ApiResponse::RelatedArtists { id, result } => {
                 if let Some(page) = self.artist_pages.get_mut(&id) {
                     page.related = match result {
@@ -16907,6 +16919,38 @@ impl App {
                         request: self.cover_request,
                         previous_urls,
                         cover: selected,
+                    });
+                }
+            }
+            Action::RequestRecommendedSongs(id) => {
+                if !self.free_web_player()
+                    || !self
+                        .playlist_pages
+                        .get(&id)
+                        .and_then(|p| p.playlist.get())
+                        .is_some_and(|playlist| self.can_edit_playlist(playlist))
+                {
+                    return;
+                }
+                if let Some(page) = self.playlist_pages.get_mut(&id)
+                    && page.recommendations_pending.is_none()
+                {
+                    let skip = page
+                        .recommended
+                        .get()
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|t| t.id.clone())
+                        .collect();
+                    self.load_generation = self.load_generation.wrapping_add(1);
+                    page.recommendations_pending = Some(self.load_generation);
+                    if page.recommended.get().is_none() {
+                        page.recommended = Loadable::Loading;
+                    }
+                    self.backend.api(ApiRequest::RecommendedSongs {
+                        id,
+                        generation: self.load_generation,
+                        skip,
                     });
                 }
             }

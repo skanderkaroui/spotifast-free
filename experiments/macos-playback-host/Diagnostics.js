@@ -617,8 +617,12 @@
         const changes = query?.playlistChanges;
         const changesTarget = changes && playlistChangesUrl(changes);
         if (changes && !changesTarget) return post('query', { id, status: 400, body: 'refused: not a playlist change' });
-        const target = getTarget ?? changesTarget ?? (query?.collection ? COLLECTION : PATHFINDER);
-        const body = changes ? changes.body : query?.collection ? { ...query.collection } : query;
+        const extender = query?.playlistExtender;
+        if (extender && (!/^spotify:playlist:[A-Za-z0-9]{22}$/.test(extender.playlistURI) || extender.numResults !== 20 || !Array.isArray(extender.trackSkipIDs) || extender.trackSkipIDs.length > 20 || !extender.trackSkipIDs.every(id => typeof id === 'string' && /^[A-Za-z0-9]{22}$/.test(id)))) {
+          return post('query', { id, status: 400, body: 'refused: invalid playlist recommendations' });
+        }
+        const target = getTarget ?? changesTarget ?? (extender ? 'https://spclient.wg.spotify.com/playlistextender/extendp/' : query?.collection ? COLLECTION : PATHFINDER);
+        const body = changes ? changes.body : extender ? { playlistURI: extender.playlistURI, trackSkipIDs: extender.trackSkipIDs, numResults: 20 } : query?.collection ? { ...query.collection } : query;
         const response = await pageFetch(target, getTarget
           ? { headers: { ...headers(), accept: 'application/json' } }
           : { method: 'POST', headers: { ...headers(), accept: 'application/json' }, body: JSON.stringify(body) });

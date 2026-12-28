@@ -21,6 +21,7 @@ pub mod player_bar;
 mod prerelease;
 pub mod queue;
 pub mod radio;
+mod recommended_songs;
 pub mod search;
 pub mod settings;
 pub mod show;

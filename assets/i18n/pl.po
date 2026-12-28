@@ -4598,3 +4598,15 @@ msgstr "Nie wymieniono współtwórców."
 #: src/ui/credits.rs:54
 msgid "Sources"
 msgstr "Źródła"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "Polecane utwory"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "Nie udało się wczytać polecanych utworów."
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "Brak polecanych utworów."

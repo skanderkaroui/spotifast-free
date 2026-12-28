@@ -626,7 +626,7 @@ for (const name of fixtureNames) {
     window: { webkit: { messageHandlers: { probe: { postMessage: (t) => out.push(JSON.parse(t)) } } },
       fetch: async (input, init = {}) => {
         const url = typeof input === 'string' ? input : input.url;
-        if (url.includes('/playlist/v2/')) {
+        if (url.includes('/playlist/v2/') || url.includes('/playlistextender/')) {
           asked.push({ url, method: init.method, headers: init.headers, body: JSON.parse(init.body) });
           return { ok: true, status: 200, text: async () => '{"revision":"AAAA"}' };
         }
@@ -656,6 +656,16 @@ for (const name of fixtureNames) {
   const answers = out.filter((event) => event.event === 'query');
   assert.deepEqual(answers.map((a) => [a.id, a.status]), [[1, 200], [2, 200], [3, 200], [4, 400], [5, 200]]);
   console.log('ok: playlist edits go only to the playlist service paths asked');
+  const playlistExtender = { playlistURI: 'spotify:playlist:5cr4tchPl4yl1stF1xtur3', trackSkipIDs: ['track00000000000000001'], numResults: 20 };
+  asked.length = 0;
+  await page.window.__spotifastQuery(6, { playlistExtender });
+  await page.window.__spotifastQuery(7, { playlistExtender: { ...playlistExtender, playlistURI: '../me' } });
+  await page.window.__spotifastQuery(8, { playlistExtender: { ...playlistExtender, trackSkipIDs: ['invalid'] } });
+  assert.equal(asked.length, 1);
+  assert.equal(asked[0].method, 'POST');
+  assert.equal(asked[0].url, 'https://spclient.wg.spotify.com/playlistextender/extendp/');
+  assert.deepEqual(asked[0].body, playlistExtender);
+  assert.deepEqual(out.filter(e => e.event === 'query' && e.id >= 6).map(e => e.status), [200, 400, 400]);
 }
 
 // Read-only GETs go through one table of the web player's own reads: the

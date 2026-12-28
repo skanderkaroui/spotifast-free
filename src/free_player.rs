@@ -25,6 +25,17 @@ pub async fn handle(
         async move { free::answer(pending.await) }
     };
     Some(match request {
+        ApiRequest::RecommendedSongs {
+            id,
+            generation,
+            skip,
+        } => ApiResponse::RecommendedSongs {
+            id: id.clone(),
+            generation: *generation,
+            result: read(crate::free_recommendations::query(id, skip))
+                .await
+                .and_then(|v| crate::free_recommendations::parse(&v)),
+        },
         ApiRequest::TrackCredits { uri } => ApiResponse::TrackCredits {
             uri: uri.clone(),
             result: read(crate::free_credits::query(uri))

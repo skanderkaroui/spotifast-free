@@ -4583,3 +4583,15 @@ msgstr "Nessun collaboratore indicato."
 #: src/ui/credits.rs:54
 msgid "Sources"
 msgstr "Fonti"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "Brani consigliati"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "Impossibile caricare i brani consigliati."
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "Nessun brano consigliato."

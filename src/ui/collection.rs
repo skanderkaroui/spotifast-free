@@ -3298,6 +3298,7 @@ pub fn playlist(app: &mut App, ui: &mut egui::Ui, id: &str) {
                     plays_shown_rows: hides,
                 },
             );
+            super::recommended_songs::show(app, ui, playlist, &page);
         }
         Loadable::Loading | Loadable::NotLoaded => {
             if let Some(playlist) = &preview {
