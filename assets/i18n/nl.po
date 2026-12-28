@@ -4701,3 +4701,21 @@ msgstr "Kan de toegang tot de playlist niet bijwerken."
 
 msgid "Private playlist"
 msgstr "Privéplaylist"
+
+msgid "Creator"
+msgstr "Maker"
+
+msgid "Collaborator"
+msgstr "Medewerker"
+
+msgid "Listener"
+msgstr "Luisteraar"
+
+msgid "Make listener"
+msgstr "Luisteraar maken"
+
+msgid "Make collaborator"
+msgstr "Medewerker maken"
+
+msgid "Remove from playlist"
+msgstr "Uit playlist verwijderen"

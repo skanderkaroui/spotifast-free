@@ -4528,3 +4528,21 @@ msgstr "無法更新播放清單存取權限。"
 
 msgid "Private playlist"
 msgstr "私人播放清單"
+
+msgid "Creator"
+msgstr "建立者"
+
+msgid "Collaborator"
+msgstr "協作者"
+
+msgid "Listener"
+msgstr "聽眾"
+
+msgid "Make listener"
+msgstr "設為聽眾"
+
+msgid "Make collaborator"
+msgstr "設為協作者"
+
+msgid "Remove from playlist"
+msgstr "從播放清單移除"

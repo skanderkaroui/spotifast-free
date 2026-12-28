@@ -4628,3 +4628,21 @@ msgstr "Không thể cập nhật quyền truy cập danh sách phát."
 
 msgid "Private playlist"
 msgstr "Danh sách phát riêng tư"
+
+msgid "Creator"
+msgstr "Người tạo"
+
+msgid "Collaborator"
+msgstr "Cộng tác viên"
+
+msgid "Listener"
+msgstr "Người nghe"
+
+msgid "Make listener"
+msgstr "Chuyển thành người nghe"
+
+msgid "Make collaborator"
+msgstr "Chuyển thành cộng tác viên"
+
+msgid "Remove from playlist"
+msgstr "Xóa khỏi danh sách phát"

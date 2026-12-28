@@ -62,7 +62,9 @@ On editable Free playlists, **Recommended songs** appears below the songs.
 
 On your playlists, **Playlist access** changes who can open a link. Making a
 playlist private also takes it off your profile. **Show on profile** in the
-details editor controls only the profile listing.
+details editor controls only the profile listing. On shared playlists,
+**Playlist access** lists the creator, collaborators and listeners. If you
+manage the playlist, select a member’s role to change it or remove them.
 
 The helper keeps its own Spotify sign-in, separate from your browsers. It
 starts with Spotifast Free and keeps running, so the first press plays at

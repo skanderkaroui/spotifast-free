@@ -4675,3 +4675,21 @@ msgstr "プレイリストへのアクセスを更新できませんでした。
 
 msgid "Private playlist"
 msgstr "非公開プレイリスト"
+
+msgid "Creator"
+msgstr "作成者"
+
+msgid "Collaborator"
+msgstr "コラボレーター"
+
+msgid "Listener"
+msgstr "リスナー"
+
+msgid "Make listener"
+msgstr "リスナーにする"
+
+msgid "Make collaborator"
+msgstr "コラボレーターにする"
+
+msgid "Remove from playlist"
+msgstr "プレイリストから削除"

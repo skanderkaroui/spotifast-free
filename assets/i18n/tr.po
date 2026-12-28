@@ -4687,3 +4687,21 @@ msgstr "Çalma listesi erişimi güncellenemedi."
 
 msgid "Private playlist"
 msgstr "Gizli çalma listesi"
+
+msgid "Creator"
+msgstr "Oluşturan"
+
+msgid "Collaborator"
+msgstr "Katkıda bulunan"
+
+msgid "Listener"
+msgstr "Dinleyici"
+
+msgid "Make listener"
+msgstr "Dinleyici yap"
+
+msgid "Make collaborator"
+msgstr "Katkıda bulunan yap"
+
+msgid "Remove from playlist"
+msgstr "Çalma listesinden kaldır"

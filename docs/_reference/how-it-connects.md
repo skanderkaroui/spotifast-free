@@ -628,6 +628,12 @@ and posts its revision and `BLOCKED` (private) or `VIEWER` (public) to the
 same URL. Making a list private also removes it from the profile via the
 rootlist. Making it public does not put it on the profile automatically.
 
+The same read lists members and roles. Changing a non-owner's role reads
+the member revision from `permission/members`, then posts the revision and
+new role to `permission/member/user/{username}`. Removing a member uses
+DELETE on that member instead. The client checks permissions again before
+writing and refreshes the list afterwards.
+
 ## Playlist cover uploads
 
 Since 0.9.0, **Edit details → Change cover** opens the native file

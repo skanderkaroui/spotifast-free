@@ -47,6 +47,51 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui, id: &str, state: &State) {
                         app.actions.push(request(Change::Read));
                     }
                 });
+                if let Some(access) = &state.data {
+                    for member in &access.members {
+                        let role = if member.owner {
+                            gettext(locale, "Creator")
+                        } else if member.level == Level::Contributor {
+                            gettext(locale, "Collaborator")
+                        } else {
+                            gettext(locale, "Listener")
+                        };
+                        ui.push_id(&member.username, |ui| {
+                            ui.horizontal_wrapped(|ui| {
+                                ui.label(&member.name);
+                                if !access.admin
+                                    || member.owner
+                                    || app.user_id() == Some(member.username.as_str())
+                                {
+                                    ui.weak(role);
+                                    return;
+                                }
+                                ui.menu_button(role.as_ref(), |ui| {
+                                    if let Some(level) = access.next_role(member) {
+                                        let title = if level == Level::Viewer {
+                                            gettext(locale, "Make listener")
+                                        } else {
+                                            gettext(locale, "Make collaborator")
+                                        };
+                                        if ui.button(title).clicked() {
+                                            app.actions.push(request(Change::Role(
+                                                member.username.clone(),
+                                                level,
+                                            )));
+                                            ui.close();
+                                        }
+                                    }
+                                    if ui.button(gettext(locale, "Remove from playlist")).clicked()
+                                    {
+                                        app.actions
+                                            .push(request(Change::Remove(member.username.clone())));
+                                        ui.close();
+                                    }
+                                });
+                            })
+                        });
+                    }
+                }
             });
         });
     });

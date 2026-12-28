@@ -4720,3 +4720,21 @@ msgstr "Nie udało się zmienić dostępu do playlisty."
 
 msgid "Private playlist"
 msgstr "Prywatna playlista"
+
+msgid "Creator"
+msgstr "Twórca"
+
+msgid "Collaborator"
+msgstr "Współtwórca"
+
+msgid "Listener"
+msgstr "Słuchacz"
+
+msgid "Make listener"
+msgstr "Ustaw jako słuchacza"
+
+msgid "Make collaborator"
+msgstr "Ustaw jako współtwórcę"
+
+msgid "Remove from playlist"
+msgstr "Usuń z playlisty"

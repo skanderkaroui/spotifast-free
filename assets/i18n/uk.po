@@ -4729,3 +4729,21 @@ msgstr "Не вдалося змінити доступ до плейліста.
 
 msgid "Private playlist"
 msgstr "Приватний плейліст"
+
+msgid "Creator"
+msgstr "Автор"
+
+msgid "Collaborator"
+msgstr "Співавтор"
+
+msgid "Listener"
+msgstr "Слухач"
+
+msgid "Make listener"
+msgstr "Зробити слухачем"
+
+msgid "Make collaborator"
+msgstr "Зробити співавтором"
+
+msgid "Remove from playlist"
+msgstr "Вилучити з плейліста"

@@ -4617,3 +4617,21 @@ msgstr "플레이리스트 접근 권한을 변경할 수 없습니다."
 
 msgid "Private playlist"
 msgstr "비공개 플레이리스트"
+
+msgid "Creator"
+msgstr "만든 사람"
+
+msgid "Collaborator"
+msgstr "공동 작업자"
+
+msgid "Listener"
+msgstr "리스너"
+
+msgid "Make listener"
+msgstr "리스너로 변경"
+
+msgid "Make collaborator"
+msgstr "공동 작업자로 변경"
+
+msgid "Remove from playlist"
+msgstr "플레이리스트에서 삭제"

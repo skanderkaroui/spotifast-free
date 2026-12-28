@@ -4663,3 +4663,21 @@ msgstr "Det gick inte att ändra åtkomsten till spellistan."
 
 msgid "Private playlist"
 msgstr "Privat spellista"
+
+msgid "Creator"
+msgstr "Skapare"
+
+msgid "Collaborator"
+msgstr "Medarbetare"
+
+msgid "Listener"
+msgstr "Lyssnare"
+
+msgid "Make listener"
+msgstr "Gör till lyssnare"
+
+msgid "Make collaborator"
+msgstr "Gör till medarbetare"
+
+msgid "Remove from playlist"
+msgstr "Ta bort från spellista"

@@ -670,6 +670,16 @@ for (const name of fixtureNames) {
     { url: `${root}/permission/base`, method: 'GET', body: undefined },
     { url: `${root}/permission/base`, method: 'POST', body: { revision: 'r', permissionLevel: 'BLOCKED' } },
   ]);
+  await permission({ action: 'members' });
+  await permission({ action: 'setMember', username: 'a b', revision: 'm1', level: 'VIEWER' });
+  await permission({ action: 'setMember', username: 'a b', level: 'VIEWER' });
+  await permission({ action: 'remove', username: '..' });
+  await permission({ action: 'remove', username: 'a b' });
+  assert.deepEqual(asked.slice(6), [
+    { url: `${root}/permission/members`, method: 'GET', body: undefined },
+    { url: `${root}/permission/member/user/a%20b`, method: 'POST', body: { revision: 'm1', permissionLevel: 'VIEWER' } },
+    { url: `${root}/permission/member/user/a%20b`, method: 'DELETE', body: undefined },
+  ]);
   console.log('ok: playlist edits go only to the playlist service paths asked');
   const playlistExtender = { playlistURI: 'spotify:playlist:5cr4tchPl4yl1stF1xtur3', trackSkipIDs: ['track00000000000000001'], numResults: 20 };
   asked.length = 0;

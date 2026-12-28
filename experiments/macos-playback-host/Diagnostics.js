@@ -603,13 +603,18 @@
       ? `https://spclient.wg.spotify.com/user-profile-view/v3/profile/${encodeURIComponent(username)}?playlist_limit=0&artist_limit=0&episode_limit=0`
       : null),
   };
-  const playlistPermission = ({ id, action, revision, level }) => {
+  const playlistPermission = ({ id, action, revision, level, username }) => {
     if (typeof id !== 'string' || !/^[A-Za-z0-9]{22}$/.test(id)) return null;
     const root = `https://spclient.wg.spotify.com/playlist-permission/v1/playlist/${id}`;
     const base = `${root}/permission/base`;
     if (action === 'base') return { url: base, method: 'GET' };
+    if (action === 'members') return { url: `${root}/permission/members`, method: 'GET' };
+    const member = typeof username === 'string' && username && username !== '.' && username !== '..'
+      ? `${root}/permission/member/user/${encodeURIComponent(username)}` : null;
+    if (action === 'remove' && member) return { url: member, method: 'DELETE' };
     if (typeof revision !== 'string' || !revision) return null;
     const body = JSON.stringify({ revision, permissionLevel: level });
+    if (action === 'setMember' && member && ['VIEWER', 'CONTRIBUTOR'].includes(level)) return { url: member, method: 'POST', body };
     if (action === 'setBase' && ['BLOCKED', 'VIEWER'].includes(level)) return { url: base, method: 'POST', body };
     return null;
   };

@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Spotifast\n"
 "Report-Msgid-Bugs-To: https://github.com/crmne/spotifast/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-28 11:19+0100\n"
+"POT-Creation-Date: 2026-12-28 11:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4484,4 +4484,28 @@ msgstr ""
 
 #: src/ui/playlist_access.rs:36
 msgid "Make public"
+msgstr ""
+
+#: src/ui/playlist_access.rs:53
+msgid "Creator"
+msgstr ""
+
+#: src/ui/playlist_access.rs:55
+msgid "Collaborator"
+msgstr ""
+
+#: src/ui/playlist_access.rs:57
+msgid "Listener"
+msgstr ""
+
+#: src/ui/playlist_access.rs:72
+msgid "Make listener"
+msgstr ""
+
+#: src/ui/playlist_access.rs:74
+msgid "Make collaborator"
+msgstr ""
+
+#: src/ui/playlist_access.rs:84
+msgid "Remove from playlist"
 msgstr ""

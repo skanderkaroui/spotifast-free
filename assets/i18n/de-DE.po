@@ -4726,3 +4726,21 @@ msgstr "Playlist-Zugriff konnte nicht aktualisiert werden."
 
 msgid "Private playlist"
 msgstr "Private Playlist"
+
+msgid "Creator"
+msgstr "Ersteller"
+
+msgid "Collaborator"
+msgstr "Mitwirkende Person"
+
+msgid "Listener"
+msgstr "Hörer"
+
+msgid "Make listener"
+msgstr "Zum Hörer machen"
+
+msgid "Make collaborator"
+msgstr "Mitwirken erlauben"
+
+msgid "Remove from playlist"
+msgstr "Aus Playlist entfernen"

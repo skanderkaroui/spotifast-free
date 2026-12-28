@@ -4522,3 +4522,21 @@ msgstr "无法更新歌单访问权限。"
 
 msgid "Private playlist"
 msgstr "私密歌单"
+
+msgid "Creator"
+msgstr "创建者"
+
+msgid "Collaborator"
+msgstr "协作者"
+
+msgid "Listener"
+msgstr "听众"
+
+msgid "Make listener"
+msgstr "设为听众"
+
+msgid "Make collaborator"
+msgstr "设为协作者"
+
+msgid "Remove from playlist"
+msgstr "从歌单移除"

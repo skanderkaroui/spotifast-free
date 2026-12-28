@@ -12,15 +12,35 @@ pub struct Access {
     pub base: Level,
     pub admin: bool,
     pub grantable: Vec<Level>,
+    pub members: Vec<Member>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Member {
+    pub username: String,
+    pub name: String,
+    pub owner: bool,
+    pub level: Level,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Change {
     Read,
     Base(Level),
+    Role(String, Level),
+    Remove(String),
 }
 
 impl Access {
+    pub fn next_role(&self, member: &Member) -> Option<Level> {
+        let level = match member.level {
+            Level::Viewer => Level::Contributor,
+            Level::Contributor => Level::Viewer,
+            Level::Blocked => return None,
+        };
+        (self.admin && !member.owner && self.grantable.contains(&level)).then_some(level)
+    }
+
     pub fn toggle(&self) -> Option<Level> {
         let level = match self.base {
             Level::Blocked => Level::Viewer,
@@ -33,6 +53,28 @@ impl Access {
     pub fn apply(&mut self, change: &Change) -> bool {
         match change {
             Change::Read => true,
+            Change::Role(user, level) => {
+                let Some(index) = self
+                    .members
+                    .iter()
+                    .position(|m| m.username == *user && self.next_role(m) == Some(*level))
+                else {
+                    return false;
+                };
+                self.members[index].level = *level;
+                true
+            }
+            Change::Remove(user) if self.admin => {
+                let Some(index) = self
+                    .members
+                    .iter()
+                    .position(|m| m.username == *user && !m.owner)
+                else {
+                    return false;
+                };
+                self.members.remove(index);
+                true
+            }
             Change::Base(level) if self.toggle() == Some(*level) => {
                 self.base = *level;
                 true
@@ -86,6 +128,27 @@ pub mod web {
             return Err(invalid());
         }
         Ok(Access {
+            members: list["members"]["items"]
+                .as_array()
+                .ok_or_else(invalid)?
+                .iter()
+                .filter_map(|m| {
+                    let user = &m["user"]["data"];
+                    let username = user["username"]
+                        .as_str()
+                        .filter(|name| !name.is_empty() && *name != "." && *name != "..")?;
+                    Some(Member {
+                        username: username.to_owned(),
+                        name: user["name"]
+                            .as_str()
+                            .filter(|n| !n.is_empty())
+                            .unwrap_or(username)
+                            .to_owned(),
+                        owner: m["isOwner"].as_bool()?,
+                        level: Level::from_value(&m["permissionLevel"])?,
+                    })
+                })
+                .collect(),
             base: Level::from_value(&list["basePermission"]).ok_or_else(invalid)?,
             admin: caps["canAdministratePermissions"] == true,
             grantable: caps["grantableLevel"]
@@ -132,6 +195,23 @@ pub mod web {
         }
         match change {
             Change::Read => return Ok(access),
+            Change::Role(user, level) => {
+                let get = json!({"playlistPermission":{"id":id,"action":"members"}});
+                let current = answer(reader.query(&get).await)?;
+                let previous = if *level == Level::Viewer {
+                    Level::Contributor
+                } else {
+                    Level::Viewer
+                };
+                let revision = revision(&current["memberPermissions"][user], previous)?;
+                let post = json!({"playlistPermission":{"id":id,"action":"setMember","username":user,"revision":revision,"level":level.name()}});
+                answer(reader.query(&post).await)?;
+            }
+            Change::Remove(user) => {
+                let delete =
+                    json!({"playlistPermission":{"id":id,"action":"remove","username":user}});
+                answer(reader.query(&delete).await)?;
+            }
             Change::Base(level) => {
                 let get = json!({"playlistPermission":{"id":id,"action":"base"}});
                 let current = answer(reader.query(&get).await)?;
@@ -155,6 +235,7 @@ pub mod web {
             tokio::time::sleep(std::time::Duration::from_millis(delay)).await;
             if let Ok(fresh) = read(reader, id).await
                 && fresh.base == access.base
+                && fresh.members == access.members
             {
                 return Ok(fresh);
             }
@@ -165,6 +246,30 @@ pub mod web {
     #[cfg(test)]
     mod tests {
         use super::*;
+        #[test]
+        fn shared_roles_are_read_only_without_admin_and_grantable_levels() {
+            let body =
+                serde_json::from_str(include_str!("testdata/free/playlist-roles.json")).unwrap();
+            let mut access = parse(&body).unwrap();
+            assert_eq!(access.members.len(), 2);
+            assert!(access.members[0].owner);
+            let demote = Change::Role("member1".into(), Level::Viewer);
+            assert!(!access.apply(&demote));
+            assert!(!access.apply(&Change::Remove("member1".into())));
+            access.admin = true;
+            assert!(!access.apply(&demote));
+            access.grantable = vec![Level::Viewer, Level::Contributor];
+            assert!(!access.apply(&Change::Remove("member0".into())));
+            assert!(!access.apply(&Change::Role("member0".into(), Level::Viewer)));
+            assert!(access.apply(&demote));
+            assert_eq!(
+                access.next_role(&access.members[1]),
+                Some(Level::Contributor)
+            );
+            assert!(access.apply(&Change::Role("member1".into(), Level::Contributor)));
+            assert!(access.apply(&Change::Remove("member1".into())));
+            assert_eq!(access.members.len(), 1);
+        }
         #[test]
         fn recorded_permissions_gate_each_direction() {
             let mut body: Value =

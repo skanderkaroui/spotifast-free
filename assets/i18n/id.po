@@ -4633,3 +4633,21 @@ msgstr "Tidak dapat memperbarui akses playlist."
 
 msgid "Private playlist"
 msgstr "Playlist pribadi"
+
+msgid "Creator"
+msgstr "Pembuat"
+
+msgid "Collaborator"
+msgstr "Kolaborator"
+
+msgid "Listener"
+msgstr "Pendengar"
+
+msgid "Make listener"
+msgstr "Jadikan pendengar"
+
+msgid "Make collaborator"
+msgstr "Jadikan kolaborator"
+
+msgid "Remove from playlist"
+msgstr "Hapus dari playlist"
