@@ -4854,3 +4854,11 @@ msgstr "Мерч альбому"
 #: src/ui/details.rs
 msgid "More by this artist"
 msgstr "Інші роботи цього виконавця"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "Відомості про епізод"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "Розділи подкасту"

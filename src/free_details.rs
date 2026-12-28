@@ -10,6 +10,8 @@ pub enum View {
     Events(Events),
     Chart(String),
     Song(String),
+    Episode(String),
+    RelatedEpisodes(String),
     Merch(String),
     SimilarSongs(String),
     Releases(String),
@@ -27,6 +29,9 @@ pub enum Events {
 #[derive(Debug)]
 pub enum Row {
     Heading(String),
+    SubscribersOnly,
+    Description(String),
+    Chapters(Vec<String>),
     More(View),
     Link {
         title: String,
@@ -125,6 +130,10 @@ pub async fn read(reader: &crate::web_player::Reader, view: &View) -> ApiResult<
         View::Merch(uri) => {
             crate::free_album_page::merch(&read(crate::free_album_page::merch_query(uri)).await?)
         }
+        View::Episode(uri) => crate::free_episode_page::read(reader, uri).await,
+        View::RelatedEpisodes(uri) => crate::free_episode_page::related(
+            &read(crate::free_episode_page::related_query(uri)).await?,
+        ),
         View::Song(uri) => songs::song(&read(songs::song_query(uri)).await?),
         View::SimilarSongs(uri) => {
             songs::recommendations(&read(songs::similar_query(uri)).await?, false)

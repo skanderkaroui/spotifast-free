@@ -4851,3 +4851,11 @@ msgstr "Album-Merch"
 #: src/ui/details.rs
 msgid "More by this artist"
 msgstr "Mehr von diesem Künstler"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "Folgendetails"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "Podcast-Kapitel"

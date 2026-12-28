@@ -75,8 +75,9 @@ fn title(locale: crate::i18n::Locale, view: &View) -> std::borrow::Cow<'static, 
         View::Events(_) => gettext(locale, "Concerts"),
         View::Chart(_) => gettext(locale, "Podcast charts"),
         View::Merch(_) => gettext(locale, "Album merch"),
+        View::Episode(_) => gettext(locale, "Episode details"),
         View::Song(_) => gettext(locale, "Song info"),
-        View::SimilarSongs(_) => gettext(locale, "More like this"),
+        View::SimilarSongs(_) | View::RelatedEpisodes(_) => gettext(locale, "More like this"),
         View::Releases(_) => gettext(locale, "Recommended releases"),
         View::Versions { .. } => gettext(locale, "Other versions"),
     }
@@ -88,6 +89,8 @@ pub(super) fn item_menu(app: &mut App, ui: &mut fastframe_ui::MenuUi<'_>, uri: &
     }
     let view = if uri.starts_with("spotify:track:") {
         View::Song(uri.into())
+    } else if uri.starts_with("spotify:episode:") {
+        View::Episode(uri.into())
     } else {
         return;
     };
@@ -156,13 +159,36 @@ pub(super) fn show(app: &mut App, ui: &mut Ui, view: View) {
         theme::subtle(ui, &palette, &empty);
     }
     for (index, row) in sheet.rows.iter().enumerate() {
-        ui.push_id(index, |ui| render(app, ui, row));
+        ui.push_id((&view, index), |ui| render(app, ui, row));
     }
 }
 
 fn render(app: &mut App, ui: &mut Ui, row: &Row) {
     let palette = app.palette;
     match row {
+        Row::SubscribersOnly => {
+            theme::subtle(
+                ui,
+                &palette,
+                &gettext(app.locale, "Only for the podcast's subscribers"),
+            );
+        }
+        Row::Description(text) => {
+            ui.add_space(8.0);
+            egui::CollapsingHeader::new(gettext(app.locale, "Description"))
+                .default_open(true)
+                .show(ui, |ui| {
+                    ui.label(text);
+                });
+        }
+        Row::Chapters(times) => {
+            ui.collapsing(gettext(app.locale, "Podcast chapters"), |ui| {
+                for time in times {
+                    ui.label(time);
+                }
+            });
+        }
+
         Row::More(view) => {
             ui.add_space(8.0);
             if theme::pill_button(ui, &palette, &title(app.locale, view), false).clicked() {

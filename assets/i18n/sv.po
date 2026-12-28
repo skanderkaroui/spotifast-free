@@ -4788,3 +4788,11 @@ msgstr "Albumprodukter"
 #: src/ui/details.rs
 msgid "More by this artist"
 msgstr "Mer av denna artist"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "Avsnittsinformation"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "Poddavsnittets kapitel"

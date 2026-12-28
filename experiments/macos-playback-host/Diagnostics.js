@@ -603,6 +603,9 @@
     };
   };
   const getRoutes = {
+    podcastChapters: (uri) => (typeof uri === 'string' && /^spotify:episode:[a-zA-Z0-9]{22}$/.test(uri)
+      ? `${PLAYLISTS}/list/podcast-chapters/${encodeURIComponent(uri)}?decorate=revision%2Clength%2Cattributes%2Ctimestamp%2Cowner%2Ccapabilities`
+      : null),
     podcastCharts: (uri) => {
       if (typeof uri !== 'string' || !/^spotify:podcastcharts:(?:regions|(?:region|categories):[a-z]{2}|chart:(?:(?:top|trending):[a-z]{2}|category:[a-z]{2}:[a-z_]+))$/.test(uri)) return null;
       const chart = uri.startsWith('spotify:podcastcharts:chart:') ? '&usePodcastV3Charts=true' : '';

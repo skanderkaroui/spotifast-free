@@ -4758,3 +4758,11 @@ msgstr "Merch album"
 #: src/ui/details.rs
 msgid "More by this artist"
 msgstr "Lainnya dari artis ini"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "Detail episode"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "Bab podcast"

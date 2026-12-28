@@ -129,6 +129,8 @@ check('rootlist GET /user/{username}/rootlist', all,
 check('rootlist decorate revision,length,attributes,timestamp,owner,capabilities', all,
   'decorate:"revision,length,attributes,timestamp,owner,capabilities"');
 check('rootlist contents.metaItems', all, /metaItems:globalThis\.Array\.isArray\(\w\?\.metaItems\)/);
+check('podcast chapter list uses the encoded episode URI', app,
+  /`spotify:list:podcast-chapters:\$\{encodeURIComponent\(\w\)\}`/);
 // Free lyrics: the lyrics view reads color-lyrics/v2 by song and cover with
 // format=json and vocalRemoval, and treats capStatus "CAPPED" as cut short.
 check('lyrics GET color-lyrics/v2/track/{id}/image/{image}', all,
@@ -169,6 +171,7 @@ const pathEvidence = {
   '/connect-state/v1/connect/volume/from/*/to/*': [/@webgate\/connect-state"/, /`connect\/\$\{\w\}`/, /_sendConnectCommand\("volume"/],
   '/connect-state/v1/cluster': [/connect-state\\\/v1\\\/cluster/, /\/v1\/cluster[`?]/],
   '/melody/v1/time': ['@webgate/melody/v1/time'],
+  '/podcast-charts-service/v2/charts/hubs': ['/podcast-charts-service/v2/charts/hubs`', 'usePodcastV3Charts:"true"', 'page_uri:'],
   '/user-profile-view/v3/profile/*': ['/user-profile-view/v3`', /path:`\/profile\/\$\{encodeURIComponent\(/, /playlist_limit:\w,artist_limit:\w,episode_limit:\w/],
   '/recently-played/v3/user/*/recently-played': ['/recently-played/v3`', /withPath\(`\/user\/\$\{encodeURIComponent\(\w\)\}\/recently-played`\)/],
   '/inspiredby-mix/v2/seed_to_playlist/*': ['/inspiredby-mix/v2`', '/seed_to_playlist/${'],

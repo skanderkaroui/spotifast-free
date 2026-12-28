@@ -1,0 +1,74 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "data": {
+  "episodeUnionV2": {
+   "uri": "spotify:episode:episode000000000000001",
+   "name": "Episode 1",
+   "duration": {
+    "totalMilliseconds": 900000
+   },
+   "podcastV2": {
+    "data": {
+     "uri": "spotify:show:show000000000000000001",
+     "name": "Show 1"
+    }
+   },
+   "htmlDescription": "<p>Summary.<br />(00:00) - Intro<br />(03:04) - Part 2</p>"
+  },
+  "seoRecommendedEpisode": {
+   "items": [
+    {
+     "data": {
+      "uri": "spotify:episode:episode000000000000002",
+      "name": "Episode 2",
+      "duration": {
+       "totalMilliseconds": 900000
+      },
+      "podcastV2": {
+       "data": {
+        "uri": "spotify:show:show000000000000000001",
+        "name": "Show 1"
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "markers": {
+  "contents": {
+   "items": [
+    {
+     "uri": "spotify:podcast-chapter:0000000000000000000001",
+     "attributes": {
+      "formatAttributes": [
+       {
+        "key": "chapter.start_position_in_milliseconds",
+        "value": "0"
+       },
+       {
+        "key": "chapter.end_position_in_milliseconds",
+        "value": "184000"
+       }
+      ]
+     }
+    },
+    {
+     "uri": "spotify:podcast-chapter:0000000000000000000002",
+     "attributes": {
+      "formatAttributes": [
+       {
+        "key": "chapter.start_position_in_milliseconds",
+        "value": "184000"
+       },
+       {
+        "key": "chapter.end_position_in_milliseconds",
+        "value": "574000"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

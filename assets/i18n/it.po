@@ -4830,3 +4830,11 @@ msgstr "Merchandising dell’album"
 #: src/ui/details.rs
 msgid "More by this artist"
 msgstr "Altro di questo artista"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "Dettagli episodio"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "Capitoli del podcast"

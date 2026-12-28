@@ -4845,3 +4845,11 @@ msgstr "Gadżety z albumu"
 #: src/ui/details.rs
 msgid "More by this artist"
 msgstr "Więcej tego wykonawcy"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "Szczegóły odcinka"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "Rozdziały podcastu"

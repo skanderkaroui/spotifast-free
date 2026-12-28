@@ -4742,3 +4742,11 @@ msgstr "앨범 굿즈"
 #: src/ui/details.rs
 msgid "More by this artist"
 msgstr "이 아티스트의 다른 음악"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "에피소드 세부정보"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "팟캐스트 챕터"

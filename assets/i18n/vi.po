@@ -4753,3 +4753,11 @@ msgstr "Vật phẩm album"
 #: src/ui/details.rs
 msgid "More by this artist"
 msgstr "Thêm nhạc của nghệ sĩ này"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "Chi tiết tập"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "Các chương podcast"

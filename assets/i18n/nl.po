@@ -4826,3 +4826,11 @@ msgstr "Albummerchandise"
 #: src/ui/details.rs
 msgid "More by this artist"
 msgstr "Meer van deze artiest"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "Afleveringsdetails"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "Podcasthoofdstukken"

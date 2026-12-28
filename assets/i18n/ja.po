@@ -4800,3 +4800,11 @@ msgstr "アルバムグッズ"
 #: src/ui/details.rs
 msgid "More by this artist"
 msgstr "このアーティストの他の作品"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "エピソードの詳細"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "ポッドキャストのチャプター"

@@ -741,7 +741,7 @@ for (const name of fixtureNames) {
     window: { webkit: { messageHandlers: { probe: { postMessage: (t) => out.push(JSON.parse(t)) } } },
       fetch: async (input, init = {}) => {
         const url = typeof input === 'string' ? input : input.url;
-        if (url.includes('/recently-played/') || url.includes('/podcast-charts-service/')) {
+        if (url.includes('/recently-played/') || url.includes('/podcast-charts-service/') || url.includes('/podcast-chapters/')) {
           asked.push({ url, method: init.method });
           return { ok: true, status: 200, text: async () => '{"playContexts":[]}' };
         }
@@ -768,6 +768,10 @@ for (const name of fixtureNames) {
     { url: `${hub}chart%3Acategory%3Aus%3Acomedy&usePodcastV3Charts=true&market=from_token`, method: undefined },
   ]);
   assert.equal(out.find((a) => a.event === 'query' && a.id === 5).status, 400);
+  await page.window.__spotifastQuery(6, { podcastChapters: 'spotify:episode:episode000000000000001' });
+  await page.window.__spotifastQuery(7, { podcastChapters: 'spotify:chapter:chapter000000000000001' });
+  assert.deepEqual(asked.slice(3), [{url: 'https://spclient.wg.spotify.com/playlist/v2/list/podcast-chapters/spotify%3Aepisode%3Aepisode000000000000001?decorate=revision%2Clength%2Cattributes%2Ctimestamp%2Cowner%2Ccapabilities', method: undefined}]);
+  assert.equal(out.find((a) => a.event === 'query' && a.id === 7).status, 400);
 }
 
 // A Free account's playlist list with its folders: the page reads the web

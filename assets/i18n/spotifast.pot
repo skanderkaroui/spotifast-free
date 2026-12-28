@@ -175,7 +175,7 @@ msgstr ""
 msgid "Nothing here yet."
 msgstr ""
 
-#: src/ui/sidebar.rs:1496 src/ui/curation.rs:62 src/ui/details.rs:152
+#: src/ui/sidebar.rs:1496 src/ui/curation.rs:62 src/ui/details.rs:155
 msgid "No matches."
 msgstr ""
 
@@ -2203,7 +2203,7 @@ msgid "Checking…"
 msgstr ""
 
 #: src/ui/settings.rs:2504 src/ui/collection.rs:1341 src/ui/collection.rs:1373
-#: src/ui/details.rs:108 src/ui/details.rs:136
+#: src/ui/details.rs:111 src/ui/details.rs:139
 msgid "Unavailable"
 msgstr ""
 
@@ -3262,7 +3262,7 @@ msgstr ""
 msgid "Playlist name"
 msgstr ""
 
-#: src/ui/dialogs.rs:583
+#: src/ui/dialogs.rs:583 src/ui/details.rs:178
 msgid "Description"
 msgstr ""
 
@@ -3874,7 +3874,7 @@ msgstr ""
 msgid "Follow podcast"
 msgstr ""
 
-#: src/ui/show.rs:391
+#: src/ui/show.rs:391 src/ui/details.rs:173
 msgid "Only for the podcast's subscribers"
 msgstr ""
 
@@ -4089,7 +4089,7 @@ msgid "Big window"
 msgstr ""
 
 #: src/ui/winamp/mod.rs:1041 src/ui/winamp/playlist.rs:748
-#: src/ui/winamp/playlist.rs:753 src/ui/details.rs:78
+#: src/ui/winamp/playlist.rs:753 src/ui/details.rs:79
 msgid "Song info"
 msgstr ""
 
@@ -4618,30 +4618,38 @@ msgstr ""
 msgid "Search cities"
 msgstr ""
 
-#: src/ui/details.rs:77 src/ui/details.rs:261 src/ui/details.rs:273
+#: src/ui/details.rs:77 src/ui/details.rs:287 src/ui/details.rs:299
 msgid "Album merch"
 msgstr ""
 
-#: src/ui/details.rs:79
-msgid "More like this"
+#: src/ui/details.rs:78
+msgid "Episode details"
 msgstr ""
 
 #: src/ui/details.rs:80
+msgid "More like this"
+msgstr ""
+
+#: src/ui/details.rs:81
 msgid "Recommended releases"
 msgstr ""
 
-#: src/ui/details.rs:81 src/ui/details.rs:243
+#: src/ui/details.rs:82 src/ui/details.rs:269
 msgid "Other versions"
 msgstr ""
 
-#: src/ui/details.rs:154
+#: src/ui/details.rs:157
 msgid "No upcoming concerts"
 msgstr ""
 
-#: src/ui/details.rs:221
+#: src/ui/details.rs:185
+msgid "Podcast chapters"
+msgstr ""
+
+#: src/ui/details.rs:247
 msgid "Find tickets on Spotify"
 msgstr ""
 
-#: src/ui/details.rs:289
+#: src/ui/details.rs:315
 msgid "More by this artist"
 msgstr ""

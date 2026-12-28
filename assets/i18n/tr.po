@@ -4812,3 +4812,11 @@ msgstr "Albüm ürünleri"
 #: src/ui/details.rs
 msgid "More by this artist"
 msgstr "Bu sanatçıdan daha fazlası"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "Bölüm ayrıntıları"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "Podcast bölümleri"

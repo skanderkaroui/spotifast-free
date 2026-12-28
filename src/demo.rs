@@ -1202,6 +1202,20 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 crate::free_details::demo(app, crate::free_details::View::Events(view), sheet);
             }
             #[cfg(free_helper)]
+            "free-episode" => {
+                let body: serde_json::Value =
+                    serde_json::from_str(include_str!("testdata/free/episode-detail.json"))
+                        .unwrap();
+                let sheet = crate::free_episode_page::parse(&body, Some(&body["markers"])).unwrap();
+                crate::free_details::demo(
+                    app,
+                    crate::free_details::View::Episode(
+                        "spotify:episode:episode000000000000001".into(),
+                    ),
+                    sheet,
+                );
+            }
+            #[cfg(free_helper)]
             "free-album" => {
                 let body: serde_json::Value =
                     serde_json::from_str(include_str!("testdata/free/album-detail.json")).unwrap();

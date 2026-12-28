@@ -4653,3 +4653,11 @@ msgstr "專輯周邊"
 #: src/ui/details.rs
 msgid "More by this artist"
 msgstr "此藝人的更多作品"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "單集詳細資料"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "Podcast 章節"

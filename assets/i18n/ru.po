@@ -4841,3 +4841,11 @@ msgstr "Мерч альбома"
 #: src/ui/details.rs
 msgid "More by this artist"
 msgstr "Ещё от этого исполнителя"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "Об эпизоде"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "Главы подкаста"

@@ -34,6 +34,8 @@ pub mod free_curation;
 pub mod free_details;
 #[cfg(free_helper)]
 pub mod free_discovery;
+#[cfg(free_helper)]
+pub mod free_episode_page;
 pub mod free_folders;
 #[cfg(free_helper)]
 pub mod free_home;

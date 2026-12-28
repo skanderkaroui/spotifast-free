@@ -50,6 +50,7 @@ every song and every ad itself, with its own DRM and restrictions.
 | What | On a Free account |
 |---|---|
 | **Plays** | A playlist, album, song, list of songs or Liked Songs; next, previous, seek, shuffle, repeat, volume (it follows the slider as you drag), add to queue, Play next, reorder, remove and clear the queue, and Spotify's radio |
+| **Episode details** | Right-click a podcast episode for its description, show, related episodes and chapter times when available. |
 | **Album pages** | Other editions, more releases by the artist and album merch. Merchandise opens in Spotify’s shop in your browser. |
 | **Song info** | Right-click a song for its artists, album, other versions, similar songs and recommended releases. |
 | **Podcast charts** | In the account menu, choose a country and one of its charts or genres. Select a ranked podcast to see its episodes. |
