@@ -4546,3 +4546,6 @@ msgstr "設為協作者"
 
 msgid "Remove from playlist"
 msgstr "從播放清單移除"
+
+msgid "Copy collaborator invite (7 days)"
+msgstr "複製協作邀請（7 天）"

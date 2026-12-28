@@ -1,5 +1,5 @@
 use super::*;
-use crate::free_access::{Access, Change, Level};
+use crate::free_access::{Change, Level, Reply};
 
 impl App {
     pub(super) fn playlist_access(&mut self, id: String, change: Change) {
@@ -31,7 +31,7 @@ impl App {
         &mut self,
         id: String,
         generation: u64,
-        result: Result<Access, crate::api::ApiError>,
+        result: Result<Reply, crate::api::ApiError>,
     ) {
         let Some(page) = self.playlist_pages.get_mut(&id) else {
             return;
@@ -41,7 +41,10 @@ impl App {
             return;
         };
         match result {
-            Ok(data) => {
+            Ok((data, invitation)) => {
+                if let Some(invitation) = invitation {
+                    self.actions.push(Action::CopyInvitation(invitation));
+                }
                 let hidden = data.base == Level::Blocked
                     && before.is_some_and(|old| old.base != Level::Blocked);
                 state.data = Some(data);

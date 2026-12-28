@@ -634,6 +634,10 @@ new role to `permission/member/user/{username}`. Removing a member uses
 DELETE on that member instead. The client checks permissions again before
 writing and refreshes the list afterwards.
 
+Only **Copy collaborator invite (7 days)** asks for a permission grant.
+When Spotify allows contributor invitations the helper posts a seven-day
+grant to `permission-grant`. The link goes to the clipboard, not the cache.
+
 ## Playlist cover uploads
 
 Since 0.9.0, **Edit details → Change cover** opens the native file

@@ -4651,3 +4651,6 @@ msgstr "Jadikan kolaborator"
 
 msgid "Remove from playlist"
 msgstr "Hapus dari playlist"
+
+msgid "Copy collaborator invite (7 days)"
+msgstr "Salin undangan kolaborator (7 hari)"

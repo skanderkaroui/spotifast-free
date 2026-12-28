@@ -607,6 +607,10 @@
     if (typeof id !== 'string' || !/^[A-Za-z0-9]{22}$/.test(id)) return null;
     const root = `https://spclient.wg.spotify.com/playlist-permission/v1/playlist/${id}`;
     const base = `${root}/permission/base`;
+    if (action === 'invite') return {
+      url: `${root}/permission-grant`, method: 'POST',
+      body: JSON.stringify({ permission: { permissionLevel: 'CONTRIBUTOR' }, ttlMs: 604800000 }),
+    };
     if (action === 'base') return { url: base, method: 'GET' };
     if (action === 'members') return { url: `${root}/permission/members`, method: 'GET' };
     const member = typeof username === 'string' && username && username !== '.' && username !== '..'

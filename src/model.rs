@@ -1549,6 +1549,7 @@ pub enum Action {
     },
     RefreshQueue,
     CopyLink(String),
+    CopyInvitation(crate::free_access::Invitation),
     /// Copy plain text, such as a song title or its artists.
     CopyText(String),
     /// Copy picked songs' links, one per line, and remember the songs so a

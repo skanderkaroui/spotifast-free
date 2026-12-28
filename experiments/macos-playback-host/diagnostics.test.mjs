@@ -681,6 +681,9 @@ for (const name of fixtureNames) {
     { url: `${root}/permission/member/user/a%20b`, method: 'DELETE', body: undefined },
   ]);
   console.log('ok: playlist edits go only to the playlist service paths asked');
+  await permission({ action: 'invite' });
+  assert.deepEqual(asked.at(-1), { url: `${root}/permission-grant`, method: 'POST',
+    body: { permission: { permissionLevel: 'CONTRIBUTOR' }, ttlMs: 604800000 } });
   const playlistExtender = { playlistURI: 'spotify:playlist:5cr4tchPl4yl1stF1xtur3', trackSkipIDs: ['track00000000000000001'], numResults: 20 };
   asked.length = 0;
   out.length = 0;

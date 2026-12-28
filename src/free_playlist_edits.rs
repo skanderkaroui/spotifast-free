@@ -693,6 +693,48 @@ mod tests {
     }
 
     #[test]
+    fn playlist_access_invitations_require_a_grant_and_never_debug_the_token() {
+        let request = ApiRequest::PlaylistAccess {
+            id: ID.into(),
+            generation: 1,
+            change: crate::free_access::Change::Invite,
+        };
+        let denied = include_str!("testdata/free/playlist-roles.json");
+        let allowed = include_str!("testdata/free/playlist-access.json");
+        let (response, sent) = run(&[(200, denied)], request.clone());
+        assert_eq!(sent.len(), 1);
+        assert!(matches!(
+            response,
+            Some(ApiResponse::PlaylistAccess { result: Err(_), .. })
+        ));
+        let (response, sent) = run(
+            &[(200, allowed), (200, r#"{"token":"opaque+token"}"#)],
+            request.clone(),
+        );
+        assert_eq!(
+            sent[1]["playlistPermission"],
+            json!({"id":ID,"action":"invite"})
+        );
+        assert!(!format!("{response:?}").contains("opaque"));
+        let Some(ApiResponse::PlaylistAccess {
+            result: Ok((_, Some(link))),
+            ..
+        }) = response
+        else {
+            panic!()
+        };
+        assert_eq!(
+            link.0,
+            format!("https://open.spotify.com/playlist/{ID}?pt=opaque%2Btoken")
+        );
+        let (response, _) = run(&[(200, allowed), (200, "{}")], request);
+        assert!(matches!(
+            response,
+            Some(ApiResponse::PlaylistAccess { result: Err(_), .. })
+        ));
+    }
+
+    #[test]
     fn playlist_access_confirms_permissions_and_uses_the_base_revision() {
         use crate::free_access::{Change, Level};
         let access = include_str!("testdata/free/playlist-access.json");

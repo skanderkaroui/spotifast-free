@@ -4723,3 +4723,6 @@ msgstr "Imposta come collaboratore"
 
 msgid "Remove from playlist"
 msgstr "Rimuovi dalla playlist"
+
+msgid "Copy collaborator invite (7 days)"
+msgstr "Copia invito a collaborare (7 giorni)"

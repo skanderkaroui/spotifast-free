@@ -4681,3 +4681,6 @@ msgstr "Gör till medarbetare"
 
 msgid "Remove from playlist"
 msgstr "Ta bort från spellista"
+
+msgid "Copy collaborator invite (7 days)"
+msgstr "Kopiera inbjudan till samarbete (7 dagar)"

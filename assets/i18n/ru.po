@@ -4734,3 +4734,6 @@ msgstr "Сделать соавтором"
 
 msgid "Remove from playlist"
 msgstr "Удалить из плейлиста"
+
+msgid "Copy collaborator invite (7 days)"
+msgstr "Скопировать приглашение соавтору (7 дней)"

@@ -17173,6 +17173,10 @@ impl App {
                 hidden,
             } => self.set_hidden_in_playlist(playlist_uri, track_uri, hidden),
             Action::RefreshQueue => self.refresh_queue(true),
+            Action::CopyInvitation(link) => {
+                ctx.copy_text(link.0);
+                self.toast(gettext(self.locale, "Link copied"));
+            }
             Action::CopyLink(uri) => {
                 if let Some(url) = util::open_spotify_url(&uri) {
                     ctx.copy_text(url);

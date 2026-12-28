@@ -4705,3 +4705,6 @@ msgstr "Katkıda bulunan yap"
 
 msgid "Remove from playlist"
 msgstr "Çalma listesinden kaldır"
+
+msgid "Copy collaborator invite (7 days)"
+msgstr "İş birliği davetini kopyala (7 gün)"

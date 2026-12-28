@@ -29,6 +29,13 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui, id: &str, state: &State) {
                         } else {
                             ui.label(gettext(locale, "Public playlist"));
                         }
+                        if access.can_invite()
+                            && ui
+                                .button(gettext(locale, "Copy collaborator invite (7 days)"))
+                                .clicked()
+                        {
+                            app.actions.push(request(Change::Invite));
+                        }
                         if let Some(level) = access.toggle() {
                             let title = if level == Level::Blocked {
                                 gettext(locale, "Make private")

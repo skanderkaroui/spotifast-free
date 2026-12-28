@@ -4744,3 +4744,6 @@ msgstr "Mitwirken erlauben"
 
 msgid "Remove from playlist"
 msgstr "Aus Playlist entfernen"
+
+msgid "Copy collaborator invite (7 days)"
+msgstr "Einladung zum Mitwirken kopieren (7 Tage)"

@@ -26,12 +26,27 @@ pub struct Member {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Change {
     Read,
+    Invite,
     Base(Level),
     Role(String, Level),
     Remove(String),
 }
 
+#[derive(Clone)]
+pub struct Invitation(pub String);
+
+impl std::fmt::Debug for Invitation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Invitation([redacted])")
+    }
+}
+
+pub type Reply = (Access, Option<Invitation>);
+
 impl Access {
+    pub fn can_invite(&self) -> bool {
+        self.admin && self.grantable.contains(&Level::Contributor)
+    }
     pub fn next_role(&self, member: &Member) -> Option<Level> {
         let level = match member.level {
             Level::Viewer => Level::Contributor,
@@ -53,6 +68,7 @@ impl Access {
     pub fn apply(&mut self, change: &Change) -> bool {
         match change {
             Change::Read => true,
+            Change::Invite => self.can_invite(),
             Change::Role(user, level) => {
                 let Some(index) = self
                     .members
@@ -187,14 +203,27 @@ pub mod web {
         account: Option<&str>,
         id: &str,
         change: &Change,
-    ) -> Result<Access, ApiError> {
+    ) -> Result<Reply, ApiError> {
         let mut access = read(reader, id).await?;
         let old = access.base;
         if !access.apply(change) {
             return Err(invalid());
         }
         match change {
-            Change::Read => return Ok(access),
+            Change::Read => return Ok((access, None)),
+            Change::Invite => {
+                let request = json!({"playlistPermission":{"id":id,"action":"invite"}});
+                let data = answer(reader.query(&request).await).map_err(|_| invalid())?;
+                let token = data["token"]
+                    .as_str()
+                    .filter(|token| !token.is_empty())
+                    .ok_or_else(invalid)?;
+                let link = format!(
+                    "https://open.spotify.com/playlist/{id}?pt={}",
+                    urlencoding::encode(token)
+                );
+                return Ok((access, Some(Invitation(link))));
+            }
             Change::Role(user, level) => {
                 let get = json!({"playlistPermission":{"id":id,"action":"members"}});
                 let current = answer(reader.query(&get).await)?;
@@ -237,10 +266,10 @@ pub mod web {
                 && fresh.base == access.base
                 && fresh.members == access.members
             {
-                return Ok(fresh);
+                return Ok((fresh, None));
             }
         }
-        Ok(access)
+        Ok((access, None))
     }
 
     #[cfg(test)]

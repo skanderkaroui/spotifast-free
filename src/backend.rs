@@ -551,7 +551,7 @@ pub enum ApiResponse {
     PlaylistAccess {
         id: String,
         generation: u64,
-        result: ApiResult<crate::free_access::Access>,
+        result: ApiResult<crate::free_access::Reply>,
     },
     Me(ApiResult<User>),
     Devices(ApiResult<Vec<Device>>),
