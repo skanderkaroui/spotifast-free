@@ -44,6 +44,8 @@ pub enum View {
     RecentSearches,
     Genre(String),
     GenreSection(String),
+    Home(String),
+    HomeSection(String),
 }
 #[derive(Clone, Debug, PartialEq)]
 pub struct Card {
@@ -63,6 +65,7 @@ pub struct Section {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Sheet {
     pub title: String,
+    pub facets: Vec<(String, String)>,
     pub sections: Vec<Section>,
     pub chips: Vec<Kind>,
     pub next: Option<u32>,

@@ -13,6 +13,10 @@ use crate::theme::{self, Icon};
 use super::widgets::{self, TrackRow};
 
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
+    if app.free_web_player() {
+        super::discovery::show(app, ui, crate::discovery::View::Home(String::new()));
+        return;
+    }
     let palette = app.palette;
     if !app.network_reachable {
         let space = ((ui.available_height() - 160.0) / 2.0).max(48.0);

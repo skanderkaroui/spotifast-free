@@ -130,7 +130,25 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
         if !sheet.title.is_empty() {
             theme::section_title(ui, &palette, &sheet.title);
         }
-        for section in &sheet.sections {
+        if let View::Home(facet) = &view {
+            ui.horizontal_wrapped(|ui| {
+                if ui
+                    .selectable_label(
+                        facet.is_empty(),
+                        crate::i18n::pgettext(locale, "filter", "All").as_ref(),
+                    )
+                    .clicked()
+                {
+                    app.actions.push(open(View::Home(String::new())));
+                }
+                for (id, label) in &sheet.facets {
+                    if ui.selectable_label(facet == id, label).clicked() {
+                        app.actions.push(open(View::Home(id.clone())));
+                    }
+                }
+            });
+        }
+        for (index, section) in sheet.sections.iter().enumerate() {
             if section.cards.is_empty() {
                 continue;
             }
@@ -139,6 +157,25 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
             } else {
                 section.title.clone()
             };
+            if matches!(view, View::Home(_) | View::Genre(_)) && !title.is_empty() {
+                let key = format!("discovery-shelf-{index}");
+                if widgets::linked_shelf(ui, &palette, locale, &key, &title, |ui| {
+                    for c in &section.cards {
+                        ui.push_id(&c.uri, |ui| show_card(app, ui, c));
+                    }
+                }) && let Some(target) = &section.more
+                {
+                    app.actions.push(open(target.clone()));
+                }
+                if let Some(target) = &section.more
+                    && ui
+                        .small_button(gettext(locale, "Show all").as_ref())
+                        .clicked()
+                {
+                    app.actions.push(open(target.clone()));
+                }
+                continue;
+            }
             if !title.is_empty() {
                 ui.horizontal(|ui| {
                     theme::section_title(ui, &palette, &title);

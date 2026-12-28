@@ -159,6 +159,13 @@ fn spec(k: Kind) -> Option<(&'static str, &'static str, &'static str, u32)> {
         All | Spoken => return None,
     })
 }
+const HOME_HASH: &str = "b15801631eddd11480e2ffff75f2e7e68678c3f2fa4e9893829ee6b7dff1ff0b";
+fn zone() -> String {
+    jiff::tz::TimeZone::system()
+        .iana_name()
+        .unwrap_or("UTC")
+        .into()
+}
 fn query(view: &View, offset: u32) -> Option<Value> {
     Some(match view {
         View::Genre(uri) => persisted(
@@ -170,6 +177,16 @@ fn query(view: &View, offset: u32) -> Option<Value> {
             "browseSection",
             "aedbffb7d84e1d6cad0f77800c8d5d1e489044dc269e9ffe445a55ee2a9b1247",
             json!({"uri":uri,"pagination":{"offset":offset,"limit":20},"browseEndUserIntegration":"INTEGRATION_WEB_PLAYER","includeEpisodeContentRatingsV2":true}),
+        ),
+        View::Home(facet) => persisted(
+            "home",
+            HOME_HASH,
+            json!({"timeZone":zone(),"sp_t":"","facet":facet,"sectionItemsLimit":10,"includeHomeChapterVideoCards":false,"homeEndUserIntegration":"INTEGRATION_WEB_PLAYER","includeEpisodeContentRatingsV2":true}),
+        ),
+        View::HomeSection(uri) => persisted(
+            "homeSection",
+            HOME_HASH,
+            json!({"timeZone":zone(),"sp_t":"","uri":uri,"sectionItemsOffset":offset,"sectionItemsLimit":20,"includeHomeChapterVideoCards":false,"homeEndUserIntegration":"INTEGRATION_WEB_PLAYER","includeEpisodeContentRatingsV2":true}),
         ),
         View::Browse => persisted(
             "browseAll",
@@ -236,6 +253,47 @@ fn parse(view: &View, b: &Value, offset: u32) -> Result<Sheet, ApiError> {
     let mut sheet = Sheet::default();
     let mut section = Section::default();
     match view {
+        View::Home(_) => {
+            let home = &b["data"]["home"];
+            sheet.title = text(home, &["/greeting/transformedLabel"])
+                .unwrap_or_default()
+                .into();
+            for c in home["homeChips"].as_array().into_iter().flatten() {
+                if let (Some(id), Some(label)) =
+                    (c["id"].as_str(), text(c, &["/label/transformedLabel"]))
+                {
+                    sheet.facets.push((id.into(), label.into()));
+                    if matches!(view,View::Home(active) if active==id) {
+                        for sub in c["subChips"].as_array().into_iter().flatten() {
+                            if let (Some(id), Some(label)) =
+                                (sub["id"].as_str(), text(sub, &["/label/transformedLabel"]))
+                            {
+                                sheet.facets.push((id.into(), label.into()))
+                            }
+                        }
+                    }
+                }
+            }
+            for s in list(home, "/sectionContainer/sections/items")? {
+                if !s["sectionItems"]["items"].is_array() {
+                    continue;
+                }
+                let mut section = genre_section(s, false)?;
+                if next_page(&s["sectionItems"], 0).is_some()
+                    && let Some(uri) = s["uri"].as_str()
+                {
+                    section.more = Some(View::HomeSection(uri.into()));
+                }
+                sheet.sections.push(section);
+            }
+        }
+        View::HomeSection(_) => {
+            let s = list(b, "/data/homeSections/sections")?
+                .first()
+                .ok_or_else(bad)?;
+            section = genre_section(s, false)?;
+            sheet.next = next_page(&s["sectionItems"], offset);
+        }
         View::Search(_, Kind::All) => {
             sheet.chips.push(Kind::All);
             for c in list(b, "/data/searchV2/chipOrder/items")? {
@@ -462,6 +520,27 @@ mod genre_tests {
             .sections
             .is_empty()
         );
+        assert!(parse(&v, &json!({"data":null}), 0).is_err());
+    }
+}
+#[cfg(test)]
+mod home_tests {
+    use super::*;
+    #[test]
+    fn home_uses_server_chips_and_every_available_section() {
+        let f: Value =
+            serde_json::from_str(include_str!("testdata/free/discovery-home.json")).unwrap();
+        let v = View::Home(String::new());
+        let h = parse(&v, &f["all"], 0).unwrap();
+        assert_eq!(h.facets.len(), 3);
+        assert_eq!(h.sections.len(), 3);
+        let full = h.sections.iter().find_map(|s| s.more.clone()).unwrap();
+        let s = parse(&full, &f["section"], 0).unwrap();
+        assert!(!s.sections[0].cards.is_empty());
+        let q = query(&full, 20).unwrap();
+        assert_eq!(q["operationName"], "homeSection");
+        assert_eq!(q["variables"]["sectionItemsOffset"], 20);
+        assert_eq!(q["variables"]["sp_t"], "");
         assert!(parse(&v, &json!({"data":null}), 0).is_err());
     }
 }
