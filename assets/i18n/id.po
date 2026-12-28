@@ -4714,3 +4714,7 @@ msgstr "Dukungan"
 #: src/ui/topbar.rs:977
 msgid "Download Spotify"
 msgstr "Unduh Spotify"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "Salin kode sematan"

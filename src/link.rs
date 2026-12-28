@@ -194,9 +194,41 @@ fn is_id(id: &str) -> bool {
     !id.is_empty() && id.len() <= 64 && id.bytes().all(|byte| byte.is_ascii_alphanumeric())
 }
 
+/// Clipboard HTML only. The native client never loads the embedded player.
+pub(crate) fn embed_code(uri: &str) -> Option<String> {
+    let (kind, id) = uri.strip_prefix("spotify:")?.split_once(':')?;
+    let height = match kind {
+        "track" | "episode" => 152,
+        "album" | "artist" | "playlist" | "show" => 352,
+        _ => return None,
+    };
+    is_id(id).then(|| format!(r#"<iframe title="Spotify" src="https://open.spotify.com/embed/{kind}/{id}" width="100%" height="{height}" style="border:0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>"#))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn embed_clipboard_uses_only_supported_spotify_resources() {
+        for kind in ["album", "artist", "episode", "playlist", "show", "track"] {
+            let html = embed_code(&format!("spotify:{kind}:AbC123")).unwrap();
+            assert!(html.contains(&format!(
+                r#"src="https://open.spotify.com/embed/{kind}/AbC123""#
+            )));
+        }
+        for uri in [
+            "",
+            "spotify:local:a:b:c:1",
+            "spotify:prerelease:id",
+            "spotify:user:me:collection",
+            "spotify:album:",
+            "spotify:track:a\"b",
+            "https://example.com/album/id",
+        ] {
+            assert!(embed_code(uri).is_none(), "{uri}");
+        }
+    }
 
     #[test]
     fn a_user_id_in_a_path_is_encoded_once() {

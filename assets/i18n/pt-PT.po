@@ -4785,3 +4785,7 @@ msgstr "Apoio"
 #: src/ui/topbar.rs:977
 msgid "Download Spotify"
 msgstr "Transferir o Spotify"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "Copiar código de incorporação"

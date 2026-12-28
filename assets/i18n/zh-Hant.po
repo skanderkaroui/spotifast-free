@@ -4609,3 +4609,7 @@ msgstr "支援"
 #: src/ui/topbar.rs:977
 msgid "Download Spotify"
 msgstr "下載 Spotify"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "複製嵌入程式碼"

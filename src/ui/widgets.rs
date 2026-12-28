@@ -1590,6 +1590,7 @@ fn item_menu_at(
     ) {
         app.actions.push(Action::CopyLink(uri.clone()));
     }
+    copy_embed_item(ui, app, &uri);
     if let PlayableItem::Track(track) = item {
         let artists = track.artist_names();
         let has_title = !track.name.is_empty();
@@ -1632,6 +1633,20 @@ fn item_menu_at(
         &gettext(locale, "Open in Spotify"),
     ) {
         app.actions.push(Action::OpenInSpotify(uri));
+    }
+}
+
+fn copy_embed_item(ui: &mut MenuUi<'_>, app: &mut App, uri: &str) {
+    if app.free_web_player()
+        && let Some(html) = crate::link::embed_code(uri)
+        && menu_item(
+            ui,
+            &app.palette,
+            Some(Icon::Copy),
+            &gettext(app.locale, "Copy embed code"),
+        )
+    {
+        app.actions.push(Action::CopyText(html));
     }
 }
 
@@ -1787,6 +1802,7 @@ pub fn context_menu_items(
     ) {
         app.actions.push(Action::CopyLink(uri.to_string()));
     }
+    copy_embed_item(ui, app, uri);
     if menu_item(
         ui,
         &palette,

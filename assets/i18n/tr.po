@@ -4768,3 +4768,7 @@ msgstr "Destek"
 #: src/ui/topbar.rs:977
 msgid "Download Spotify"
 msgstr "Spotify’ı indir"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "Yerleştirme kodunu kopyala"

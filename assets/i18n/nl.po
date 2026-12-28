@@ -4782,3 +4782,7 @@ msgstr "Ondersteuning"
 #: src/ui/topbar.rs:977
 msgid "Download Spotify"
 msgstr "Spotify downloaden"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "Insluitcode kopiëren"

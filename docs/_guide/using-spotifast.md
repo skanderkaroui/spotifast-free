@@ -365,6 +365,8 @@ In Settings, **Edit login methods** and **Import music from other apps** open Sp
 
 The bell opens **What’s New** with new music and podcast episodes from creators you follow. Use the filters to see just music or just episodes.
 
+On Free, **Copy embed code** on songs, albums, artists, playlists, podcasts and episodes copies HTML for your website. Spotifast does not load a player or change playback.
+
 ## Keyboard shortcuts
 
 On a Mac with Free playback, hold Option+Shift and press H for Home, S for Liked Songs, Q for Queue, or N for What’s New. Option+Shift+2, 3 and 4 open Podcasts, Artists and Albums. Cmd+Shift+L focuses Search. These shortcuts wait while you edit text or use a dialog. The existing native shortcuts still work.

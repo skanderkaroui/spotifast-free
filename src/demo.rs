@@ -8730,6 +8730,60 @@ mod tests {
         }
     }
 
+    #[cfg(all(feature = "demo", target_os = "macos"))]
+    #[test]
+    fn free_album_menu_copies_embed_without_opening_or_playing() {
+        use crate::discovery::{Card, Section, Sheet};
+        let (ctx, mut app) = accessible_app("free-album-embed");
+        apply_flags(&mut app, None, Some("free-account"));
+        let title = "Demo album";
+        app.search.committed = title.into();
+        let view = app.discovery_page(&Page::Search).unwrap();
+        let sheet = Sheet {
+            sections: vec![Section {
+                cards: vec![Card {
+                    uri: "spotify:album:Demo123".into(),
+                    title: title.into(),
+                    subtitle: String::new(),
+                    image: None,
+                    tile_color: None,
+                    history: None,
+                    kind: "Album".into(),
+                    item: None,
+                }],
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let serial = app.discovery.begin(&view, 0).unwrap();
+        app.discovery.finish(&view, serial, 0, Ok(sheet));
+        search_frame(&ctx, &mut app, vec![]);
+        let text = search_frame(&ctx, &mut app, vec![]);
+        let pos = text.iter().find(|(s, _)| s == title).unwrap().1.center();
+        search_frame(
+            &ctx,
+            &mut app,
+            pointer_click(pos, egui::PointerButton::Secondary),
+        );
+        let text = search_frame(&ctx, &mut app, vec![]);
+        let button = text
+            .iter()
+            .find(|(s, _)| s == "Copy embed code")
+            .unwrap()
+            .1
+            .center();
+        app.actions.clear();
+        search_frame(
+            &ctx,
+            &mut app,
+            pointer_click(button, egui::PointerButton::Primary),
+        );
+        assert!(
+            matches!(app.actions.as_slice(), [Action::CopyText(html)] if html.contains("https://open.spotify.com/embed/album/Demo123"))
+        );
+        app.backend.shutdown();
+    }
+
     #[test]
     fn song_menu_copies_the_title_and_artists_from_a_submenu() {
         let (ctx, mut app) = accessible_app("song-menu-copy-details");

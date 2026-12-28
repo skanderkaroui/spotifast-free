@@ -4820,3 +4820,7 @@ msgstr "Assistance"
 #: src/ui/topbar.rs:977
 msgid "Download Spotify"
 msgstr "Télécharger Spotify"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "Copier le code d’intégration"

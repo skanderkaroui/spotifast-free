@@ -4709,3 +4709,7 @@ msgstr "Hỗ trợ"
 #: src/ui/topbar.rs:977
 msgid "Download Spotify"
 msgstr "Tải Spotify xuống"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "Sao chép mã nhúng"

@@ -55,6 +55,7 @@ every song and every ad itself, with its own DRM and restrictions.
 | **Your Library** | Choose Spotify in the sidebar for account filters, search and sorting. Pin and unpin items on your Spotify account. Create, rename and move folders, move playlists, or remove a folder while keeping its contents |
 | **People** | Follow or unfollow people on their profiles, independently of saving their playlists. Choose whether followers, following and published playlists appear on your profile |
 | **Taste profile** | Right-click a song or playlist to exclude it from recommendations or include it again |
+| **Share** | Copy an item’s Spotify link or copy HTML to embed it on a website. Neither action starts playback. |
 | **Account** | Open Spotify’s login-method manager or library import page from Settings. Both open in your browser. |
 | **Ads** | Played by Spotify and shown as the playing item; skip and seek are held while one plays, as on Spotify |
 | **Hidden** | Other devices and Cast, local files, Soloist, the equalizer, visualizers and MilkDrop, playback engine settings, upcoming releases and pre-save. Spotify plays the audio inside WebKit, so Spotifast Free cannot hear or route it |

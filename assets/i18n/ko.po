@@ -4698,3 +4698,7 @@ msgstr "지원"
 #: src/ui/topbar.rs:977
 msgid "Download Spotify"
 msgstr "Spotify 다운로드"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "임베드 코드 복사"

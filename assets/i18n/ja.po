@@ -4756,3 +4756,7 @@ msgstr "サポート"
 #: src/ui/topbar.rs:977
 msgid "Download Spotify"
 msgstr "Spotifyをダウンロード"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "埋め込みコードをコピー"
