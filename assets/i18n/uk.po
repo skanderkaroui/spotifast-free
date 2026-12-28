@@ -4752,6 +4752,12 @@ msgstr "Доступ матимуть лише запрошені. Плейлі�
 msgid "Anyone with the link will have access."
 msgstr "Доступ матимуть усі, хто має посилання."
 
+msgid "Let's find something for your playlist"
+msgstr "Знайдімо щось для вашого плейліста"
+
+msgid "Add"
+msgstr "Додати"
+
 msgid "Find more"
 msgstr "Знайти ще"
 

@@ -17058,7 +17058,8 @@ impl App {
             Action::CopyPlaylist { id, destination } => self.copy_playlist(id, destination),
             Action::Curate(id, action) => {
                 if self.free_web_player()
-                    && self.network_reachable
+                    && (self.network_reachable
+                        || matches!(&action, crate::free_curation::Action::Edit(text) if text.is_empty()))
                     && self
                         .playlist_pages
                         .get(&id)

@@ -4739,6 +4739,12 @@ msgstr "Доступ будет только у приглашённых. Пле
 msgid "Anyone with the link will have access."
 msgstr "Доступ получат все, у кого есть ссылка."
 
+msgid "Let's find something for your playlist"
+msgstr "Найдём что-нибудь для вашего плейлиста"
+
+msgid "Add"
+msgstr "Добавить"
+
 msgid "Find more"
 msgstr "Найти ещё"
 

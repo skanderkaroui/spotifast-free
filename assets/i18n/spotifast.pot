@@ -4523,6 +4523,14 @@ msgstr ""
 msgid "Remove from playlist"
 msgstr ""
 
+#: src/ui/curation.rs:75
+msgid "Let's find something for your playlist"
+msgstr ""
+
+#: src/ui/curation.rs:237
+msgid "Add"
+msgstr ""
+
 #: src/ui/curation.rs:20
 msgid "Find more"
 msgstr ""

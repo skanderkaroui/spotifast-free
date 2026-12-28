@@ -4551,6 +4551,12 @@ msgstr "只有受邀的使用者可以存取。此播放清單也會從你的個
 msgid "Anyone with the link will have access."
 msgstr "任何取得連結的人都可以存取。"
 
+msgid "Let's find something for your playlist"
+msgstr "為你的播放清單找些內容吧"
+
+msgid "Add"
+msgstr "新增"
+
 msgid "Find more"
 msgstr "尋找更多"
 

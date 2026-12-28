@@ -645,8 +645,9 @@ grant to `permission-grant`. The link goes to the clipboard, not the cache.
 **Find more** uses `queryInlineCurationSearchV2` after a pause in typing.
 Artists and albums open through `queryInlineCurationSearchArtist` and
 `queryInlineCurationSearchAlbum` in pages of 100. Returning to the previous
-results needs no request. Only Add invokes the normal playlist duplicate
-check and append.
+results needs no request. Closing the search clears the query and discards
+any late results. Only **Add** invokes the normal playlist duplicate check
+and append.
 
 **More → Add to playlist** on a Free playlist uses the same flow as adding
 all its rows together. Spotifast reads the first 25 rows with `fetchPlaylist`

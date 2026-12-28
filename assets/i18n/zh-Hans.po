@@ -4545,6 +4545,12 @@ msgstr "只有受邀用户才能访问。此歌单也会从你的个人资料中
 msgid "Anyone with the link will have access."
 msgstr "任何获得链接的人都可以访问。"
 
+msgid "Let's find something for your playlist"
+msgstr "为你的歌单找点内容吧"
+
+msgid "Add"
+msgstr "添加"
+
 msgid "Find more"
 msgstr "查找更多"
 

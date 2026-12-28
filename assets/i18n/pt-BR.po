@@ -4712,6 +4712,12 @@ msgstr "Só as pessoas convidadas terão acesso. A playlist também será removi
 msgid "Anyone with the link will have access."
 msgstr "Qualquer pessoa com o link terá acesso."
 
+msgid "Let's find something for your playlist"
+msgstr "Vamos encontrar algo para sua playlist"
+
+msgid "Add"
+msgstr "Adicionar"
+
 msgid "Find more"
 msgstr "Encontrar mais"
 

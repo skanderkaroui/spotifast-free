@@ -4710,6 +4710,12 @@ msgstr "Yalnızca davet edilen kişiler erişebilir. Çalma listesi profilinden 
 msgid "Anyone with the link will have access."
 msgstr "Bağlantıya sahip herkes erişebilir."
 
+msgid "Let's find something for your playlist"
+msgstr "Çalma listen için bir şeyler bulalım"
+
+msgid "Add"
+msgstr "Ekle"
+
 msgid "Find more"
 msgstr "Daha fazla bul"
 

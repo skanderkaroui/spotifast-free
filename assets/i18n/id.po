@@ -4656,6 +4656,12 @@ msgstr "Hanya orang yang diundang yang bisa mengaksesnya. Playlist juga akan dih
 msgid "Anyone with the link will have access."
 msgstr "Siapa saja yang memiliki link bisa mengaksesnya."
 
+msgid "Let's find something for your playlist"
+msgstr "Cari sesuatu untuk playlist-mu"
+
+msgid "Add"
+msgstr "Tambah"
+
 msgid "Find more"
 msgstr "Cari lainnya"
 

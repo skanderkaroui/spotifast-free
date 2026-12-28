@@ -4686,6 +4686,12 @@ msgstr "Bara inbjudna personer får åtkomst. Spellistan tas också bort från d
 msgid "Anyone with the link will have access."
 msgstr "Alla med länken får åtkomst."
 
+msgid "Let's find something for your playlist"
+msgstr "Hitta något till din spellista"
+
+msgid "Add"
+msgstr "Lägg till"
+
 msgid "Find more"
 msgstr "Hitta mer"
 

@@ -4743,6 +4743,12 @@ msgstr "Dostęp będą mieć tylko zaproszone osoby. Playlista zniknie też z Tw
 msgid "Anyone with the link will have access."
 msgstr "Każda osoba z linkiem będzie mieć dostęp."
 
+msgid "Let's find something for your playlist"
+msgstr "Znajdź coś do swojej playlisty"
+
+msgid "Add"
+msgstr "Dodaj"
+
 msgid "Find more"
 msgstr "Znajdź więcej"
 

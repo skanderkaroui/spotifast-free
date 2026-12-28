@@ -3364,8 +3364,14 @@ pub fn playlist(app: &mut App, ui: &mut egui::Ui, id: &str) {
                     plays_shown_rows: hides,
                 },
             );
-            super::curation::show(app, ui, playlist, &page);
-            super::recommended_songs::show(app, ui, playlist, &page);
+            if app.free_web_player()
+                && app.can_edit_playlist(playlist)
+                && page.items.is_complete()
+                && page.filter.is_empty()
+            {
+                super::curation::show(app, ui, playlist, &page);
+                super::recommended_songs::show(app, ui, playlist, &page);
+            }
         }
         Loadable::Loading | Loadable::NotLoaded => {
             if let Some(playlist) = &preview {
@@ -7825,7 +7831,12 @@ mod tests {
                 let actions = std::mem::take(&mut self.app.actions);
                 // Draw real dialogs, but never dispatch a playlist edit or network request.
                 for action in &actions {
-                    if matches!(action, Action::ShowDialog(_) | Action::CloseDialog) {
+                    if matches!(
+                        action,
+                        Action::ShowDialog(_)
+                            | Action::CloseDialog
+                            | Action::Curate(_, crate::free_curation::Action::Edit(_))
+                    ) {
                         self.app.apply(action.clone(), &self.ctx);
                     }
                 }
@@ -7985,6 +7996,68 @@ mod tests {
         }
 
         #[test]
+        fn find_more_replaces_its_link_and_returns_focus_on_escape() {
+            let mut view = View::new("playlist-access,recommended-songs");
+            let closed = view.settled();
+            assert!(!has(&closed, "Search"));
+            let link = closed
+                .nodes
+                .iter()
+                .find(|(_, node)| node.label() == Some("Find more"))
+                .unwrap();
+            let bounds = link.1.bounds().unwrap();
+            assert!(bounds.x1 > 940.0);
+            let heading = closed
+                .nodes
+                .iter()
+                .find(|(_, n)| {
+                    n.label() == Some("Recommended songs") || n.value() == Some("Recommended songs")
+                })
+                .unwrap();
+            assert!(heading.1.bounds().unwrap().y0 >= bounds.y1);
+            view.frame(vec![egui::Event::AccessKitActionRequest(ActionRequest {
+                action: AccessibleAction::Focus,
+                target_tree: TreeId::ROOT,
+                target_node: link.0,
+                data: None,
+            })]);
+            view.key(egui::Key::Enter);
+            let opened = view.settled();
+            assert!(!has(&opened, "Find more"));
+            assert!(has(&opened, "Recommended songs"));
+            assert!(
+                opened
+                    .nodes
+                    .iter()
+                    .any(|(id, n)| *id == opened.focus && n.label() == Some("Search"))
+            );
+            view.frame(vec![egui::Event::Text("jazz".into())]);
+            assert_eq!(view.app.playlist_pages["pl1"].curation.text, "jazz");
+            view.key(egui::Key::Escape);
+            let dismissed = view.settled();
+            assert_eq!(dismissed.focus, link.0);
+            assert!(!has(&dismissed, "Search"));
+            assert!(has(&dismissed, "Recommended songs"));
+            let search = &view.app.playlist_pages["pl1"].curation;
+            assert!(search.text.is_empty() && search.due.is_none());
+        }
+
+        #[test]
+        fn clearing_the_field_keeps_it_open_but_closing_restores_find_more() {
+            let mut view = View::new("find-more,recommended-songs");
+            view.click("Clear", 0);
+            let cleared = view.settled();
+            assert!(has(&cleared, "Search") && !has(&cleared, "Find more"));
+            assert!(view.app.playlist_pages["pl1"].curation.stack.is_empty());
+            view.click("Close", 0);
+            let closed = view.settled();
+            assert!(has(&closed, "Find more") && !has(&closed, "Search"));
+            view.app.playlist_pages.get_mut("pl1").unwrap().filter = "test".into();
+            let filtered = view.settled();
+            assert!(!has(&filtered, "Find more") && !has(&filtered, "Recommended songs"));
+        }
+
+        #[test]
         fn shared_playlist_profiles_access_search_and_recommendations_act_independently() {
             let mut view = View::new("playlist-access,find-more,recommended-songs,shared-members");
             assert!(
@@ -8011,7 +8084,7 @@ mod tests {
             .into_iter()
             .enumerate()
             {
-                assert!(matches!(view.click("Add to playlist", index).as_slice(),
+                assert!(matches!(view.click("Add", index).as_slice(),
                     [Action::AddToPlaylist { playlist_id, items, .. }]
                     if playlist_id == "pl1" && items.len() == 1 && items[0].uri() == uri));
             }

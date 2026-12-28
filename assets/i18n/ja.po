@@ -4698,6 +4698,12 @@ msgstr "招待された人だけがアクセスできます。このプレイリ
 msgid "Anyone with the link will have access."
 msgstr "リンクを知っている人なら誰でもアクセスできます。"
 
+msgid "Let's find something for your playlist"
+msgstr "プレイリストに追加する曲を探そう"
+
+msgid "Add"
+msgstr "追加"
+
 msgid "Find more"
 msgstr "さらに検索"
 

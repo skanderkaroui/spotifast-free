@@ -4724,6 +4724,12 @@ msgstr "Alleen uitgenodigde personen krijgen toegang. De playlist wordt ook van 
 msgid "Anyone with the link will have access."
 msgstr "Iedereen met de link krijgt toegang."
 
+msgid "Let's find something for your playlist"
+msgstr "Zoek iets voor je playlist"
+
+msgid "Add"
+msgstr "Toevoegen"
+
 msgid "Find more"
 msgstr "Meer zoeken"
 
