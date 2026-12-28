@@ -329,6 +329,7 @@ impl WebPlayer {
                 state.playback = Playback::Stopped;
                 state.loading = false;
                 state.position_at = None;
+                state.playing_on = None;
                 notify(state.clone());
             })?;
         Ok(Self {
@@ -681,6 +682,10 @@ fn helper_lines(
         PlayerCommand::RemoveNextTrack { .. } => {
             return Err(Unsupported::NotOffered("removing a queued track"));
         }
+        PlayerCommand::TransferTo(device) => vec![connect(
+            "transfer",
+            json!({ "device": device.as_deref().unwrap_or("local") }),
+        )],
         PlayerCommand::Transfer => return Err(Unsupported::NotOffered("transfer")),
     })
 }
@@ -771,6 +776,9 @@ fn apply_event(state: &mut LocalState, event: &serde_json::Value, now: Instant) 
             state.signing_in = false;
             state.error = Some(match str_of("how") {
                 Some("not-signed-in") => "Sign in to Spotify in the playback helper first".into(),
+                Some("not-taken") => {
+                    "That device didn't take over. Play something on it once, then try again".into()
+                }
                 _ => format!("Spotify refused {action}"),
             });
             true
@@ -863,6 +871,33 @@ fn apply_event(state: &mut LocalState, event: &serde_json::Value, now: Instant) 
                     .collect();
                 if upcoming != state.upcoming {
                     state.upcoming = upcoming;
+                    changed = true;
+                }
+            }
+            // The other device that plays, if the user moved playback there.
+            if let Some(on) = event.get("on") {
+                let text = |key: &str| on.get(key).and_then(|v| v.as_str()).unwrap_or_default();
+                let before = state.playing_on.take();
+                state.playing_on = (!text("id").is_empty()).then(|| crate::player::PlayingOn {
+                    id: text("id").to_owned(),
+                    name: text("name").to_owned(),
+                    kind: text("type").to_owned(),
+                    volume_here: before
+                        .as_ref()
+                        .map_or(state.volume, |before| before.volume_here),
+                });
+                let id =
+                    |on: &Option<crate::player::PlayingOn>| on.as_ref().map(|on| on.id.clone());
+                if id(&before) != id(&state.playing_on) {
+                    // Only on the switch: a report between two drags of the
+                    // slider would pull it back.
+                    let there = on.get("volume").and_then(|v| v.as_u64());
+                    if let Some(volume) = match &state.playing_on {
+                        Some(_) => there.map(|volume| volume.min(u64::from(u16::MAX)) as u16),
+                        None => before.map(|before| before.volume_here),
+                    } {
+                        state.volume = volume;
+                    }
                     changed = true;
                 }
             }
@@ -1035,6 +1070,11 @@ fn apply_event(state: &mut LocalState, event: &serde_json::Value, now: Instant) 
         }
         // The heard media element: whether audio is playing right now.
         Some("media") => {
+            // This page's own audio stops when playback moves to another
+            // device, which goes on playing.
+            if state.playing_on.is_some() {
+                return false;
+            }
             let playback = match str_of("type") {
                 Some("playing") => Playback::Playing,
                 Some("pause") | Some("ended") => Playback::Paused,
@@ -1094,6 +1134,62 @@ mod tests {
             "album": "Album", "art": "https://i.scdn.co/large", "artSmall": "https://i.scdn.co/small",
             "durationMs": 200000, "shuffle": false, "repeat": "off", "paused": false
         })
+    }
+
+    /// A device that ignored the switch gets a hint, not a bare refusal.
+    #[test]
+    fn a_device_that_ignores_the_switch_is_explained() {
+        let mut state = LocalState::default();
+        let event = serde_json::json!({"event":"control","action":"transfer","handled":false,"how":"not-taken","status":504});
+        assert!(apply_event(&mut state, &event, Instant::now()));
+        assert!(state.error.unwrap().contains("Play something on it once"));
+    }
+
+    /// Playback moved to another device is shown there and controlled there,
+    /// with that device's level, and comes back with this computer's own.
+    #[test]
+    fn playback_follows_the_device_the_user_chose() {
+        use serde_json::json;
+        let line = |device: Option<&str>| {
+            helper_lines(
+                &PlayerCommand::TransferTo(device.map(str::to_owned)),
+                true,
+                false,
+            )
+            .unwrap()[0]
+                .clone()
+        };
+        assert!(line(Some("laptop")).contains(r#""device":"laptop""#));
+        assert!(line(None).contains(r#""device":"local""#));
+
+        let mut state = LocalState {
+            volume: 1000,
+            ..Default::default()
+        };
+        let now = Instant::now();
+        let there = |volume: u32| {
+            json!({"event": "state", "uri": "spotify:track:t", "paused": false,
+                "on": {"id": "laptop", "name": "Laptop", "type": "computer", "volume": volume}})
+        };
+        assert!(apply_event(&mut state, &there(40_000), now));
+        let on = state.playing_on.clone().unwrap();
+        assert_eq!((on.name.as_str(), on.volume_here), ("Laptop", 1000));
+        assert_eq!(state.volume, 40_000);
+        assert_eq!(state.playback, Playback::Playing);
+        let stopped_here = json!({"event": "media", "type": "pause"});
+        assert!(!apply_event(&mut state, &stopped_here, now));
+        assert_eq!(state.playback, Playback::Playing, "it plays on there");
+        // A level just dragged is not pulled back by a report from before it.
+        state.volume = 50_000;
+        apply_event(&mut state, &there(40_000), now);
+        assert_eq!(state.volume, 50_000);
+        apply_event(
+            &mut state,
+            &json!({"event": "state", "paused": true, "on": null}),
+            now,
+        );
+        assert_eq!(state.playing_on, None);
+        assert_eq!((state.volume, state.playback), (1000, Playback::Paused));
     }
 
     /// A helper that answers each query line as the page does, out of order,
