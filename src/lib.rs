@@ -20,6 +20,7 @@ pub mod discovery;
 pub mod emoji;
 pub mod eq;
 pub mod free_artist;
+pub mod free_books;
 pub mod free_credits;
 #[cfg(free_helper)]
 pub mod free_discovery;

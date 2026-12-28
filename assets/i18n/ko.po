@@ -4563,3 +4563,39 @@ msgstr "표시할 내용이 없습니다."
 #: src/ui/profile.rs:63
 msgid "Could not load profile."
 msgstr "프로필을 불러올 수 없습니다."
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "오디오북"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "낭독자"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "이 오디오북은 현재 계정에 포함되어 있지 않습니다."
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "챕터"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "잠김"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "표시된 챕터가 없습니다."
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "챕터 더 불러오기"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "비슷한 오디오북"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "비슷한 팟캐스트"

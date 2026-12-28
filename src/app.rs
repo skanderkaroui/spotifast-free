@@ -8427,6 +8427,17 @@ impl App {
             }
             Page::Show(id) => {
                 if let Some(page) = self.show_pages.get_mut(&id) {
+                    if page.show.get().is_some_and(|s| s.book.is_some()) {
+                        if let Some(offset) = page
+                            .chapters
+                            .next_offset
+                            .filter(|_| page.chapters.can_load_more())
+                        {
+                            page.chapters.loading = true;
+                            self.backend.api(ApiRequest::BookChapters { id, offset });
+                        }
+                        return;
+                    }
                     let list = &mut page.episodes;
                     if let Some(offset) = list.next_offset.filter(|_| list.can_load_more()) {
                         list.loading = true;
@@ -11872,6 +11883,7 @@ impl App {
                 self.receive_album_playlist_tracks(request, offset, result);
             }
             ApiResponse::Show { id, result } => {
+                let free = self.free_web_player();
                 if let Ok(show) = &result
                     && let Some(image) = pick_image(&show.images, 64)
                 {
@@ -11894,6 +11906,21 @@ impl App {
                 if let Some(page) = self.show_pages.get_mut(&id) {
                     match result {
                         Ok(mut show) => {
+                            let book = free && show.book.is_some();
+                            if free && page.related.needs_load() {
+                                page.related = Loadable::Loading;
+                                self.backend.api(ApiRequest::RelatedShows {
+                                    id: id.clone(),
+                                    book,
+                                });
+                            }
+                            if book {
+                                page.show = Loadable::Loaded(show);
+                                page.episodes.loading = false;
+                                page.chapters.loading = true;
+                                self.backend.api(ApiRequest::BookChapters { id, offset: 0 });
+                                return;
+                            }
                             if let Some(episodes) = show.episodes.take() {
                                 page.episodes.absorb(0, episodes);
                             }
@@ -11912,6 +11939,21 @@ impl App {
                         Err(error) => {
                             page.show = Loadable::Failed(friendly_api_error(self.locale, &error))
                         }
+                    }
+                }
+            }
+            ApiResponse::RelatedShows { id, result } => {
+                if let Some(page) = self.show_pages.get_mut(&id) {
+                    page.related = Loadable::from_result(result);
+                }
+            }
+            ApiResponse::BookChapters { id, offset, result } => {
+                if let Some(page) = self.show_pages.get_mut(&id)
+                    && page.show.get().is_some_and(|s| s.book.is_some())
+                {
+                    match result {
+                        Ok(rows) => page.chapters.absorb(offset, rows),
+                        Err(e) => page.chapters.fail(friendly_api_error(self.locale, &e)),
                     }
                 }
             }

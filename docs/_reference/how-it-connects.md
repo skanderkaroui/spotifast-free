@@ -30,6 +30,11 @@ current song’s lead artist when expanded. It shows the biography, monthly
 listeners, tour dates and merchandise Spotify supplies. **View credits** reads
 the current song’s credits. Neither control changes what plays next.
 
+Free audiobook pages request chapter metadata in batches of 50 and show the
+access status Spotify returns. Chapters are read-only, even if the book header
+says it is playable. Related audiobooks and related podcasts use separate
+catalog reads and open the chosen title without starting it.
+
 After sign-in, the one-time player setup leads with [Spotify Soloist](/soloist/)
 on supported platforms. This also appears for existing built-in listeners
 after updating. Its personal key and pairing are separate from the grants

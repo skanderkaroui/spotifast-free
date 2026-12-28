@@ -23,7 +23,7 @@ fn persisted(operation: &str, hash: &str, variables: Value) -> Value {
 pub fn show_query(uri: &str) -> Value {
     persisted(
         "queryShowMetadataV2",
-        "b475447846f37cc426add800b995a7859c169c53c72b62de6338c0c40a5dacea",
+        "7bf63b90dd8f0390e0973bf9ad40ee340732153ee45d942d251183aaa35d4714",
         json!({"uri": uri, "includeContentCapabilityTrait": true, "includeEpisodeContentRatingsV2": true}),
     )
 }
@@ -98,6 +98,7 @@ fn images(value: Option<&Value>) -> Vec<Image> {
 fn podcast(data: &Value) -> Option<Show> {
     let uri = str_at(data, "/uri")?.to_owned();
     Some(Show {
+        book: crate::free_books::book(data),
         id: uri_id(&uri),
         name: str_at(data, "/name").unwrap_or_default().to_owned(),
         publisher: str_at(data, "/publisher/name")
@@ -389,6 +390,19 @@ pub async fn handle(
             result: read(show_query(&show_uri(id)))
                 .await
                 .and_then(|body| show(&body)),
+        },
+        ApiRequest::BookChapters { id, offset } => ApiResponse::BookChapters {
+            id: id.clone(),
+            offset: *offset,
+            result: read(crate::free_books::chapter_query(&show_uri(id), *offset))
+                .await
+                .and_then(|v| crate::free_books::chapters(&v, *offset)),
+        },
+        ApiRequest::RelatedShows { id, book } => ApiResponse::RelatedShows {
+            id: id.clone(),
+            result: read(crate::free_books::similar_query(&show_uri(id), *book))
+                .await
+                .and_then(|v| crate::free_books::similar(&v, *book)),
         },
         ApiRequest::ShowEpisodes { id, offset } => ApiResponse::ShowEpisodes {
             id: id.clone(),

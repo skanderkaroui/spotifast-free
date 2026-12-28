@@ -1,0 +1,120 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "header": {
+  "data": {
+   "podcastUnionV2": {
+    "__typename": "Audiobook",
+    "uri": "spotify:show:show000000000000000001",
+    "name": "Book 1",
+    "publisher": {
+     "name": "Publisher 1"
+    },
+    "description": "A short description.",
+    "authorsV2": [
+     {
+      "name": "Author 1"
+     }
+    ],
+    "narrators": [
+     {
+      "name": "Narrator 1"
+     }
+    ],
+    "duration": {
+     "totalMilliseconds": 12969899
+    },
+    "accessInfo": {
+     "accessExplanation": {
+      "__typename": "UpsellAccessExplanation"
+     },
+     "unlockedBy": []
+    },
+    "playability": {
+     "playable": true,
+     "reason": "PLAYABLE",
+     "unplayabilityReasons": []
+    }
+   }
+  }
+ },
+ "chapters": {
+  "data": {
+   "podcastUnionV2": {
+    "chaptersV2": {
+     "items": [
+      {
+       "entity": {
+        "data": {
+         "__typename": "Chapter",
+         "name": "Chapter 1",
+         "duration": {
+          "totalMilliseconds": 12798
+         },
+         "playability": {
+          "playable": false,
+          "reason": "PAYMENT_REQUIRED",
+          "unplayabilityReasons": [
+           "PAYMENT_REQUIRED"
+          ]
+         }
+        }
+       }
+      },
+      {
+       "entity": {
+        "data": {
+         "__typename": "Chapter",
+         "name": "Chapter 2",
+         "duration": {
+          "totalMilliseconds": 255086
+         },
+         "playability": {
+          "playable": false,
+          "reason": "PAYMENT_REQUIRED",
+          "unplayabilityReasons": [
+           "PAYMENT_REQUIRED"
+          ]
+         }
+        }
+       }
+      }
+     ],
+     "totalCount": 2,
+     "pagingInfo": {
+      "nextOffset": null
+     }
+    }
+   }
+  }
+ },
+ "book_related": {
+  "data": {
+   "seoRecommendedAudiobook": {
+    "items": [
+     {
+      "data": {
+       "__typename": "Audiobook",
+       "uri": "spotify:show:show000000000000000002",
+       "name": "Similar book"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "podcast_related": {
+  "data": {
+   "seoRecommendedPodcast": {
+    "items": [
+     {
+      "data": {
+       "__typename": "Podcast",
+       "uri": "spotify:show:show000000000000000003",
+       "name": "Similar podcast"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

@@ -4662,3 +4662,39 @@ msgstr "Здесь пока ничего нет."
 #: src/ui/profile.rs:63
 msgid "Could not load profile."
 msgstr "Не удалось загрузить профиль."
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "Аудиокнига"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "Чтецы"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "Эта аудиокнига не входит в ваш тариф."
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "Главы"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "Недоступно"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "Главы не указаны."
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "Загрузить ещё главы"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "Похожие аудиокниги"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "Похожие подкасты"

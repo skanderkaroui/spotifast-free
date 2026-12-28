@@ -44,3 +44,4 @@ src/ui/recommended_songs.rs
 src/ui/artist_sections.rs
 src/ui/profile.rs
 src/ui/now_artist.rs
+src/ui/book.rs

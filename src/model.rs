@@ -1162,6 +1162,8 @@ pub struct RadioPage {
 pub struct ShowPage {
     pub show: Loadable<Show>,
     pub episodes: PagedList<Episode>,
+    pub chapters: PagedList<crate::free_books::Chapter>,
+    pub related: Loadable<Vec<(String, String)>>,
 }
 
 /// A table's sort, chosen by clicking a column heading.

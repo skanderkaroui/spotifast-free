@@ -4675,3 +4675,39 @@ msgstr "Немає вмісту для показу."
 #: src/ui/profile.rs:63
 msgid "Could not load profile."
 msgstr "Не вдалося завантажити профіль."
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "Аудіокнига"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "Читці"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "Ця аудіокнига не входить до вашого тарифу."
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "Розділи"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "Заблоковано"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "Розділи не вказано."
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "Завантажити ще розділи"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "Схожі аудіокниги"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "Схожі подкасти"

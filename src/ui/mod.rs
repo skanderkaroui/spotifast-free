@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 pub mod artist;
 mod artist_sections;
+mod book;
 pub mod collection;
 mod credits;
 pub(crate) mod devices;

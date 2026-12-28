@@ -472,6 +472,8 @@ impl Episode {
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 pub struct Show {
+    #[serde(skip)]
+    pub book: Option<crate::free_books::Book>,
     #[serde(default)]
     #[serde(deserialize_with = "null_default")]
     pub id: String,

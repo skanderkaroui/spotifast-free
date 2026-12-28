@@ -4468,3 +4468,39 @@ msgstr "没有可显示的内容。"
 #: src/ui/profile.rs:63
 msgid "Could not load profile."
 msgstr "无法加载个人资料。"
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "有声书"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "朗读者"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "你的账户不包含这本有声书。"
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "章节"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "已锁定"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "未列出章节。"
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "加载更多章节"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "更多相似的有声书"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "更多相似的播客"

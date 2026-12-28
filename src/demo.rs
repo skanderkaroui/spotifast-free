@@ -1729,6 +1729,27 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
             }
             "shortcuts" => app.dialog = Some(Dialog::Shortcuts),
             #[cfg(free_helper)]
+            "book-page" => {
+                app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+                let v: serde_json::Value =
+                    serde_json::from_str(include_str!("testdata/free/book-page.json"))
+                        .expect("recorded book");
+                let show = crate::free_podcasts::show(&v["header"]).unwrap();
+                let id = show.id.clone();
+                let mut page = ShowPage {
+                    show: Loadable::Loaded(show),
+                    related: Loadable::from_result(crate::free_books::similar(
+                        &v["book_related"],
+                        true,
+                    )),
+                    ..Default::default()
+                };
+                page.chapters
+                    .absorb(0, crate::free_books::chapters(&v["chapters"], 0).unwrap());
+                app.show_pages.insert(id.clone(), page);
+                app.open(Page::Show(id));
+            }
+            #[cfg(free_helper)]
             "public-profile" => {
                 use crate::free_profiles::{Tab, parse};
                 let body: serde_json::Value =

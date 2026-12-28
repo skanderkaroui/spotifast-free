@@ -29,6 +29,10 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, id: &str) {
     let palette = app.palette;
     let locale = app.locale;
     match &page.show {
+        Loadable::Loaded(show) if app.free_web_player() && show.book.is_some() => {
+            show_hero(app, ui, show, preview.as_deref());
+            super::book::details(app, ui, show, &page);
+        }
         Loadable::Loaded(show) => {
             show_hero(app, ui, show, preview.as_deref());
             show_actions(
@@ -96,6 +100,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, id: &str) {
                     Page::Show(id.to_string()),
                     page.episodes.can_load_more(),
                 );
+            }
+            if app.free_web_player() {
+                super::book::related(app, ui, &page, false);
             }
         }
         Loadable::Loading | Loadable::NotLoaded => {
@@ -187,7 +194,11 @@ fn show_hero(app: &mut App, ui: &mut egui::Ui, show: &Show, preview: Option<&Sho
             images,
             album_uri: None,
             liked: false,
-            kind: gettext(locale, "Podcast"),
+            kind: if app.free_web_player() && show.book.is_some() {
+                gettext(locale, "Audiobook")
+            } else {
+                gettext(locale, "Podcast")
+            },
             title: &show.name,
             description: None,
             byline,

@@ -4609,3 +4609,39 @@ msgstr "Inget att visa."
 #: src/ui/profile.rs:63
 msgid "Could not load profile."
 msgstr "Det gick inte att läsa in profilen."
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "Ljudbok"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "Uppläsare"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "Den här ljudboken ingår inte i ditt konto."
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "Kapitel"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "Låst"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "Inga kapitel angivna."
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "Läs in fler kapitel"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "Liknande ljudböcker"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "Liknande poddar"

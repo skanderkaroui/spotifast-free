@@ -4650,3 +4650,39 @@ msgstr "Nada para mostrar."
 #: src/ui/profile.rs:63
 msgid "Could not load profile."
 msgstr "Não foi possível carregar o perfil."
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "Audiolivro"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "Narradores"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "Este audiolivro não está incluído na tua conta."
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "Capítulos"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "Bloqueado"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "Não há capítulos indicados."
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "Carregar mais capítulos"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "Mais audiolivros como este"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "Mais podcasts como este"

@@ -4621,3 +4621,39 @@ msgstr "表示する内容はありません。"
 #: src/ui/profile.rs:63
 msgid "Could not load profile."
 msgstr "プロフィールを読み込めませんでした。"
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "オーディオブック"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "ナレーター"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "このオーディオブックはお使いのアカウントには含まれていません。"
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "チャプター"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "ロック中"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "チャプターの記載はありません。"
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "さらにチャプターを読み込む"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "似ているオーディオブック"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "似ているポッドキャスト"

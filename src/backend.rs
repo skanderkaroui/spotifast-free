@@ -200,6 +200,14 @@ pub enum ApiRequest {
         serial: u64,
         offset: u32,
     },
+    BookChapters {
+        id: String,
+        offset: u32,
+    },
+    RelatedShows {
+        id: String,
+        book: bool,
+    },
     NowArtist {
         track: String,
         artist: String,
@@ -516,6 +524,15 @@ pub enum ApiResponse {
         serial: u64,
         offset: u32,
         result: ApiResult<crate::discovery::Sheet>,
+    },
+    BookChapters {
+        id: String,
+        offset: u32,
+        result: ApiResult<Page<crate::free_books::Chapter>>,
+    },
+    RelatedShows {
+        id: String,
+        result: ApiResult<Vec<(String, String)>>,
     },
     NowArtist {
         track: String,
@@ -6440,6 +6457,8 @@ fn operation_for(api: &ApiGateway, request: &ApiRequest) -> Operation {
         | ApiRequest::Show { .. }
         | ApiRequest::ShowEpisodes { .. }
         | ApiRequest::HomeEpisodes { .. }
+        | ApiRequest::BookChapters { .. }
+        | ApiRequest::RelatedShows { .. }
         | ApiRequest::NowArtist { .. }
         | ApiRequest::PublicProfile { .. }
         | ApiRequest::TrackCredits { .. }
@@ -7784,6 +7803,15 @@ async fn handle(
             result: routed!(album_tracks(&id, offset, 50)),
             offset,
             request,
+        },
+        ApiRequest::BookChapters { id, offset } => ApiResponse::BookChapters {
+            id,
+            offset,
+            result: Err(ApiError::NotSignedIn),
+        },
+        ApiRequest::RelatedShows { id, .. } => ApiResponse::RelatedShows {
+            id,
+            result: Err(ApiError::NotSignedIn),
         },
         ApiRequest::Show { id } => ApiResponse::Show {
             result: routed!(show(&id)),

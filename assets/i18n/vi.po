@@ -4574,3 +4574,39 @@ msgstr "Không có nội dung để hiển thị."
 #: src/ui/profile.rs:63
 msgid "Could not load profile."
 msgstr "Không thể tải hồ sơ."
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "Sách nói"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "Người đọc"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "Tài khoản của bạn không bao gồm sách nói này."
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "Chương"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "Đã khóa"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "Không có chương nào."
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "Tải thêm chương"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "Sách nói tương tự"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "Podcast tương tự"

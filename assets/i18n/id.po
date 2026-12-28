@@ -4579,3 +4579,39 @@ msgstr "Tidak ada yang ditampilkan."
 #: src/ui/profile.rs:63
 msgid "Could not load profile."
 msgstr "Profil tidak dapat dimuat."
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "Buku audio"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "Narator"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "Buku audio ini tidak termasuk dalam akun Anda."
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "Bab"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "Terkunci"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "Tidak ada bab yang tercantum."
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "Muat bab lainnya"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "Buku audio serupa"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "Podcast serupa"
