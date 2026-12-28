@@ -3,7 +3,8 @@ name: Upstream sync
 # Once a day, looks for new commits on Spotifast (crmne/spotifast) and
 # offers them here as a pull request: a merge commit, as every upstream
 # sync is, which CI then tests like any change. A merge that conflicts
-# opens an issue naming the files instead. Nothing merges by itself.
+# updates one issue naming the files until main contains the tracked commit.
+# Nothing merges by itself.
 on:
   schedule:
     - cron: '23 7 * * *'
@@ -39,6 +40,8 @@ jobs:
           set -euo pipefail
           git remote add upstream https://github.com/crmne/spotifast.git
           git fetch --quiet upstream main
+          source .github/scripts/upstream-conflict.sh
+          issue=$(pending_conflict)
           new=$(git rev-list --count HEAD..upstream/main)
           if [ "$new" = 0 ]; then
             echo "Up to date with upstream."
@@ -75,17 +78,16 @@ jobs:
             conflicts=$(git diff --name-only --diff-filter=U | sed 's/^/- `/; s/$/`/')
             # A merge that went through but left a rename unapplied reports
             # the check's findings instead of conflicting files.
-            [ -n "$conflicts" ] || conflicts=$(python3 .github/scripts/fork-rename.py check | sed 's/^/- /')
+            if [ -z "$conflicts" ]; then
+              conflicts=$({ python3 .github/scripts/fork-rename.py check || test "$?" = 1; } | sed 's/^/- /')
+            fi
             git merge --abort 2>/dev/null || true
-            title="Upstream Spotifast $head conflicts with the fork"
-            if gh issue list --state open --search "in:title \"$title\"" --json number --jq 'length' | grep -qx 0; then
-              gh issue create --title "$title" \
-                --body "$new new commits from [crmne/spotifast](https://github.com/crmne/spotifast/compare/$(git rev-parse --short main)...$head) don't merge cleanly. Conflicting files:
+            report_conflict "$issue" "$(git rev-parse upstream/main)" \
+              "$new new commits from [crmne/spotifast](https://github.com/crmne/spotifast/compare/$(git rev-parse --short main)...$head) don't merge cleanly. Conflicting files:
 
           $conflicts
 
           New commits:
 
           $log"
-            fi
           fi
