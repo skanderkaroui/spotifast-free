@@ -470,6 +470,11 @@ fn songs(app: &mut App, ui: &mut egui::Ui, results: &SearchResults, limit: usize
 }
 
 /// Both search implementations play the clicked song as its own context, not a list of results.
+pub(crate) fn song_row_context(uri: &str) -> RowContext {
+    // local_load resolves this one item to the track's own context, as the web Search play hook does.
+    RowContext::Uris(Arc::from([uri.to_owned()]))
+}
+
 pub(super) fn song_row(
     app: &mut App,
     ui: &mut egui::Ui,
@@ -480,7 +485,7 @@ pub(super) fn song_row(
     // A search result plays on its own, and Spotify continues with what
     // follows it (autoplay), as the Spotify apps do; the other results are
     // not a queue. A one-song list loads as that song's own context.
-    let context = RowContext::Uris(Arc::from([item.uri().to_string()]));
+    let context = song_row_context(item.uri());
     widgets::track_row(
         ui,
         app,

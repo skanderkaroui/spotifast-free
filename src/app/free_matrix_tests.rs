@@ -852,6 +852,26 @@ fn discovery_history() -> crate::api::models::PlayHistory {
 }
 
 #[test]
+fn search_song_uses_its_own_web_context_not_the_displayed_result_list() {
+    both("discovery-search-song", |free, app| {
+        let context = crate::ui::search::song_row_context(SONG);
+        let sent = run(
+            app,
+            Action::PlayFromRow {
+                context,
+                uri: SONG.into(),
+                index: 7,
+            },
+        );
+        let Some(PlayerCommand::Load(spec)) = sent.last() else {
+            panic!("expected load, got {sent:?}")
+        };
+        assert_eq!(spec.context_uri.as_deref(), Some(SONG), "free={free}");
+        assert!(spec.uris.is_empty() && spec.offset_uri.is_none() && spec.offset_index.is_none());
+    });
+}
+
+#[test]
 fn free_home_updates_sidebar_quick_access_and_offline_snapshot() {
     use crate::api::models::{Album, CursorPage, User};
     let mut app = app_for("discovery-shared-home", true, SONG);
