@@ -4455,3 +4455,27 @@ msgstr ""
 #~ msgstr ""
 #~ "Terpasang dari paket yang diunduh. Tambahkan repositori paket Spotifast, "
 #~ "yang memperbaruinya bersama sistem Anda lainnya, dengan perintah ini:"
+
+msgid "Profiles"
+msgstr "Profil"
+
+msgid "Genres & Moods"
+msgstr "Genre & Suasana Hati"
+
+msgid "Podcasts & Shows"
+msgstr "Podcast & Acara"
+
+msgid "Audiobooks"
+msgstr "Buku audio"
+
+msgid "Authors"
+msgstr "Penulis"
+
+msgid "Show all"
+msgstr "Tampilkan semua"
+
+msgid "No results"
+msgstr "Tidak ada hasil"
+
+msgid "Browse all"
+msgstr "Jelajahi semua"

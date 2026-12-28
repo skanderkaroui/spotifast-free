@@ -36,6 +36,8 @@ The interface includes complete
 
 ![Spotifast Free's Home with the playlist library, recommendations, queue, and player visible](docs/screenshot.png)
 
+On Free, Search follows the web player’s result order and filters, including people, genres, audiobooks and authors. Podcasts and episodes have separate Show all lists. An empty search opens Browse all and links to your Spotify recent searches.
+
 ## Spotify Free
 
 On a Free account, Spotifast Free starts a helper that loads

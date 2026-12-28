@@ -949,6 +949,7 @@ pub struct App {
     pub recents_generation: u64,
     pub queue_tab: QueueTab,
     pub search: SearchState,
+    pub discovery: crate::discovery::State,
     pub playlist_pages: HashMap<String, PlaylistPage>,
     /// One checkpoint snapshot at a time, including pages evicted while it writes.
     playlist_cache_write_in_flight: bool,
@@ -1847,6 +1848,7 @@ impl App {
                 .and_then(QueueTab::decode)
                 .unwrap_or_default(),
             search: SearchState::default(),
+            discovery: Default::default(),
             playlist_pages: HashMap::new(),
             playlist_cache_write_in_flight: false,
             load_generation: 0,
@@ -4559,7 +4561,7 @@ impl App {
                     self.load_new_release_page(true);
                 }
             }
-            Page::Search => {}
+            Page::Search | Page::Discover(_) => {}
             Page::LikedSongs => {
                 if !self.liked_songs.cache_checked {
                     self.ensure_liked_songs();
@@ -4802,6 +4804,7 @@ impl App {
         self.devices_failed_at = None;
         self.search.results = Loadable::NotLoaded;
         self.search.committed.clear();
+        self.discovery = Default::default();
         self.search.committed_run = None;
         self.search.typed_entry = None;
         self.search.playlists = None;
@@ -7709,7 +7712,7 @@ impl App {
                     self.load_new_release_page(false);
                 }
             }
-            Page::Search => {}
+            Page::Search | Page::Discover(_) => {}
             Page::LikedSongs => {
                 self.ensure_liked_songs();
                 // An artist's page may have left a sorted list half loaded.
@@ -9319,6 +9322,10 @@ impl App {
         } else {
             Loadable::Loading
         };
+        if self.free_web_player() {
+            self.search.catalogue_pending = false;
+            return;
+        }
         // An empty query also cancels requests waiting on Spotify's quota.
         self.backend.api(ApiRequest::Search {
             query,
@@ -9915,6 +9922,14 @@ impl App {
             _ => {}
         }
         match response {
+            ApiResponse::Discovery {
+                view,
+                serial,
+                offset,
+                result,
+            } => {
+                self.discovery.finish(&view, serial, offset, result);
+            }
             ApiResponse::Me(result) => match result {
                 Ok(user) => {
                     // Spotify only takes playback commands from Premium
@@ -17000,6 +17015,17 @@ impl App {
             Action::ForgetSearch(query) => {
                 self.settings.search_history.retain(|entry| entry != &query);
                 self.settings_dirty = true;
+            }
+            Action::ReadDiscovery(view, offset) => {
+                if self.free_web_player()
+                    && let Some(serial) = self.discovery.begin(&view, offset)
+                {
+                    self.backend.api(ApiRequest::Discovery {
+                        view,
+                        offset,
+                        serial,
+                    });
+                }
             }
             Action::SetSearchFilter(filter) => self.search.filter = filter,
             Action::SetTopPeriod(period) => self.set_top_period(period),

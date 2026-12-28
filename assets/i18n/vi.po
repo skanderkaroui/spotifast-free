@@ -4450,3 +4450,27 @@ msgstr ""
 #~ msgstr ""
 #~ "Đã cài đặt từ gói tải về. Thêm kho gói của Spotifast, để cập nhật ứng "
 #~ "dụng cùng với phần còn lại của hệ thống, bằng lệnh này:"
+
+msgid "Profiles"
+msgstr "Hồ sơ"
+
+msgid "Genres & Moods"
+msgstr "Thể loại và tâm trạng"
+
+msgid "Podcasts & Shows"
+msgstr "Podcast và chương trình"
+
+msgid "Audiobooks"
+msgstr "Sách nói"
+
+msgid "Authors"
+msgstr "Tác giả"
+
+msgid "Show all"
+msgstr "Hiện tất cả"
+
+msgid "No results"
+msgstr "Không có kết quả"
+
+msgid "Browse all"
+msgstr "Duyệt xem tất cả"

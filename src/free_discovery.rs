@@ -1,0 +1,389 @@
+//! Metadata behind the discovery pages. Never issues a playback or account mutation.
+use crate::api::ApiError;
+use crate::discovery::{Card, Kind, Section, Sheet, View};
+use crate::free_reads::{answer, persisted};
+use serde_json::{Value, json};
+fn bad() -> ApiError {
+    ApiError::Decode("Spotify sent no discovery page".into())
+}
+fn text<'a>(v: &'a Value, paths: &[&str]) -> Option<&'a str> {
+    paths
+        .iter()
+        .find_map(|p| v.pointer(p)?.as_str().filter(|s| !s.is_empty()))
+}
+fn card(d: &Value) -> Option<Card> {
+    let uri = text(d, &["/uri", "/featureUri"])?;
+    let title = text(
+        d,
+        &[
+            "/name",
+            "/profile/name",
+            "/displayName",
+            "/title/transformedLabel",
+            "/data/cardRepresentation/title/transformedLabel",
+        ],
+    )?;
+    let kind = text(d, &["/__typename"])?;
+    if !uri.starts_with("spotify:") {
+        return None;
+    }
+    let image = text(
+        d,
+        &[
+            "/coverArt/sources/0/url",
+            "/visuals/avatarImage/sources/0/url",
+            "/avatar/sources/0/url",
+            "/images/items/0/sources/0/url",
+            "/image/sources/0/url",
+            "/image/url",
+            "/albumOfTrack/coverArt/sources/0/url",
+            "/data/cardRepresentation/artwork/sources/0/url",
+            "/visualIdentity/squareCoverImage/sources/0/url",
+        ],
+    )
+    .filter(|url| url.starts_with("https://"))
+    .map(str::to_owned);
+    Some(Card {
+        uri: uri.into(),
+        title: title.into(),
+        image,
+        kind: kind.into(),
+        item: match kind {
+            "Track" => {
+                crate::free_reads::track(d, None).map(crate::api::models::PlayableItem::Track)
+            }
+            "Episode" => {
+                crate::free_podcasts::episode_data(d).map(crate::api::models::PlayableItem::Episode)
+            }
+            _ => None,
+        }
+        .map(Box::new),
+        subtitle: text(
+            d,
+            &[
+                "/publisher/name",
+                "/artists/items/0/profile/name",
+                "/ownerV2/data/name",
+                "/podcastV2/data/name",
+                "/authorsV2/0/name",
+            ],
+        )
+        .unwrap_or_default()
+        .into(),
+    })
+}
+fn chip(s: &str) -> Option<Kind> {
+    use Kind::*;
+    Some(match s {
+        "TRACKS" => Songs,
+        "ARTISTS" => Artists,
+        "ALBUMS" => Albums,
+        "PLAYLISTS" => Playlists,
+        "USERS" => People,
+        "GENRES" => Genres,
+        "PODCASTS" | "EPISODES" => Spoken,
+        "AUDIOBOOKS" => Books,
+        "AUTHORS" => Authors,
+        _ => return None,
+    })
+}
+fn list<'a>(body: &'a Value, p: &str) -> Result<&'a [Value], ApiError> {
+    body.pointer(p)
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .ok_or_else(bad)
+}
+fn spec(k: Kind) -> Option<(&'static str, &'static str, &'static str, u32)> {
+    use Kind::*;
+    Some(match k {
+        Songs => (
+            "searchTracks",
+            "b02683192a98dde7966b5e6655a79eeb62713eab703eda9902c932818dd52751",
+            "tracksV2",
+            20,
+        ),
+        Artists => (
+            "searchArtists",
+            "7bf95d754fdbe32c8b161fbbe54d1ae50974900df4dce4c8f1afcbcad153224d",
+            "artists",
+            30,
+        ),
+        Albums => (
+            "searchAlbums",
+            "202cb3305e31e5a0767ba7925f28bd728cf8f8b0217e6da43909056071cd70e9",
+            "albumsV2",
+            30,
+        ),
+        Playlists => (
+            "searchPlaylists",
+            "d520014e748f9ea44f7707d8df1819867ac1205e8b7f3e28f22fe5fc858921b1",
+            "playlists",
+            30,
+        ),
+        People => (
+            "searchUsers",
+            "8f358dd82e62f61dd4ceaa9f8cd0889e644c9b707f1b724fbfb356a757cb7e5a",
+            "users",
+            30,
+        ),
+        Genres => (
+            "searchGenres",
+            "9e1c0e056c46239dd1956ea915b988913c87c04ce3dadccdb537774490266f46",
+            "genres",
+            30,
+        ),
+        Shows => (
+            "searchPodcasts",
+            "0195d9f61b43606d490bca64c3456e3593528cea6cc05c7e822c7c42beed0f4e",
+            "podcasts",
+            30,
+        ),
+        Episodes => (
+            "searchFullEpisodes",
+            "397a4e93a21d140d088cfd26641133c5146a2f5f08e420654868153e720f5571",
+            "episodes",
+            30,
+        ),
+        Books => (
+            "searchAudiobooks",
+            "746e53ae535715e82f62e7c9d45a40b7eba3f42e458d9b50b839c5b177e079af",
+            "audiobooks",
+            30,
+        ),
+        Authors => (
+            "searchAuthors",
+            "4a9d403a7cbc7e19da5520d619a865472b35382b043bfa458154e73a5c6f46bd",
+            "authors",
+            30,
+        ),
+        All | Spoken => return None,
+    })
+}
+fn query(view: &View, offset: u32) -> Option<Value> {
+    Some(match view {
+        View::Browse => persisted(
+            "browseAll",
+            "dbd8b55e09a58afc52eab438bc228ba28fd72ac2f2148c6c26354980e4579001",
+            json!({"pagePagination":{"offset":0,"limit":10},"sectionPagination":{"offset":0,"limit":99},"browseEndUserIntegration":"INTEGRATION_WEB_PLAYER"}),
+        ),
+        View::RecentSearches => persisted(
+            "recentSearches",
+            "167ce429fb79589360d2f75a6f63eb71a08a68c8cf833f70ec291742e01cb4cc",
+            json!({"limit":50,"includeAuthors":true,"includeEpisodeContentRatingsV2":true}),
+        ),
+        View::Search(term, Kind::All) => persisted(
+            "searchTopResultsList",
+            "9b9c72708a3011ad2d446250be050e7bb195e92feb7dd31a33852b4ecfdeebbd",
+            json!({"query":term,"offset":offset,"limit":50,"numberOfTopResults":50,"includeArtistHasConcertsField":false,"includeAudiobooks":true,"includeAuthors":true,"includePreReleases":true,"includeAlbumPreReleases":false,"includeEpisodeContentRatingsV2":true,"isPrefix":null,"sectionFilters":["GENERIC","VIDEO_CONTENT"]}),
+        ),
+        View::Search(term, kind) => {
+            let (op, hash, _, limit) = spec(*kind)?;
+            let vars = if *kind == Kind::Episodes {
+                json!({"searchTerm":term,"offset":offset,"limit":limit,"includeEpisodeContentRatingsV2":true})
+            } else {
+                json!({"searchTerm":term,"offset":offset,"limit":limit,"numberOfTopResults":20,"includeAudiobooks":true,"includeAuthors":true,"includePreReleases":*kind==Kind::Books,"includeAlbumPreReleases":false,"includeEpisodeContentRatingsV2":true})
+            };
+            persisted(op, hash, vars)
+        }
+    })
+}
+fn parse(view: &View, b: &Value, offset: u32) -> Result<Sheet, ApiError> {
+    let mut sheet = Sheet::default();
+    let mut section = Section::default();
+    match view {
+        View::Search(_, Kind::All) => {
+            sheet.chips.push(Kind::All);
+            for c in list(b, "/data/searchV2/chipOrder/items")? {
+                if let Some(k) = c["typeName"].as_str().and_then(chip)
+                    && !sheet.chips.contains(&k)
+                {
+                    sheet.chips.push(k)
+                }
+            }
+            for row in list(b, "/data/searchV2/topResultsV2/itemsV2")? {
+                let d = &row["item"]["data"];
+                if let Some(c) = card(d) {
+                    section.cards.push(c)
+                } else if let Some(items) = d["items"].as_array() {
+                    if !section.cards.is_empty() {
+                        sheet.sections.push(std::mem::take(&mut section));
+                    }
+                    sheet.sections.push(Section {
+                        title: text(d, &["/title", "/title/transformedLabel"])
+                            .unwrap_or_default()
+                            .into(),
+                        cards: items.iter().filter_map(|i| card(&i["data"])).collect(),
+                        more: None,
+                    });
+                }
+            }
+        }
+        View::Search(_, kind) => {
+            let (_, _, bucket, _) = spec(*kind).ok_or_else(bad)?;
+            let bucket = &b["data"]["searchV2"][bucket];
+            let rows = list(bucket, "/items")?;
+            section.cards = rows
+                .iter()
+                .filter_map(|r| card(r.pointer("/item/data").unwrap_or(&r["data"])))
+                .collect();
+            let consumed = offset.saturating_add(rows.len() as u32);
+            sheet.next = (!rows.is_empty()
+                && u64::from(consumed) < bucket["totalCount"].as_u64().unwrap_or(0))
+            .then_some(consumed);
+        }
+        View::RecentSearches => {
+            section.cards = list(b, "/data/recentSearches/recentSearchesItems/items")?
+                .iter()
+                .filter_map(|r| card(&r["data"]))
+                .collect();
+        }
+        View::Browse => {
+            for s in list(b, "/data/browseStart/sections/items")? {
+                let cards = list(s, "/sectionItems/items")
+                    .unwrap_or_default()
+                    .iter()
+                    .filter_map(|row| card(&row["content"]["data"]))
+                    .collect();
+                sheet.sections.push(Section {
+                    title: text(s, &["/data/title/transformedLabel"])
+                        .unwrap_or_default()
+                        .into(),
+                    cards,
+                    more: None,
+                });
+            }
+        }
+    }
+    if !section.cards.is_empty() {
+        sheet.sections.push(section)
+    }
+    Ok(sheet)
+}
+async fn one(
+    reader: &crate::web_player::Reader,
+    view: &View,
+    offset: u32,
+) -> Result<Sheet, ApiError> {
+    let q = query(view, offset).ok_or_else(bad)?;
+    parse(view, &answer(reader.query(&q).await)?, offset)
+}
+pub async fn read(
+    reader: &crate::web_player::Reader,
+    view: &View,
+    offset: u32,
+) -> Result<Sheet, ApiError> {
+    if let View::Search(term, Kind::Spoken) = view {
+        let shows = View::Search(term.clone(), Kind::Shows);
+        let eps = View::Search(term.clone(), Kind::Episodes);
+        let (a, b) = tokio::join!(one(reader, &shows, 0), one(reader, &eps, 0));
+        let mut sheet = Sheet::default();
+        for (result, more) in [(a, shows), (b, eps)] {
+            let mut data = result?;
+            for section in &mut data.sections {
+                section.more = Some(more.clone());
+                section.cards.truncate(8)
+            }
+            sheet.sections.extend(data.sections)
+        }
+        Ok(sheet)
+    } else {
+        one(reader, view, offset).await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const DATA: &str = include_str!("testdata/free/discovery-search.json");
+    #[test]
+    fn every_search_tab_matches_the_browsed_request_and_answer() {
+        let fixture: Value = serde_json::from_str(DATA).unwrap();
+        let expected: Value =
+            serde_json::from_str(include_str!("testdata/free/discovery-requests.json")).unwrap();
+        for kind in [
+            Kind::All,
+            Kind::Songs,
+            Kind::Artists,
+            Kind::Albums,
+            Kind::Playlists,
+            Kind::People,
+            Kind::Genres,
+            Kind::Shows,
+            Kind::Episodes,
+            Kind::Books,
+            Kind::Authors,
+        ] {
+            let view = View::Search("example".into(), kind);
+            let q = query(&view, 0).unwrap();
+            let op = q["operationName"].as_str().unwrap();
+            assert_eq!(q, expected[op], "{op}");
+            let sheet = parse(&view, &fixture[op], 0).unwrap();
+            assert!(sheet.sections.iter().any(|s| !s.cards.is_empty()), "{op}");
+            if kind == Kind::All {
+                assert_eq!(
+                    &sheet.chips[..3],
+                    &[Kind::All, Kind::Playlists, Kind::Genres]
+                );
+                assert_eq!(
+                    sheet.chips.iter().filter(|k| **k == Kind::Spoken).count(),
+                    1
+                );
+            }
+        }
+        assert!(
+            !parse(&View::RecentSearches, &fixture["recentSearches"], 0)
+                .unwrap()
+                .sections
+                .is_empty()
+        );
+    }
+    #[test]
+    fn paging_consumes_withheld_results_and_stops_at_end() {
+        let view = View::Search("example".into(), Kind::People);
+        let b = json!({"data":{"searchV2":{"users":{"items":[null,{"data":{"__typename":"User","displayName":"Example","uri":"spotify:user:example"}}],"totalCount":32}}}});
+        assert_eq!(query(&view, 30).unwrap()["variables"]["offset"], 30);
+        let sheet = parse(&view, &b, 30).unwrap();
+        assert!(sheet.next.is_none());
+        assert_eq!(sheet.sections[0].cards.len(), 1);
+        assert_eq!(parse(&view, &b, 0).unwrap().next, Some(2));
+        let empty = json!({"data":{"searchV2":{"users":{"items":[],"totalCount":32}}}});
+        assert!(parse(&view, &empty, 10).unwrap().next.is_none());
+        assert!(parse(&view, &json!({"errors":[{}]}), 0).is_err());
+    }
+    #[test]
+    fn stale_read_never_replaces_a_new_tab() {
+        let a = View::Search("one".into(), Kind::All);
+        let b = View::Search("two".into(), Kind::Genres);
+        let mut state = crate::discovery::State::default();
+        let first = state.begin(&a, 0).unwrap();
+        let next = state.begin(&b, 0).unwrap();
+        state.finish(&a, first, 0, Ok(Sheet::default()));
+        assert!(state.sheet.is_none());
+        state.finish(&b, next, 0, Err(ApiError::RateLimited));
+        assert!(state.error.is_some());
+        assert!(state.begin(&b, 0).is_some());
+    }
+}
+#[cfg(feature = "demo")]
+pub fn demo_search(app: &mut crate::app::App) {
+    let view = View::Search("Example".into(), Kind::All);
+    let body: Value = serde_json::from_str(include_str!("testdata/free/discovery-search.json"))
+        .expect("scrubbed discovery fixture");
+    let mut page = parse(&view, &body["searchTopResultsList"], 0).expect("demo search");
+    for (i, c) in page
+        .sections
+        .iter_mut()
+        .flat_map(|s| s.cards.iter_mut())
+        .enumerate()
+    {
+        c.title = format!("{} {}", c.kind, i + 1);
+        c.image = None;
+    }
+    app.search.query = "Example".into();
+    app.search.committed = "Example".into();
+    app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+    if let Some(serial) = app.discovery.begin(&view, 0) {
+        app.discovery.finish(&view, serial, 0, Ok(page))
+    }
+    app.open(crate::model::Page::Search);
+}

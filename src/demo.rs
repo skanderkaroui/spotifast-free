@@ -1429,6 +1429,8 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 app.demo_hold_play();
             }
             // The sign-in card and the card while the session connects.
+            #[cfg(free_helper)]
+            "free-discovery-search" => crate::free_discovery::demo_search(app),
             "signed-out" => {
                 app.auth = AuthStatus::SignedOut;
                 app.user = None;

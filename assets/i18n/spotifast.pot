@@ -4280,3 +4280,27 @@ msgid ""
 "virtual machine does not provide one. Install the graphics driver, or turn "
 "on GPU acceleration for the virtual machine. Open {url} to read more?"
 msgstr ""
+
+msgid "Profiles"
+msgstr ""
+
+msgid "Genres & Moods"
+msgstr ""
+
+msgid "Podcasts & Shows"
+msgstr ""
+
+msgid "Audiobooks"
+msgstr ""
+
+msgid "Authors"
+msgstr ""
+
+msgid "Show all"
+msgstr ""
+
+msgid "No results"
+msgstr ""
+
+msgid "Browse all"
+msgstr ""
