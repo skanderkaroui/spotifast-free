@@ -4613,3 +4613,19 @@ msgstr "下載 Spotify"
 #: src/ui/widgets.rs:1605
 msgid "Copy embed code"
 msgstr "複製嵌入程式碼"
+
+#: src/ui/details.rs
+msgid "Concerts"
+msgstr "演唱會"
+
+#: src/ui/details.rs
+msgid "Search cities"
+msgstr "搜尋城市"
+
+#: src/ui/details.rs
+msgid "No upcoming concerts"
+msgstr "沒有即將舉行的演唱會"
+
+#: src/ui/details.rs
+msgid "Find tickets on Spotify"
+msgstr "在 Spotify 尋找門票"

@@ -52,3 +52,4 @@ src/free_account.rs
 src/ui/free_folders.rs
 src/ui/sidebar/spotify.rs
 src/ui/free_controls.rs
+src/ui/details.rs

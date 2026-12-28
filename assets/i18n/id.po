@@ -4718,3 +4718,19 @@ msgstr "Unduh Spotify"
 #: src/ui/widgets.rs:1605
 msgid "Copy embed code"
 msgstr "Salin kode sematan"
+
+#: src/ui/details.rs
+msgid "Concerts"
+msgstr "Konser"
+
+#: src/ui/details.rs
+msgid "Search cities"
+msgstr "Cari kota"
+
+#: src/ui/details.rs
+msgid "No upcoming concerts"
+msgstr "Tidak ada konser mendatang"
+
+#: src/ui/details.rs
+msgid "Find tickets on Spotify"
+msgstr "Cari tiket di Spotify"

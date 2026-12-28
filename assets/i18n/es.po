@@ -4790,3 +4790,19 @@ msgstr "Descargar Spotify"
 #: src/ui/widgets.rs:1605
 msgid "Copy embed code"
 msgstr "Copiar código de inserción"
+
+#: src/ui/details.rs
+msgid "Concerts"
+msgstr "Conciertos"
+
+#: src/ui/details.rs
+msgid "Search cities"
+msgstr "Buscar ciudades"
+
+#: src/ui/details.rs
+msgid "No upcoming concerts"
+msgstr "No hay próximos conciertos"
+
+#: src/ui/details.rs
+msgid "Find tickets on Spotify"
+msgstr "Buscar entradas en Spotify"

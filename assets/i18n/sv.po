@@ -4748,3 +4748,19 @@ msgstr "Ladda ned Spotify"
 #: src/ui/widgets.rs:1605
 msgid "Copy embed code"
 msgstr "Kopiera inbäddningskod"
+
+#: src/ui/details.rs
+msgid "Concerts"
+msgstr "Konserter"
+
+#: src/ui/details.rs
+msgid "Search cities"
+msgstr "Sök städer"
+
+#: src/ui/details.rs
+msgid "No upcoming concerts"
+msgstr "Inga kommande konserter"
+
+#: src/ui/details.rs
+msgid "Find tickets on Spotify"
+msgstr "Hitta biljetter på Spotify"

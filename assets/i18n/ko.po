@@ -4702,3 +4702,19 @@ msgstr "Spotify 다운로드"
 #: src/ui/widgets.rs:1605
 msgid "Copy embed code"
 msgstr "임베드 코드 복사"
+
+#: src/ui/details.rs
+msgid "Concerts"
+msgstr "콘서트"
+
+#: src/ui/details.rs
+msgid "Search cities"
+msgstr "도시 검색"
+
+#: src/ui/details.rs
+msgid "No upcoming concerts"
+msgstr "예정된 콘서트 없음"
+
+#: src/ui/details.rs
+msgid "Find tickets on Spotify"
+msgstr "Spotify에서 티켓 찾기"

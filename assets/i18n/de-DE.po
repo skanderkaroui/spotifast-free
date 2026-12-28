@@ -4811,3 +4811,19 @@ msgstr "Spotify herunterladen"
 #: src/ui/widgets.rs:1605
 msgid "Copy embed code"
 msgstr "Einbettungscode kopieren"
+
+#: src/ui/details.rs
+msgid "Concerts"
+msgstr "Konzerte"
+
+#: src/ui/details.rs
+msgid "Search cities"
+msgstr "Städte suchen"
+
+#: src/ui/details.rs
+msgid "No upcoming concerts"
+msgstr "Keine anstehenden Konzerte"
+
+#: src/ui/details.rs
+msgid "Find tickets on Spotify"
+msgstr "Tickets auf Spotify suchen"

@@ -890,6 +890,7 @@ fn artist_actions(app: &mut App, ui: &mut egui::Ui, artist: &Artist) {
         {
             app.actions.push(Action::ToggleSaved(artist.uri.clone()));
         }
+        super::details::tour(app, ui, artist);
         let more = theme::icon_button(
             ui,
             Icon::Ellipsis,

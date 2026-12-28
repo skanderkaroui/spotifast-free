@@ -4713,3 +4713,19 @@ msgstr "Tải Spotify xuống"
 #: src/ui/widgets.rs:1605
 msgid "Copy embed code"
 msgstr "Sao chép mã nhúng"
+
+#: src/ui/details.rs
+msgid "Concerts"
+msgstr "Buổi hòa nhạc"
+
+#: src/ui/details.rs
+msgid "Search cities"
+msgstr "Tìm thành phố"
+
+#: src/ui/details.rs
+msgid "No upcoming concerts"
+msgstr "Không có buổi hòa nhạc sắp tới"
+
+#: src/ui/details.rs
+msgid "Find tickets on Spotify"
+msgstr "Tìm vé trên Spotify"

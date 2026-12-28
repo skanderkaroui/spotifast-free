@@ -1,0 +1,156 @@
+use super::widgets;
+use crate::app::App;
+use crate::free_details::{Row, View};
+use crate::i18n::gettext;
+use crate::model::{Action, Page};
+use crate::theme::{self, Icon};
+use egui::Ui;
+
+pub(super) fn menu(app: &mut App, ui: &mut fastframe_ui::MenuUi<'_>) {
+    if !app.free_web_player() {
+        return;
+    }
+    if widgets::menu_item(
+        ui,
+        &app.palette,
+        Some(Icon::Mic),
+        &gettext(app.locale, "Concerts"),
+    ) {
+        app.actions
+            .push(Action::Open(Page::Details(View::Cities(String::new()))));
+    }
+    widgets::menu_separator(ui, &app.palette);
+}
+
+pub(super) fn tour(app: &mut App, ui: &mut Ui, artist: &crate::api::models::Artist) {
+    if app.free_web_player()
+        && theme::pill_button(ui, &app.palette, &gettext(app.locale, "Concerts"), false).clicked()
+    {
+        app.actions
+            .push(Action::Open(Page::Details(View::Tour(artist.id.clone()))));
+    }
+}
+
+fn city_picker(app: &mut App, ui: &mut Ui) {
+    ui.horizontal(|ui| {
+        let mut city = app.details.city.clone();
+        let input = ui.add(
+            egui::TextEdit::singleline(&mut city)
+                .char_limit(100)
+                .desired_width((ui.available_width() - 115.0).clamp(80.0, 320.0))
+                .hint_text(gettext(app.locale, "Search cities")),
+        );
+        if input.changed() {
+            app.actions.push(Action::EditCity(city.clone()));
+        }
+        let search = theme::pill_button(ui, &app.palette, &gettext(app.locale, "Search"), true)
+            .clicked()
+            || input.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+        if search && !city.trim().is_empty() {
+            app.actions.push(Action::Open(Page::Details(View::Cities(
+                city.trim().into(),
+            ))));
+        }
+    });
+    ui.add_space(12.0);
+}
+
+pub(super) fn show(app: &mut App, ui: &mut Ui, view: View) {
+    let locale = app.locale;
+    let palette = app.palette;
+    if !app.free_web_player() {
+        theme::subtle(ui, &palette, &gettext(locale, "Unavailable"));
+        return;
+    }
+    let title = gettext(locale, "Concerts");
+    theme::text(ui, title, theme::bold(28.0), palette.text);
+    ui.add_space(12.0);
+    if matches!(
+        view,
+        View::Cities(_) | View::Concerts { .. } | View::Tour(_)
+    ) {
+        city_picker(app, ui);
+    }
+    if matches!(&view,View::Cities(term) if term.is_empty()) {
+        return;
+    }
+    let Some(entry) = app.details.get(&view) else {
+        app.actions.push(Action::ReadDetails(view));
+        widgets::loading_row(ui, &palette, locale);
+        return;
+    };
+    let sheet = entry.sheet.clone();
+    if entry.pending.is_some() {
+        widgets::loading_row(ui, &palette, locale);
+    }
+    if entry.failed {
+        widgets::error_row(
+            ui,
+            app,
+            &gettext(locale, "Unavailable"),
+            Some(Page::Details(view.clone())),
+        );
+    }
+    let Some(sheet) = sheet else { return };
+    if !sheet.title.is_empty() {
+        theme::section_title(ui, &palette, &sheet.title);
+    }
+    if !sheet.description.is_empty() {
+        ui.label(&sheet.description);
+    }
+    if sheet.rows.is_empty() && sheet.description.is_empty() {
+        let empty = if matches!(view, View::Cities(_)) {
+            gettext(locale, "No matches.")
+        } else {
+            gettext(locale, "No upcoming concerts")
+        };
+        theme::subtle(ui, &palette, &empty);
+    }
+    for (index, row) in sheet.rows.iter().enumerate() {
+        ui.push_id(index, |ui| render(app, ui, row));
+    }
+}
+
+fn render(app: &mut App, ui: &mut Ui, row: &Row) {
+    let palette = app.palette;
+    match row {
+        Row::Heading(name) => {
+            ui.add_space(16.0);
+            theme::section_title(ui, &palette, name);
+        }
+        Row::Link {
+            title,
+            subtitle,
+            image,
+            page,
+        } => {
+            ui.add_space(6.0);
+            ui.horizontal(|ui| {
+                if image.is_some() {
+                    widgets::cover(ui, &palette, image.as_deref(), 46.0, 5.0, Icon::Mic);
+                }
+                ui.vertical(|ui| {
+                    if theme::link(ui, title, theme::semibold(15.0), palette.text).clicked() {
+                        app.actions.push(Action::Open(page.clone()));
+                    }
+                    if !subtitle.is_empty() {
+                        theme::subtle(ui, &palette, subtitle);
+                    }
+                });
+            });
+        }
+        Row::Tickets(url) => {
+            ui.add_space(12.0);
+            if theme::pill_button(
+                ui,
+                &palette,
+                &gettext(app.locale, "Find tickets on Spotify"),
+                true,
+            )
+            .clicked()
+            {
+                app.actions.push(Action::OpenUrl(url.clone()));
+            }
+        }
+    }
+}

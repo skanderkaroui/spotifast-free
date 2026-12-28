@@ -4772,3 +4772,19 @@ msgstr "Spotify’ı indir"
 #: src/ui/widgets.rs:1605
 msgid "Copy embed code"
 msgstr "Yerleştirme kodunu kopyala"
+
+#: src/ui/details.rs
+msgid "Concerts"
+msgstr "Konserler"
+
+#: src/ui/details.rs
+msgid "Search cities"
+msgstr "Şehir ara"
+
+#: src/ui/details.rs
+msgid "No upcoming concerts"
+msgstr "Yaklaşan konser yok"
+
+#: src/ui/details.rs
+msgid "Find tickets on Spotify"
+msgstr "Spotify’da bilet bul"

@@ -50,6 +50,7 @@ every song and every ad itself, with its own DRM and restrictions.
 | What | On a Free account |
 |---|---|
 | **Plays** | A playlist, album, song, list of songs or Liked Songs; next, previous, seek, shuffle, repeat, volume (it follows the slider as you drag), add to queue, Play next, reorder, remove and clear the queue, and Spotify's radio |
+| **Concerts** | Choose Live Events in Browse or Concerts in the account menu, search for a city and select it, or open Concerts on an artist page. Ticket links open Spotify in your browser. |
 | **Shows** | Song credits from the player or a song’s menu, artist biographies, artist playlists, concert dates and merch links where available, play counts on artist and album pages, artist followers and monthly listeners, Spotify's own lyrics (LRCLIB as fallback), playlist folders, EPs labelled as EPs, public profiles and their playlists from playlist owners and collaborators, who added each song to a shared playlist, and audiobook authors, narrators, chapter lists and access notices |
 | **Edits** | Create, rename and describe playlists, add, move and remove songs, change a cover, save albums, shows and episodes, follow playlists |
 | **Your Library** | Choose Spotify in the sidebar for account filters, search and sorting. Pin and unpin items on your Spotify account. Create, rename and move folders, move playlists, or remove a folder while keeping its contents |

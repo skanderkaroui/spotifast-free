@@ -4814,3 +4814,19 @@ msgstr "Завантажити Spotify"
 #: src/ui/widgets.rs:1605
 msgid "Copy embed code"
 msgstr "Скопіювати код вбудовування"
+
+#: src/ui/details.rs
+msgid "Concerts"
+msgstr "Концерти"
+
+#: src/ui/details.rs
+msgid "Search cities"
+msgstr "Шукати міста"
+
+#: src/ui/details.rs
+msgid "No upcoming concerts"
+msgstr "Немає майбутніх концертів"
+
+#: src/ui/details.rs
+msgid "Find tickets on Spotify"
+msgstr "Знайти квитки в Spotify"

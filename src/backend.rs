@@ -232,6 +232,7 @@ pub enum ApiRequest {
         change: crate::free_access::Change,
     },
     FreeAccount(String, crate::free_account::Request),
+    FreeDetails(crate::free_details::View, u64),
     Me,
     Devices,
     PlaybackState {
@@ -578,6 +579,7 @@ pub enum ApiResponse {
         crate::free_account::Request,
         ApiResult<crate::free_account::Reply>,
     ),
+    FreeDetails(u64, ApiResult<crate::free_details::Sheet>),
     Me(ApiResult<User>),
     Devices(ApiResult<Vec<Device>>),
     PlaybackState {
@@ -6483,6 +6485,7 @@ fn operation_for(api: &ApiGateway, request: &ApiRequest) -> Operation {
         | ApiRequest::ReorderPlaylist { playlist_id, .. } => {
             Operation::PlaylistMutation(api.playlist_access(playlist_id))
         }
+        ApiRequest::FreeDetails(..) => Operation::UserData,
         ApiRequest::ArtistTopTracks { .. } => Operation::ArtistTopTracks,
         ApiRequest::Curate { .. } => Operation::Catalog,
         ApiRequest::RelatedArtists { .. } => Operation::RelatedArtists,
@@ -7044,6 +7047,9 @@ async fn handle_free(
                 .await
                 .and_then(|body| free::saved_albums(&body, *offset)),
         },
+        ApiRequest::FreeDetails(view, serial) => {
+            ApiResponse::FreeDetails(*serial, crate::free_details::read(reader, view).await)
+        }
         ApiRequest::Artist { id } => ApiResponse::Artist {
             id: id.clone(),
             result: read(free::artist_query(&format!("spotify:artist:{id}")))
@@ -7786,6 +7792,9 @@ async fn handle(
             query,
             serial,
         },
+        ApiRequest::FreeDetails(_, serial) => {
+            ApiResponse::FreeDetails(serial, Err(ApiError::NotSignedIn))
+        }
         ApiRequest::Artist { id } => ApiResponse::Artist {
             result: routed!(artist(&id)),
             id,

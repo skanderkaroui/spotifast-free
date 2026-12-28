@@ -598,6 +598,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                             free_account_menu(ui, app, &palette);
                             super::widgets::menu_separator(ui, &palette);
                         }
+                        super::details::menu(app, ui);
                         if super::widgets::menu_item(
                             ui,
                             &palette,

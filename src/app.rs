@@ -951,6 +951,7 @@ pub struct App {
     pub queue_tab: QueueTab,
     pub search: SearchState,
     pub discovery: crate::discovery::State,
+    pub details: crate::free_details::State,
     pub playlist_pages: HashMap<String, PlaylistPage>,
     /// One checkpoint snapshot at a time, including pages evicted while it writes.
     playlist_cache_write_in_flight: bool,
@@ -1853,6 +1854,7 @@ impl App {
                 .unwrap_or_default(),
             search: SearchState::default(),
             discovery: Default::default(),
+            details: Default::default(),
             playlist_pages: HashMap::new(),
             playlist_cache_write_in_flight: false,
             load_generation: 0,
@@ -4572,7 +4574,7 @@ impl App {
                     self.load_new_release_page(true);
                 }
             }
-            Page::Search | Page::Discover(_) => {}
+            Page::Search | Page::Discover(_) | Page::Details(_) => {}
             Page::LikedSongs => {
                 if !self.liked_songs.cache_checked {
                     self.ensure_liked_songs();
@@ -4708,6 +4710,7 @@ impl App {
 
     /// Clears account data while preserving request serials that reject late answers.
     fn reset_data(&mut self) {
+        self.details.clear();
         self.deferred_takeover = None;
         self.transfer_started = None;
         self.takeover_origin = None;
@@ -7727,7 +7730,7 @@ impl App {
                     self.load_new_release_page(false);
                 }
             }
-            Page::Search | Page::Discover(_) => {}
+            Page::Search | Page::Discover(_) | Page::Details(_) => {}
             Page::LikedSongs => {
                 self.ensure_liked_songs();
                 // An artist's page may have left a sorted list half loaded.
@@ -8736,12 +8739,22 @@ impl App {
             });
         }
     }
+
+    fn read_details(&mut self, view: crate::free_details::View, refresh: bool) {
+        if self.free_web_player()
+            && let Some(serial) = self.details.begin(&view, refresh)
+        {
+            self.backend.api(ApiRequest::FreeDetails(view, serial));
+        }
+    }
+
     fn reload(&mut self, page: Page) {
         if let Some(view) = self.discovery_page(&page) {
             self.read_discovery(view, 0);
         }
         match &page {
             Page::Home => self.load_home(true),
+            Page::Details(view) => self.read_details(view.clone(), true),
             Page::TopSongs => self.load_top_songs(true),
             Page::NewReleases if !self.free_web_player() => {
                 self.load_new_releases();
@@ -10041,6 +10054,7 @@ impl App {
                 self.discovery.finish(&view, serial, offset, result);
             }
             ApiResponse::FreeAccount(user, op, result) => self.account_reply(user, op, result),
+            ApiResponse::FreeDetails(serial, result) => self.details.finish(serial, result),
             ApiResponse::Me(result) => match result {
                 Ok(user) => {
                     // Spotify only takes playback commands from Premium
@@ -16332,6 +16346,8 @@ impl App {
             // read behind the radio page needs librespot.
             Action::Open(Page::Radio(seed)) if self.free_web_player() => self.play_radio(seed),
             Action::OpenSongRadio { uri, .. } if self.free_web_player() => self.play_radio(uri),
+            Action::EditCity(term) => self.details.city = term,
+            Action::ReadDetails(view) => self.read_details(view, false),
             Action::Open(page) => self.open(page),
             Action::OpenSongRadio { uri, track } => self.open_song_radio(&uri, &track),
             Action::PrepareTint(url) => {

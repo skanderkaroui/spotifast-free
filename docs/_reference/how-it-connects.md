@@ -6,6 +6,11 @@ nav_order: 1
 
 ## Independent grants, once each
 
+On Free, **Concerts** reads city matches and events from Spotify’s web player.
+Only a city you pick is used for the feed. Spotifast never requests coordinates,
+infers your location or saves it to your account. Artist dates and event details
+are separate reads. Ticket links open the official Spotify concert page.
+
 On Spotify Free, **View credits** in a song’s menu (including the player bar)
 asks the signed-in web player for that song’s contributor roles and credit
 sources. Opening the dialog does not start playback or change the library.
@@ -19,7 +24,7 @@ compilations page in Spotify’s order. **Appears On** uses the artist’s separ
 appearances list, which Spotify returns in one response. The artist overview
 also carries the biography, artist playlists, Featuring and Discovered on
 shelves, concert dates and merchandise. Empty sections stay hidden. Concerts
-link to Spotify and merchandise links open its shop, without buying anything.
+open in Spotifast and merchandise links open its shop, without buying anything.
 
 A Free playlist owner or listed collaborator opens their public profile. The helper
 reads a preview of up to ten public playlists and any public follower counts.

@@ -1190,6 +1190,17 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                     app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
                 }
             }
+            #[cfg(free_helper)]
+            "free-concerts" => {
+                let view = crate::free_details::View::Concerts {
+                    city: "1234".into(),
+                    name: "City 1".into(),
+                };
+                let data =
+                    serde_json::from_str(include_str!("testdata/free/live-events.json")).unwrap();
+                let sheet = crate::free_concerts::parse(&view, &data).unwrap();
+                crate::free_details::demo(app, view, sheet);
+            }
             "recommendations-denied-before"
             | "recommendations-denied"
             | "recommendations-network"
