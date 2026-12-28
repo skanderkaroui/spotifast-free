@@ -79,9 +79,7 @@ fn receiver_is_listed(receiver: &crate::zeroconf::Receiver, devices: &[Device]) 
         })
 }
 
-/// The rows the picker offers. When playback cannot move (Spotify Free
-/// plays through the web player helper, and Spotify keeps transfer, Cast,
-/// Sonos and network receivers for Premium), only this computer is left.
+/// When playback cannot move, only this computer is left.
 fn offered_devices(devices: Vec<Device>, local_id: Option<&str>, can_move: bool) -> Vec<Device> {
     if can_move {
         return devices;
@@ -460,13 +458,16 @@ pub fn popup(app: &mut App, ctx: &egui::Context) {
                         },
                     );
                 }
+                let playing_on = app.local.playing_on.as_ref().map(|on| on.id.clone());
                 let active_id = match app.target() {
+                    crate::app::Target::Local if playing_on.is_some() => playing_on,
                     crate::app::Target::Local => local_id.clone(),
                     crate::app::Target::Remote(id) => id,
                 };
+                let receivers = app.capabilities().receivers;
                 // Spotify leaves a Sonos out of its list; it is offered from
                 // the network instead and driven over Connect.
-                for receiver in &app.receivers {
+                for receiver in app.receivers.iter().filter(|_| receivers) {
                     let listed = devices
                         .iter()
                         .any(|device| device.id.is_some() && device.id == receiver.device_id);
@@ -490,7 +491,7 @@ pub fn popup(app: &mut App, ctx: &egui::Context) {
                 let waiting: Vec<crate::zeroconf::Receiver> = app
                     .receivers
                     .iter()
-                    .filter(|_| can_move)
+                    .filter(|_| receivers)
                     .filter(|receiver| !receiver_is_listed(receiver, &devices))
                     .cloned()
                     .collect();
@@ -547,6 +548,7 @@ pub fn popup(app: &mut App, ctx: &egui::Context) {
                                     }
                                     return;
                                 };
+                                let can_move = can_move && (receivers || !device.is_restricted);
                                 let is_local = device.id.is_some() && device.id == local_id;
                                 let is_soloist = device.id.is_some() && device.id == soloist_id;
                                 let active = device.id.is_some() && device.id == active_id;
@@ -568,7 +570,7 @@ pub fn popup(app: &mut App, ctx: &egui::Context) {
                                     },
                                 );
                                 response.widget_info(|| {
-                                    egui::WidgetInfo::labeled(egui::Role::Button, true, &name)
+                                    egui::WidgetInfo::labeled(egui::Role::Button, can_move, &name)
                                 });
                                 if can_move && response.hovered() {
                                     ui.painter().rect_filled(
@@ -599,6 +601,8 @@ pub fn popup(app: &mut App, ctx: &egui::Context) {
                                     "Soloist".to_owned()
                                 } else if active {
                                     gettext(locale, "Listening on this device").into_owned()
+                                } else if device.needs_premium {
+                                    gettext(locale, "Needs Spotify Premium").into_owned()
                                 } else if device.is_restricted {
                                     gettext(locale, "Restricted").into_owned()
                                 } else if is_local && !can_move {
@@ -629,6 +633,7 @@ pub fn popup(app: &mut App, ctx: &egui::Context) {
                                     }
                                 }
                                 if response.clicked()
+                                    && can_move
                                     && !active
                                     && let Some(id) = &device.id
                                 {
@@ -669,9 +674,9 @@ pub fn popup(app: &mut App, ctx: &egui::Context) {
 mod tests {
     use super::*;
 
-    /// Premium is offered every device; Free only this computer.
+    /// Both plans can list devices, unless playback cannot move.
     #[test]
-    fn free_offers_only_this_computer() {
+    fn only_this_computer_is_offered_when_transfer_is_unavailable() {
         let row = |id: &str, kind: &str| Device {
             id: Some(id.into()),
             kind: kind.into(),

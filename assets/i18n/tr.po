@@ -4843,3 +4843,7 @@ msgstr "Çalma listelerinde"
 #: src/ui/details.rs
 msgid "Check remaining playlists"
 msgstr "Kalan çalma listelerini kontrol et"
+
+#: src/ui/devices.rs:607
+msgid "Needs Spotify Premium"
+msgstr "Spotify Premium gerekir"

@@ -1660,6 +1660,44 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 }
             }
             "devices" => app.show_devices = true,
+            // A Free account that moved playback to its other computer.
+            #[cfg(free_helper)]
+            "free-devices" => {
+                app.show_devices = true;
+                let local = app.devices[0].clone();
+                app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+                app.local.playback = crate::player::Playback::Playing;
+                app.local.track = app.now_playing().map(|now| crate::player::LocalTrack {
+                    uri: now.uri,
+                    title: now.title,
+                    artists: now.artists,
+                    duration_ms: now.duration_ms,
+                    art_url: now.art_url,
+                    ..Default::default()
+                });
+                app.remote = None;
+                app.receivers.clear();
+                app.local.playing_on = Some(crate::player::PlayingOn {
+                    id: "laptop".into(),
+                    name: "Laptop".into(),
+                    kind: "computer".into(),
+                    volume_here: 0,
+                });
+                let phone = Device {
+                    needs_premium: true,
+                    is_restricted: true,
+                    ..app.devices[2].clone()
+                };
+                app.devices = vec![
+                    Device {
+                        id: Some("laptop".into()),
+                        name: "Laptop".into(),
+                        is_active: true,
+                        ..local
+                    },
+                    phone,
+                ];
+            }
             // Home while Spotify has yet to answer for its shelves.
             "home-loading" => {
                 app.home.recently_played = Loadable::Loading;

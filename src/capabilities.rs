@@ -16,6 +16,9 @@
 //!   list), radio (`inspiredby-mix/v2/seed_to_playlist`, then a play of the
 //!   playlist it names). No `disallow_*` restriction was set on these
 //!   outside ads.
+//! - Seen in open.spotify.com's device picker (2026-12-28): a Free account
+//!   is offered its other Free computers, and pressing one sends Connect's
+//!   transfer. Its code asks for Premium for a phone or a Premium device.
 //! - Read in open.spotify.com's code (REA): no playback control checks the
 //!   plan; each follows Spotify's `restrictions`. Equalizer, sound quality,
 //!   normalisation, crossfade and the sleep timer are not offered by the
@@ -66,8 +69,11 @@ pub struct Capabilities {
     /// rather than fetched from the Web API.
     pub queue_from_state: bool,
     pub radio: bool,
-    /// Move playback to another device, Cast, Sonos or a network receiver.
+    /// Move playback to another of the account's devices. The Free web
+    /// player offers Free devices that are not phones; Spotify says which.
     pub devices: bool,
+    /// Cast, Sonos and other receivers found on the network.
+    pub receivers: bool,
     /// The equalizer, balance and mono.
     pub sound_effects: bool,
     /// Visualizers and MilkDrop, which read Spotifast's own audio.
@@ -96,6 +102,7 @@ impl Capabilities {
                 queue_from_state: false,
                 radio: true,
                 devices: true,
+                receivers: true,
                 sound_effects: true,
                 visualizers: true,
                 engine_settings: true,
@@ -114,7 +121,8 @@ impl Capabilities {
                 queue_edit: !in_ad && !restrictions.queue_edit,
                 queue_from_state: true,
                 radio: true,
-                devices: false,
+                devices: true,
+                receivers: false,
                 sound_effects: false,
                 visualizers: false,
                 engine_settings: false,
@@ -141,7 +149,7 @@ mod tests {
     fn premium_can_do_everything() {
         let caps = Capabilities::new(Engine::Librespot, Restrictions::default(), false);
         assert!(caps.skip_next && caps.seek && caps.volume && caps.queue_edit);
-        assert!(caps.devices && caps.sound_effects && caps.visualizers);
+        assert!(caps.devices && caps.receivers && caps.sound_effects && caps.visualizers);
         assert!(caps.engine_settings && caps.prerelease && caps.radio);
         assert!(!caps.queue_from_state);
         // Premium ignores the helper's restrictions entirely.
@@ -160,7 +168,8 @@ mod tests {
         assert!(caps.shuffle && caps.repeat && caps.volume);
         assert!(caps.queue_add && caps.queue_from_state && caps.radio);
         assert!(caps.queue_edit);
-        assert!(!caps.devices && !caps.sound_effects && !caps.visualizers);
+        assert!(caps.devices && !caps.receivers);
+        assert!(!caps.sound_effects && !caps.visualizers);
         assert!(!caps.engine_settings && !caps.prerelease);
     }
 

@@ -736,7 +736,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
 
     let caps = app.capabilities();
     let (status, detail, action) = match &app.local_playback {
-        crate::backend::LocalPlayback::Ready { .. } if !caps.devices => (
+        crate::backend::LocalPlayback::Ready { .. } if !caps.receivers => (
             pgettext(locale, "playback status", "Ready"),
             gettext(locale, "Spotify Free plays on this computer."),
             None,
