@@ -1518,6 +1518,140 @@ mod tests {
         outcome
     }
 
+    fn check_album_and_recommendation(
+        runtime: &Runtime,
+        reader: &Reader,
+        account: &str,
+        id: &str,
+        name: &str,
+    ) -> Check {
+        let read =
+            |request| runtime.block_on(crate::free_player::handle(reader, Some(account), &request));
+        let edit = |request| runtime.block_on(handle(reader, Some(account), &request));
+        let membership = |uri: &str, expected| match edit(ApiRequest::PlaylistHolds {
+            id: id.into(),
+            uri: uri.into(),
+        }) {
+            Some(ApiResponse::PlaylistHolds {
+                id: target,
+                uri: song,
+                result: Ok(held),
+            }) if target == id && song == uri && held == expected => Ok(()),
+            _ => Err("unexpected scratch playlist membership"),
+        };
+        let append = |tracks: Vec<Track>, expected: &mut Vec<String>| -> Check {
+            let uris: Vec<_> = tracks.iter().map(|track| track.uri.clone()).collect();
+            match edit(ApiRequest::CheckPlaylistDuplicates {
+                playlist_id: id.into(),
+                playlist_name: name.into(),
+                items: tracks.into_iter().map(PlayableItem::Track).collect(),
+                position: None,
+            }) {
+                Some(ApiResponse::PlaylistDuplicatesChecked {
+                    playlist_id,
+                    result: Ok(found),
+                    ..
+                }) if playlist_id == id && found.is_empty() => {}
+                _ => return Err("could not confirm scratch additions are new"),
+            }
+            match edit(ApiRequest::AddToPlaylist {
+                playlist_id: id.into(),
+                playlist_name: name.into(),
+                uris: uris.clone(),
+                position: None,
+            }) {
+                Some(ApiResponse::PlaylistItemsChanged {
+                    id: target,
+                    added: true,
+                    result: Ok(Some(_)),
+                    ..
+                }) if target == id => {}
+                _ => return Err("could not append scratch additions"),
+            }
+            expected.extend(uris);
+            let list = runtime
+                .block_on(rows(reader, id))
+                .map_err(|_| "could not reload scratch additions")?;
+            if list.total as usize != expected.len()
+                || !list.rows.iter().map(|row| &row.uri).eq(expected.iter())
+            {
+                return Err("scratch additions were missing, extra or out of order");
+            }
+            Ok(())
+        };
+
+        // The same catalogue album as the signed-in read check. It fits on one page:
+        // refuse a partial or unexpected result rather than appending a subset.
+        const ALBUM: &str = "4m2880jivSbbyEGAKfITCa";
+        let Some(ApiResponse::AlbumPlaylistTracks {
+            offset: 0,
+            request: 1,
+            result: Ok(page),
+        }) = read(ApiRequest::AlbumPlaylistTracks {
+            id: ALBUM.into(),
+            offset: 0,
+            request: 1,
+        })
+        else {
+            return Err("could not load album for playlist");
+        };
+        if page.offset != 0
+            || page.next.is_some()
+            || !(2..=50).contains(&page.total)
+            || page.items.len() != page.total as usize
+            || page.items.iter().any(|track| {
+                track.album.as_ref().is_none_or(|album| album.id != ALBUM)
+                    || !track.uri.strip_prefix("spotify:track:").is_some_and(|s| {
+                        s.len() == 22 && s.bytes().all(|b| b.is_ascii_alphanumeric())
+                    })
+            })
+        {
+            return Err("incomplete or unexpected album for playlist");
+        }
+        let mut expected = Vec::new();
+        let first = page.items[0].uri.clone();
+        membership(&first, false)?;
+        append(page.items, &mut expected)?;
+        membership(&first, true)?;
+
+        let Some(ApiResponse::RecommendedSongs {
+            id: target,
+            generation: 1,
+            result: Ok(songs),
+        }) = read(ApiRequest::RecommendedSongs {
+            id: id.into(),
+            generation: 1,
+            skip: Vec::new(),
+        })
+        else {
+            return Err("could not load recommended songs");
+        };
+        if target != id {
+            return Err("recommendations were for the wrong playlist");
+        }
+        let song = songs
+            .into_iter()
+            .find(|song| !expected.contains(&song.uri))
+            .ok_or("no new recommended song to add")?;
+        let uri = song.uri.clone();
+        membership(&uri, false)?;
+        append(vec![song], &mut expected)?;
+        membership(&uri, true)?;
+        match edit(ApiRequest::RemoveFromPlaylist {
+            playlist_id: id.into(),
+            uris: expected,
+            snapshot_id: None,
+        }) {
+            Some(ApiResponse::PlaylistItemsChanged {
+                id: target,
+                added: false,
+                result: Ok(_),
+                ..
+            }) if target == id => membership(&uri, false),
+            _ => Err("could not remove scratch additions"),
+        }
+    }
+
     fn edit_scratch(
         runtime: &Runtime,
         reader: &Reader,
@@ -1547,6 +1681,8 @@ mod tests {
             .then_some(())
             .ok_or("unexpected scratch playlist order")
         };
+        check_album_and_recommendation(runtime, reader, account, id, name)?;
+        check(&[])?;
         let (a, b, c, d) = (A, B, C, "spotify:track:0DiWol3AO6WpXZgp0goxAV");
         let snapshot = change(ApiRequest::AddToPlaylist {
             playlist_id: id.to_owned(),
