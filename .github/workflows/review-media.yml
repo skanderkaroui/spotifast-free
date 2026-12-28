@@ -1,9 +1,9 @@
 name: Review media
 
-# Runs on the base branch's copy of the script and reads the pull request
-# through the API, so it never checks out or runs the contributor's code.
+# Read the pull request through the API. Run the checker from the base
+# commit, not the proposed merge, without a privileged event.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize, labeled, unlabeled]
 
 permissions:
@@ -21,6 +21,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
       - name: Interface changes show captures
         env:
           GH_TOKEN: ${{ github.token }}
