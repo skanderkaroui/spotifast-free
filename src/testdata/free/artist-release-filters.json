@@ -1,0 +1,142 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "queryArtistDiscographyAll": {
+  "data": {
+   "artistUnion": {
+    "discography": {
+     "all": {
+      "items": [
+       {
+        "releases": {
+         "items": [
+          {
+           "date": {
+            "isoString": "2023-11-17T00:00:00Z",
+            "precision": "DAY",
+            "year": 2023
+           },
+           "type": "ALBUM",
+           "uri": "spotify:album:album00000000000000001",
+           "name": "Album 1"
+          }
+         ]
+        }
+       }
+      ],
+      "totalCount": 36
+     }
+    }
+   }
+  }
+ },
+ "queryArtistDiscographyAlbums": {
+  "data": {
+   "artistUnion": {
+    "discography": {
+     "albums": {
+      "items": [
+       {
+        "releases": {
+         "items": [
+          {
+           "date": {
+            "isoString": "2023-11-17T00:00:00Z",
+            "precision": "DAY",
+            "year": 2023
+           },
+           "type": "ALBUM",
+           "uri": "spotify:album:album00000000000000001",
+           "name": "Album 1"
+          }
+         ]
+        }
+       }
+      ],
+      "totalCount": 14
+     }
+    }
+   }
+  }
+ },
+ "queryArtistDiscographySingles": {
+  "data": {
+   "artistUnion": {
+    "discography": {
+     "singles": {
+      "items": [
+       {
+        "releases": {
+         "items": [
+          {
+           "date": {
+            "isoString": "2023-05-11T00:00:00Z",
+            "precision": "DAY",
+            "year": 2023
+           },
+           "type": "SINGLE",
+           "uri": "spotify:album:album00000000000000002",
+           "name": "Album 1"
+          }
+         ]
+        }
+       }
+      ],
+      "totalCount": 20
+     }
+    }
+   }
+  }
+ },
+ "queryArtistDiscographyCompilations": {
+  "data": {
+   "artistUnion": {
+    "discography": {
+     "compilations": {
+      "items": [
+       {
+        "releases": {
+         "items": [
+          {
+           "date": {
+            "isoString": "2007-11-19T00:00:00Z",
+            "precision": "DAY",
+            "year": 2007
+           },
+           "type": "COMPILATION",
+           "uri": "spotify:album:album00000000000000003",
+           "name": "Album 1"
+          }
+         ]
+        }
+       }
+      ],
+      "totalCount": 2
+     }
+    }
+   }
+  }
+ },
+ "queryArtistAppearsOn": {
+  "data": {
+   "artistUnion": {
+    "relatedContent": {
+     "appearsOn": {
+      "items": [
+       {
+        "releases": {
+         "items": [
+          {
+           "uri": "spotify:album:album00000000000000004",
+           "name": "Album 1"
+          }
+         ]
+        }
+       }
+      ],
+      "totalCount": 27
+     }
+    }
+   }
+  }
+ }
+}

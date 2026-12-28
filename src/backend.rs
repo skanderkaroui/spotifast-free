@@ -6798,7 +6798,7 @@ mod free_live {
             },
             ApiRequest::ArtistAlbums {
                 id: daft.clone(),
-                groups: "album,single".into(),
+                groups: crate::model::DiscographyFilter::Albums.groups().into(),
                 offset: 0,
             },
             ApiRequest::RelatedArtists { id: daft },
@@ -6975,13 +6975,12 @@ async fn handle_free(
             id: id.clone(),
             groups: groups.clone(),
             offset: *offset,
-            result: read(free::discography_query(
-                &format!("spotify:artist:{id}"),
-                *offset,
-                50,
-            ))
-            .await
-            .and_then(|body| free::discography(&body, *offset)),
+            result: async {
+                let releases = crate::free_releases::Releases::for_groups(groups)?;
+                let body = read(releases.query(&format!("spotify:artist:{id}"), *offset)).await?;
+                releases.parse(&body, *offset)
+            }
+            .await,
         },
         ApiRequest::Search { query, serial } | ApiRequest::SearchCatalogue { query, serial } => {
             use free::SearchKind;

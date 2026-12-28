@@ -36,6 +36,8 @@ pub mod free_podcasts;
 pub mod free_reads;
 #[cfg(free_helper)]
 mod free_recommendations;
+#[cfg(free_helper)]
+mod free_releases;
 pub mod history;
 pub mod http;
 #[cfg(target_os = "linux")]
