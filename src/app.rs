@@ -7182,11 +7182,13 @@ impl App {
     }
 
     fn sync_media_controls(&mut self, ctx: &egui::Context) {
-        let art_file = self
-            .now_playing()
-            .and_then(|now| now.art_url)
-            .and_then(|url| self.media_art_file(ctx, &url));
-        let state = match self.now_playing() {
+        let now = self.now_playing();
+        let playing = now.as_ref().is_some_and(|now| now.playing);
+        let art_file = now
+            .as_ref()
+            .and_then(|now| now.art_url.as_deref())
+            .and_then(|url| self.media_art_file(ctx, url));
+        let state = match now {
             Some(now) => MediaState {
                 // Still loading reads as paused: Play resumes it.
                 playback: if now.playing {
@@ -7233,7 +7235,6 @@ impl App {
         if let Some(controls) = &mut self.media_controls {
             controls.update(state);
         }
-        let playing = self.now_playing().is_some_and(|now| now.playing);
         if let Some(tray) = &mut self.tray
             && self.tray_playing != playing
         {
