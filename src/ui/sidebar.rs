@@ -1165,23 +1165,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
             {
                 app.actions.push(Action::SetLibraryGrid(!grid));
             }
-            // One item never deserved a menu: the plus creates directly.
-            if theme::icon_button(
-                ui,
-                Icon::Plus,
-                16.0,
-                palette.secondary,
-                palette.text,
-                &gettext(locale, "Create a playlist"),
-            )
-            .clicked()
-            {
-                app.actions.push(Action::ShowDialog(Dialog::CreatePlaylist {
-                    name: String::new(),
-                    public: false,
-                    add_uris: Vec::new(),
-                }));
-            }
+            create_button(app, ui);
             if theme::icon_button(
                 ui,
                 Icon::Search,
@@ -1241,7 +1225,6 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
         if filter == Filter::Playlists {
             // Translators: Library filter for playlists created by the signed-in user.
             let label = gettext(locale, "By You");
-            super::free_folders::create(app, ui);
             let by_you = app.settings.library_by_you;
             let response = theme::soft_button(ui, &palette, None, &label, by_you);
             response.widget_info(|| {
@@ -2099,6 +2082,55 @@ fn library_grid(
     }
 }
 
+fn create_button(app: &mut App, ui: &mut egui::Ui) {
+    let palette = app.palette;
+    let playlist = gettext(app.locale, "Create a playlist");
+    let label = if app.free_web_player() {
+        gettext(app.locale, "Create")
+    } else {
+        playlist.clone()
+    };
+    let plus = theme::icon_button(
+        ui,
+        Icon::Plus,
+        16.0,
+        palette.secondary,
+        palette.text,
+        &label,
+    );
+    let create = || {
+        Action::ShowDialog(Dialog::CreatePlaylist {
+            name: String::new(),
+            public: false,
+            add_uris: Vec::new(),
+        })
+    };
+    if app.free_web_player() {
+        let menu = fastframe_ui::Menu::new();
+        #[cfg(feature = "demo")]
+        let menu = menu.default_open(app.web_account.demo_create_menu);
+        menu.show(&plus, |ui| {
+            if super::widgets::menu_item(ui, &palette, Some(Icon::ListPlus), &playlist) {
+                app.actions.push(create());
+            }
+            if super::widgets::menu_item_enabled(
+                ui,
+                &palette,
+                Some(Icon::Library),
+                &gettext(app.locale, "Create folder"),
+                app.web_account.previous_tree.is_none(),
+            ) {
+                app.actions.push(Action::ShowDialog(Dialog::Folder {
+                    id: None,
+                    name: String::new(),
+                }));
+            }
+        });
+    } else if plus.clicked() {
+        app.actions.push(create());
+    }
+}
+
 fn entry_menu(app: &mut App, response: &egui::Response, entry: &Entry, custom_order: bool) {
     if app.free_web_player()
         && let Some((id, _, _)) = &entry.folder
@@ -2131,14 +2163,10 @@ fn entry_menu(app: &mut App, response: &egui::Response, entry: &Entry, custom_or
                 &entry.name,
                 owned_playlist.as_ref(),
             );
-            pin_menu(app, ui, entry);
-            if entry.uri.starts_with("spotify:playlist:")
-                && app.rootlist.iter().any(
-                    |r| matches!(r,crate::player::RootlistEntry::Playlist(uri) if uri==&entry.uri),
-                )
-            {
+            if app.free_web_player() && entry.playlist_index.is_some() {
                 super::free_folders::menu(app, ui, &entry.uri, &entry.name, false);
             }
+            pin_menu(app, ui, entry);
             if custom_order
                 && super::widgets::menu_item(
                     ui,

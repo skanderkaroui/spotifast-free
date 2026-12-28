@@ -1163,8 +1163,10 @@ when Spotify lists that collection. Pin sends `pinLibraryItem`. Confirming Unpin
 changes restore the previous pins. Premium
 continues to use local pins.
 
-On Free, choose **Playlists → Create folder** or right-click a folder to
-rename, move or delete it. **Move to folder** also works on playlists.
+On Free, choose **+ → Create folder** in the Library header. **Spotify custom
+order** and **Name** show folders under **Playlists**. Right-click a folder to
+rename, move or delete it. On a playlist or folder, choose a destination
+under **Move to folder**. **Library** moves it out of its current folder.
 The helper checks a complete `playlist/v2/user/…/rootlist` and its revision
 before sending one delta to `rootlist/changes`, then reads back the tree.
 Deleting removes only the two folder markers by key. Playlists and nested

@@ -1364,7 +1364,8 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 }
             }
             #[cfg(free_helper)]
-            "free-library" => {
+            "free-library" | "free-library-create" => {
+                app.web_account.demo_create_menu = surface == "free-library-create";
                 if let Some(user) = &mut app.user {
                     user.product = Some("free".into());
                 }
@@ -3022,6 +3023,89 @@ mod tests {
                 offset = frame(&mut app, vec![]);
             }
             assert_eq!(offset, 0.0, "{page:?}: Home returns to the top");
+            app.backend.shutdown();
+        }
+    }
+
+    #[cfg(free_helper)]
+    #[test]
+    fn library_plus_keeps_direct_creation_on_premium_and_offers_both_on_free() {
+        use egui::accesskit::{Action as AccessibleAction, Role};
+        for free in [false, true] {
+            let (ctx, mut app) = accessible_app(&format!("library-create-{free}"));
+            if free {
+                apply_flags(&mut app, None, Some("free-library,library-list-narrow"));
+            }
+            let click = |app: &mut App, label| {
+                let tree = accessible_frame(&ctx, app, vec![]);
+                let button = accessible_node(&tree, label, Role::Button);
+                accessible_frame(
+                    &ctx,
+                    app,
+                    vec![accessible_action(button, AccessibleAction::Click, None)],
+                );
+            };
+            let tree = accessible_frame(&ctx, &mut app, vec![]);
+            assert!(
+                !tree
+                    .nodes
+                    .iter()
+                    .any(|(_, node)| node.label() == Some("Create folder"))
+            );
+            if free {
+                click(&mut app, "Create");
+                let tree = accessible_frame(&ctx, &mut app, vec![]);
+                accessible_node(&tree, "Create a playlist", Role::MenuItem);
+                accessible_node(&tree, "Create folder", Role::MenuItem);
+                click(&mut app, "Create folder");
+                assert!(matches!(app.dialog, Some(Dialog::Folder { id: None, .. })));
+                assert!(app.web_account.previous_tree.is_none());
+            } else {
+                click(&mut app, "Create a playlist");
+                assert!(matches!(app.dialog, Some(Dialog::CreatePlaylist { .. })));
+            }
+            app.backend.shutdown();
+        }
+    }
+
+    #[cfg(free_helper)]
+    #[test]
+    fn free_folder_actions_live_on_the_folder_in_list_and_grid() {
+        use egui::accesskit::Role;
+        for grid in [false, true] {
+            let (ctx, mut app) = accessible_app(&format!("free-folder-menu-{grid}"));
+            apply_flags(&mut app, None, Some("free-library,folders"));
+            app.settings.sidebar_grid = grid;
+            let tree = accessible_frame(&ctx, &mut app, vec![]);
+            let label = app.locale.folder_state_label("Focus", false);
+            let id = accessible_node(&tree, &label, Role::Button);
+            let bounds = tree
+                .nodes
+                .iter()
+                .find(|(node, _)| *node == id)
+                .unwrap()
+                .1
+                .bounds()
+                .unwrap();
+            let pos = egui::pos2(
+                (bounds.x0 + bounds.x1) as f32 / 2.0,
+                (bounds.y0 + bounds.y1) as f32 / 2.0,
+            );
+            accessible_frame(
+                &ctx,
+                &mut app,
+                pointer_click(pos, egui::PointerButton::Secondary),
+            );
+            let tree = accessible_frame(&ctx, &mut app, vec![]);
+            for label in ["Edit details", "Move to folder", "Delete", "Pin to top"] {
+                accessible_node(&tree, label, Role::Button);
+            }
+            assert!(
+                !tree
+                    .nodes
+                    .iter()
+                    .any(|(_, node)| node.label() == Some("Create folder"))
+            );
             app.backend.shutdown();
         }
     }

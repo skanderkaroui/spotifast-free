@@ -54,6 +54,8 @@ impl Pins {
 
 #[derive(Default)]
 pub struct State {
+    #[cfg(feature = "demo")]
+    pub demo_create_menu: bool,
     pub pins: Pins,
     pub privacy: crate::free_privacy::State,
     pub controls: crate::free_controls::Controls,

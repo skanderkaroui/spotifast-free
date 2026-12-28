@@ -68,7 +68,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                         }
                     });
                 }
-                Dialog::Folder(edit,title) => super::free_folders::dialog(app,ui,edit,&title),
+                Dialog::Folder { .. } | Dialog::ConfirmDeleteFolder { .. } => super::free_folders::dialog(app, ui),
                 Dialog::Unpin(key) => {
                     theme::section_title(ui,&palette,&gettext(locale,"Unpin"));
                     buttons(ui, |ui| {
@@ -274,7 +274,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
 }
 
 // Keep button rows content-sized when the shared modal area last held a taller dialog.
-fn buttons(ui: &mut egui::Ui, add_buttons: impl FnOnce(&mut egui::Ui)) {
+pub(super) fn buttons(ui: &mut egui::Ui, add_buttons: impl FnOnce(&mut egui::Ui)) {
     ui.allocate_ui_with_layout(
         egui::vec2(ui.available_width(), ui.spacing().interact_size.y),
         Layout::right_to_left(Align::Center),
@@ -351,7 +351,7 @@ fn duplicate_message(
     message.replace("{playlist}", playlist_name)
 }
 
-fn text_field(
+pub(super) fn text_field(
     ui: &mut egui::Ui,
     palette: &theme::Palette,
     locale: crate::i18n::Locale,

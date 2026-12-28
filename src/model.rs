@@ -1281,7 +1281,14 @@ pub enum Dialog {
         credits: Loadable<crate::free_credits::Credits>,
     },
     Unpin(String),
-    Folder(crate::free_folders::Edit, String),
+    Folder {
+        id: Option<String>,
+        name: String,
+    },
+    ConfirmDeleteFolder {
+        id: String,
+        name: String,
+    },
     /// A page's header cover, enlarged. Clicking anywhere or Esc closes it.
     CoverArt {
         /// The largest artwork Spotify has.
