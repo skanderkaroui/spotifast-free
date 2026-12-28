@@ -160,7 +160,16 @@ pub(super) fn show(app: &mut App, ui: &mut Ui, view: View) {
     }
     if sheet.rows.is_empty() && sheet.description.is_empty() {
         let empty = match view {
-            View::Notifications(_) => gettext(locale, "You're all caught up"),
+            View::Notifications(_) => {
+                widgets::empty_state(
+                    ui,
+                    &palette,
+                    Icon::CircleCheck,
+                    &gettext(locale, "You're all caught up"),
+                    "",
+                );
+                return;
+            }
             View::Events(Events::Tour(_) | Events::Concerts { .. }) => {
                 gettext(locale, "No upcoming concerts")
             }
@@ -189,6 +198,18 @@ pub(crate) fn holding_playlists(
 fn render(app: &mut App, ui: &mut Ui, row: &Row) {
     let palette = app.palette;
     match row {
+        Row::SongActions(views) => {
+            ui.add_space(10.0);
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing = egui::vec2(8.0, 8.0);
+                for view in views {
+                    let label = title(app.locale, view);
+                    if theme::soft_button(ui, &palette, None, &label, false).clicked() {
+                        app.actions.push(Action::Open(Page::Details(view.clone())));
+                    }
+                }
+            });
+        }
         Row::SongPlaylists(item) => {
             ui.add_space(12.0);
             ui.collapsing(gettext(app.locale, "In your playlists"), |ui| {
@@ -286,8 +307,25 @@ fn render(app: &mut App, ui: &mut Ui, row: &Row) {
         } => {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
-                if image.is_some() {
-                    widgets::cover(ui, &palette, image.as_deref(), 46.0, 5.0, Icon::Mic);
+                // Keep titles aligned when only some results have artwork.
+                let fallback = match page {
+                    Page::Details(View::Events(Events::Concert(_))) => Some(Icon::Mic),
+                    Page::Details(View::Chart(_)) => Some(Icon::TrendingUp),
+                    Page::Show(_) if matches!(app.page(), Page::Details(View::Chart(_))) => {
+                        Some(Icon::Headphones)
+                    }
+                    Page::Artist(_) => Some(Icon::User),
+                    Page::Album(_) => Some(Icon::Disc),
+                    Page::Details(View::Song(_)) => Some(Icon::Music),
+                    _ => image.as_ref().map(|_| Icon::Mic),
+                };
+                if let Some(icon) = fallback {
+                    let radius = if matches!(page, Page::Artist(_)) {
+                        23.0
+                    } else {
+                        5.0
+                    };
+                    widgets::cover(ui, &palette, image.as_deref(), 46.0, radius, icon);
                 }
                 ui.vertical(|ui| {
                     if theme::link(ui, title, theme::semibold(15.0), palette.text).clicked() {

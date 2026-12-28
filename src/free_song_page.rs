@@ -67,21 +67,19 @@ pub fn song(body: &Value) -> ApiResult<Sheet> {
         }
     }
     let album = &body["data"]["trackUnion"]["albumOfTrack"];
+    let mut actions = Vec::new();
     if let Some(link) = album_row(album)
         && let Some(uri) = album["uri"].as_str()
     {
         sheet.rows.push(link);
-        sheet.rows.push(Row::More(View::Versions {
+        actions.push(View::Versions {
             album: uri.into(),
             track: track.uri.clone(),
-        }));
+        });
     }
-    sheet
-        .rows
-        .push(Row::More(View::SimilarSongs(track.uri.clone())));
-    sheet
-        .rows
-        .push(Row::More(View::Releases(track.uri.clone())));
+    actions.push(View::SimilarSongs(track.uri.clone()));
+    actions.push(View::Releases(track.uri.clone()));
+    sheet.rows.push(Row::SongActions(actions));
     sheet
         .rows
         .push(Row::SongPlaylists(Box::new(PlayableItem::Track(track))));
@@ -171,6 +169,37 @@ pub async fn versions(reader: &Reader, album: &str, uri: &str) -> ApiResult<Shee
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn song_actions_keep_the_track_and_only_offer_versions_with_an_album() {
+        let mut data: Value =
+            serde_json::from_str(include_str!("testdata/free/song-detail.json")).unwrap();
+        let song_data = &data["data"]["trackUnion"];
+        let track = song_data["uri"].as_str().unwrap().to_owned();
+        let album = song_data["albumOfTrack"]["uri"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        let actions = |data: &Value| {
+            let sheet = song(data).unwrap();
+            let [.., Row::SongActions(views), Row::SongPlaylists(_)] = sheet.rows.as_slice() else {
+                panic!("expected song actions immediately before playlists");
+            };
+            views.clone()
+        };
+        let expected = [
+            View::Versions {
+                album,
+                track: track.clone(),
+            },
+            View::SimilarSongs(track.clone()),
+            View::Releases(track),
+        ];
+        assert_eq!(actions(&data), expected);
+        data["data"]["trackUnion"]["albumOfTrack"] = Value::Null;
+        assert_eq!(actions(&data), &expected[1..]);
+    }
+
     #[test]
     fn track_links_and_recommendations_remain_distinct() {
         let data: Value =

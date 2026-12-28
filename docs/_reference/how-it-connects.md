@@ -14,8 +14,9 @@ are separate reads. Ticket links open the official Spotify concert page.
 **Podcast charts** follows Spotify’s chart hub links for each country and genre.
 It requests the complete ranking only when you open that chart.
 
-**Song info** asks for the track, then related songs, recommended releases or
-other versions when selected. Versions use the album’s linked editions. When
+**Song info** asks for the track first. The buttons above **In your playlists**
+request related songs, recommended releases or other versions only when
+selected. Versions use the album’s linked editions. When
 the title, position or artist does not match, the link opens the edition
 rather than guessing which song to show. **In your playlists** shows confirmed
 matches in playlists you can edit. Checking the rest uses the same bounded
