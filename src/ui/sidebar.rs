@@ -2137,6 +2137,10 @@ fn entry_menu(app: &mut App, response: &egui::Response, entry: &Entry, custom_or
             super::free_folders::menu(app, ui, id, &entry.name, true);
             pin_menu(app, ui, &format!("spotify:folder:{id}"));
         });
+    } else if app.free_web_player() && entry.page == Page::Episodes {
+        fastframe_ui::Menu::new().show_context(response, |ui| {
+            pin_menu(app, ui, entry.ordering_key());
+        });
     } else if !entry.uri.is_empty() {
         let owned_playlist = entry
             .owned
