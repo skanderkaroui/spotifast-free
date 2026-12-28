@@ -7,6 +7,12 @@ use std::sync::Arc;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum View {
+    Events(Events),
+    Chart(String),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum Events {
     Cities(String),
     Concerts { city: String, name: String },
     Tour(String),
@@ -55,7 +61,7 @@ impl State {
         self.entries.iter().find(|(v, _)| v == view).map(|v| &v.1)
     }
     pub fn begin(&mut self, view: &View, refresh: bool) -> Option<u64> {
-        if matches!(view,View::Cities(term) if term.is_empty()) {
+        if matches!(view, View::Events(Events::Cities(term)) if term.is_empty()) {
             return None;
         }
         if let Some(entry) = self.get(view)
@@ -94,9 +100,15 @@ impl State {
 
 #[cfg(free_helper)]
 pub async fn read(reader: &crate::web_player::Reader, view: &View) -> ApiResult<Sheet> {
-    let query = crate::free_concerts::query(view);
+    let query = match view {
+        View::Events(events) => crate::free_concerts::query(events),
+        View::Chart(uri) => crate::free_charts::query(uri),
+    };
     let data = crate::free_reads::answer(reader.query(&query).await)?;
-    crate::free_concerts::parse(view, &data)
+    match view {
+        View::Events(events) => crate::free_concerts::parse(events, &data),
+        View::Chart(_) => crate::free_charts::parse(&data),
+    }
 }
 
 #[cfg(all(free_helper, any(feature = "demo", test)))]
@@ -113,8 +125,12 @@ mod tests {
     #[test]
     fn refresh_and_account_switch_do_not_replace_visible_results_with_stale_answers() {
         let mut state = State::default();
-        let v = View::Cities("City".into());
-        assert!(state.begin(&View::Cities(String::new()), false).is_none());
+        let v = View::Events(Events::Cities("City".into()));
+        assert!(
+            state
+                .begin(&View::Events(Events::Cities(String::new())), false)
+                .is_none()
+        );
         let old = state.begin(&v, false).unwrap();
         state.clear();
         let new = state.begin(&v, false).unwrap();

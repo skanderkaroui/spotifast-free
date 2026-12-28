@@ -4840,3 +4840,7 @@ msgstr "Aucun concert à venir"
 #: src/ui/details.rs
 msgid "Find tickets on Spotify"
 msgstr "Trouver des billets sur Spotify"
+
+#: src/ui/details.rs
+msgid "Podcast charts"
+msgstr "Classements des podcasts"

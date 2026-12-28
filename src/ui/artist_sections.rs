@@ -1,6 +1,6 @@
 use crate::app::App;
 use crate::free_artist::Overview;
-use crate::free_details::View;
+use crate::free_details::{Events, View};
 use crate::i18n::gettext;
 use crate::model::{Action, Page};
 use crate::theme;
@@ -50,7 +50,9 @@ pub(super) fn goods(app: &mut App, ui: &mut egui::Ui, overview: &Overview) {
         for (label, id) in &overview.concerts {
             if ui.link(label).clicked() {
                 app.actions
-                    .push(Action::Open(Page::Details(View::Concert(id.clone()))));
+                    .push(Action::Open(Page::Details(View::Events(Events::Concert(
+                        id.clone(),
+                    )))));
             }
         }
     }

@@ -1,6 +1,6 @@
 use super::widgets;
 use crate::app::App;
-use crate::free_details::{Row, View};
+use crate::free_details::{Events, Row, View};
 use crate::i18n::gettext;
 use crate::model::{Action, Page};
 use crate::theme::{self, Icon};
@@ -17,7 +17,19 @@ pub(super) fn menu(app: &mut App, ui: &mut fastframe_ui::MenuUi<'_>) {
         &gettext(app.locale, "Concerts"),
     ) {
         app.actions
-            .push(Action::Open(Page::Details(View::Cities(String::new()))));
+            .push(Action::Open(Page::Details(View::Events(Events::Cities(
+                String::new(),
+            )))));
+    }
+    if widgets::menu_item(
+        ui,
+        &app.palette,
+        Some(Icon::Mic),
+        &gettext(app.locale, "Podcast charts"),
+    ) {
+        app.actions.push(Action::Open(Page::Details(View::Chart(
+            "spotify:podcastcharts:regions".into(),
+        ))));
     }
     widgets::menu_separator(ui, &app.palette);
 }
@@ -27,7 +39,9 @@ pub(super) fn tour(app: &mut App, ui: &mut Ui, artist: &crate::api::models::Arti
         && theme::pill_button(ui, &app.palette, &gettext(app.locale, "Concerts"), false).clicked()
     {
         app.actions
-            .push(Action::Open(Page::Details(View::Tour(artist.id.clone()))));
+            .push(Action::Open(Page::Details(View::Events(Events::Tour(
+                artist.id.clone(),
+            )))));
     }
 }
 
@@ -47,9 +61,10 @@ fn city_picker(app: &mut App, ui: &mut Ui) {
             .clicked()
             || input.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
         if search && !city.trim().is_empty() {
-            app.actions.push(Action::Open(Page::Details(View::Cities(
-                city.trim().into(),
-            ))));
+            app.actions
+                .push(Action::Open(Page::Details(View::Events(Events::Cities(
+                    city.trim().into(),
+                )))));
         }
     });
     ui.add_space(12.0);
@@ -62,16 +77,19 @@ pub(super) fn show(app: &mut App, ui: &mut Ui, view: View) {
         theme::subtle(ui, &palette, &gettext(locale, "Unavailable"));
         return;
     }
-    let title = gettext(locale, "Concerts");
+    let title = match view {
+        View::Events(_) => gettext(locale, "Concerts"),
+        View::Chart(_) => gettext(locale, "Podcast charts"),
+    };
     theme::text(ui, title, theme::bold(28.0), palette.text);
     ui.add_space(12.0);
     if matches!(
         view,
-        View::Cities(_) | View::Concerts { .. } | View::Tour(_)
+        View::Events(Events::Cities(_) | Events::Concerts { .. } | Events::Tour(_))
     ) {
         city_picker(app, ui);
     }
-    if matches!(&view,View::Cities(term) if term.is_empty()) {
+    if matches!(&view, View::Events(Events::Cities(term)) if term.is_empty()) {
         return;
     }
     let Some(entry) = app.details.get(&view) else {
@@ -99,7 +117,7 @@ pub(super) fn show(app: &mut App, ui: &mut Ui, view: View) {
         ui.label(&sheet.description);
     }
     if sheet.rows.is_empty() && sheet.description.is_empty() {
-        let empty = if matches!(view, View::Cities(_)) {
+        let empty = if matches!(view, View::Events(Events::Cities(_)) | View::Chart(_)) {
             gettext(locale, "No matches.")
         } else {
             gettext(locale, "No upcoming concerts")

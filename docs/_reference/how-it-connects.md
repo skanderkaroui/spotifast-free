@@ -11,6 +11,9 @@ Only a city you pick is used for the feed. Spotifast never requests coordinates,
 infers your location or saves it to your account. Artist dates and event details
 are separate reads. Ticket links open the official Spotify concert page.
 
+**Podcast charts** follows Spotify’s chart hub links for each country and genre.
+It requests the complete ranking only when you open that chart.
+
 On Spotify Free, **View credits** in a song’s menu (including the player bar)
 asks the signed-in web player for that song’s contributor roles and credit
 sources. Opening the dialog does not start playback or change the library.

@@ -4718,3 +4718,7 @@ msgstr "예정된 콘서트 없음"
 #: src/ui/details.rs
 msgid "Find tickets on Spotify"
 msgstr "Spotify에서 티켓 찾기"
+
+#: src/ui/details.rs
+msgid "Podcast charts"
+msgstr "팟캐스트 차트"

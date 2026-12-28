@@ -4830,3 +4830,7 @@ msgstr "Немає майбутніх концертів"
 #: src/ui/details.rs
 msgid "Find tickets on Spotify"
 msgstr "Знайти квитки в Spotify"
+
+#: src/ui/details.rs
+msgid "Podcast charts"
+msgstr "Чарти подкастів"

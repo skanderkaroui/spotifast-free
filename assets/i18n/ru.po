@@ -4817,3 +4817,7 @@ msgstr "Нет предстоящих концертов"
 #: src/ui/details.rs
 msgid "Find tickets on Spotify"
 msgstr "Найти билеты в Spotify"
+
+#: src/ui/details.rs
+msgid "Podcast charts"
+msgstr "Чарты подкастов"

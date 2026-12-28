@@ -741,7 +741,7 @@ for (const name of fixtureNames) {
     window: { webkit: { messageHandlers: { probe: { postMessage: (t) => out.push(JSON.parse(t)) } } },
       fetch: async (input, init = {}) => {
         const url = typeof input === 'string' ? input : input.url;
-        if (url.includes('/recently-played/')) {
+        if (url.includes('/recently-played/') || url.includes('/podcast-charts-service/')) {
           asked.push({ url, method: init.method });
           return { ok: true, status: 200, text: async () => '{"playContexts":[]}' };
         }
@@ -759,6 +759,15 @@ for (const name of fixtureNames) {
   const answers = out.filter((event) => event.event === 'query');
   assert.deepEqual(answers.map((a) => [a.id, a.status]), [[1, 200], [2, 400]]);
   console.log('ok: read-only GETs go only to the web player reads asked');
+  const hub = 'https://spclient.wg.spotify.com/podcast-charts-service/v2/charts/hubs?page_uri=spotify%3Apodcastcharts%3A';
+  await page.window.__spotifastQuery(3, { podcastCharts: 'spotify:podcastcharts:regions' });
+  await page.window.__spotifastQuery(4, { podcastCharts: 'spotify:podcastcharts:chart:category:us:comedy' });
+  await page.window.__spotifastQuery(5, { podcastCharts: 'spotify:podcastcharts:region:us&market=xx' });
+  assert.deepEqual(asked.slice(1), [
+    { url: `${hub}regions&market=from_token`, method: undefined },
+    { url: `${hub}chart%3Acategory%3Aus%3Acomedy&usePodcastV3Charts=true&market=from_token`, method: undefined },
+  ]);
+  assert.equal(out.find((a) => a.event === 'query' && a.id === 5).status, 400);
 }
 
 // A Free account's playlist list with its folders: the page reads the web

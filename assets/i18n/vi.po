@@ -4729,3 +4729,7 @@ msgstr "Không có buổi hòa nhạc sắp tới"
 #: src/ui/details.rs
 msgid "Find tickets on Spotify"
 msgstr "Tìm vé trên Spotify"
+
+#: src/ui/details.rs
+msgid "Podcast charts"
+msgstr "Bảng xếp hạng podcast"

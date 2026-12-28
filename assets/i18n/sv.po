@@ -4764,3 +4764,7 @@ msgstr "Inga kommande konserter"
 #: src/ui/details.rs
 msgid "Find tickets on Spotify"
 msgstr "Hitta biljetter på Spotify"
+
+#: src/ui/details.rs
+msgid "Podcast charts"
+msgstr "Poddtopplistor"

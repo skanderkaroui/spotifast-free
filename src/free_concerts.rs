@@ -2,29 +2,29 @@
 //! ID goes back to Spotify, never coordinates, geohashes or a profile update.
 use crate::api::ApiError;
 use crate::backend::ApiResult;
-use crate::free_details::{Row, Sheet, View};
+use crate::free_details::{Events, Row, Sheet, View};
 use crate::free_reads::persisted;
 use crate::model::Page;
 use serde_json::{Value, json};
 
-pub fn query(view: &View) -> Value {
+pub fn query(view: &Events) -> Value {
     match view {
-        View::Cities(term) => persisted(
+        Events::Cities(term) => persisted(
             "searchConcertLocations",
             "43ededefcba8b3f519fd0c2d6c025dfeec9f742cf47d04a3c3711d95b27deda3",
             json!({"query":term}),
         ),
-        View::Concerts { city, .. } => persisted(
+        Events::Concerts { city, .. } => persisted(
             "concertFeed",
             "9cae2dbee3f47904c60bab45256260b3ddb9844d5ef25038c17112619d14ce9a",
             json!({"geoHash":null,"geonameId":city,"dateRange":null,"conceptUris":null,"radiusInKm":null,"paginationKey":null}),
         ),
-        View::Tour(id) => persisted(
+        Events::Tour(id) => persisted(
             "ArtistConcerts",
             "ef53c43b865496b9890b7167eab1dc614a8949ef9451b3c41184ea888de8bd2b",
             json!({"artistUri":format!("spotify:artist:{id}"),"geoHash":null,"includeNearby":true}),
         ),
-        View::Concert(id) => persisted(
+        Events::Concert(id) => persisted(
             "concert",
             "3bd57025db4f4b2ccd76f1d7b23b24d6929b5fecc8901983bb062e6b530e5872",
             json!({"uri":format!("spotify:concert:{id}"),"authenticated":true,"supportsPremiumUpsell":true}),
@@ -59,7 +59,7 @@ fn event_row(item: &Value) -> Option<Row> {
             .pointer("/artists/items/0/data/visuals/avatarImage/sources/0/url")
             .and_then(Value::as_str)
             .map(String::from),
-        page: Page::Details(View::Concert(id.into())),
+        page: Page::Details(View::Events(Events::Concert(id.into()))),
     })
 }
 fn valid_id(id: &str) -> bool {
@@ -72,10 +72,10 @@ fn rows<'a>(value: &'a Value, path: &str) -> ApiResult<&'a [Value]> {
         .map(Vec::as_slice)
         .ok_or_else(|| ApiError::Decode("Missing concert rows".into()))
 }
-pub fn parse(view: &View, body: &Value) -> ApiResult<Sheet> {
+pub fn parse(view: &Events, body: &Value) -> ApiResult<Sheet> {
     let mut sheet = Sheet::default();
     match view {
-        View::Cities(_) => {
+        Events::Cities(_) => {
             sheet.rows = rows(body, "/data/concertLocations/items")?
                 .iter()
                 .filter_map(|c| {
@@ -88,15 +88,15 @@ pub fn parse(view: &View, body: &Value) -> ApiResult<Sheet> {
                         title: name.clone(),
                         subtitle: String::new(),
                         image: None,
-                        page: Page::Details(View::Concerts {
+                        page: Page::Details(View::Events(Events::Concerts {
                             city: city.into(),
                             name,
-                        }),
+                        })),
                     })
                 })
                 .collect()
         }
-        View::Concerts { name, .. } => {
+        Events::Concerts { name, .. } => {
             sheet.title = name.clone();
             for section in rows(body, "/data/liveEventsFeed/sections")? {
                 let Some(items) = section["concerts"].as_array() else {
@@ -119,7 +119,7 @@ pub fn parse(view: &View, body: &Value) -> ApiResult<Sheet> {
                 sheet.rows.extend(events);
             }
         }
-        View::Tour(_) => {
+        Events::Tour(_) => {
             sheet.title = body["data"]["artistUnion"]["profile"]["name"]
                 .as_str()
                 .unwrap_or_default()
@@ -129,7 +129,7 @@ pub fn parse(view: &View, body: &Value) -> ApiResult<Sheet> {
                 .filter_map(event_row)
                 .collect();
         }
-        View::Concert(id) => {
+        Events::Concert(id) => {
             let e = &body["data"]["concert"];
             if !valid_id(id) || e["uri"] != format!("spotify:concert:{id}") {
                 return Err(ApiError::Decode("Missing concert".into()));
@@ -172,11 +172,11 @@ mod tests {
     #[test]
     fn city_feed_uses_only_the_selected_id_and_expands_grouped_dates() {
         let data = serde_json::from_str(include_str!("testdata/free/live-events.json")).unwrap();
-        let search = View::Cities("City".into());
+        let search = Events::Cities("City".into());
         assert_eq!(query(&search)["variables"], json!({"query":"City"}));
         let matches = parse(&search, &data).unwrap();
         let Row::Link {
-            page: Page::Details(view),
+            page: Page::Details(View::Events(view)),
             ..
         } = &matches.rows[0]
         else {
@@ -189,7 +189,7 @@ mod tests {
         let feed = parse(view, &data).unwrap();
         assert_eq!(feed.rows.len(), 4);
         let Row::Link {
-            page: Page::Details(detail),
+            page: Page::Details(View::Events(detail)),
             ..
         } = &feed.rows[1]
         else {
@@ -201,7 +201,7 @@ mod tests {
         assert!(
             matches!(&page.rows[0],Row::Tickets(url) if url=="https://open.spotify.com/concert/0000000000000000000001")
         );
-        let tour = View::Tour("artist".into());
+        let tour = Events::Tour("artist".into());
         assert!(query(&tour)["variables"]["geoHash"].is_null());
         assert_eq!(parse(&tour, &data).unwrap().rows.len(), 1);
         assert!(

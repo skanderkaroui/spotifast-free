@@ -4788,3 +4788,7 @@ msgstr "Yaklaşan konser yok"
 #: src/ui/details.rs
 msgid "Find tickets on Spotify"
 msgstr "Spotify’da bilet bul"
+
+#: src/ui/details.rs
+msgid "Podcast charts"
+msgstr "Podcast listeleri"

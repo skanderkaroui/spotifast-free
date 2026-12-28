@@ -3,6 +3,7 @@ use super::widgets;
 use crate::{
     app::App,
     discovery::{Card, Kind, View},
+    free_details::{Events, View as Details},
     i18n::gettext,
     model::{Action, Page},
     theme,
@@ -12,9 +13,9 @@ fn open(view: View) -> Action {
 }
 fn card_action(uri: &str) -> Option<Action> {
     if uri == "spotify:concerts" {
-        return Some(Action::Open(Page::Details(
-            crate::free_details::View::Cities(String::new()),
-        )));
+        return Some(Action::Open(Page::Details(Details::Events(
+            Events::Cities(String::new()),
+        ))));
     }
     let mut parts = uri.strip_prefix("spotify:")?.split(':');
     let kind = parts.next()?;
@@ -412,7 +413,7 @@ mod tests {
     #[test]
     fn live_events_opens_the_native_city_picker() {
         assert!(
-            matches!(card_action("spotify:concerts"), Some(Action::Open(Page::Details(crate::free_details::View::Cities(query)))) if query.is_empty())
+            matches!(card_action("spotify:concerts"), Some(Action::Open(Page::Details(Details::Events(Events::Cities(query))))) if query.is_empty())
         );
         assert!(card_action("spotify:concerts:unknown").is_none());
     }

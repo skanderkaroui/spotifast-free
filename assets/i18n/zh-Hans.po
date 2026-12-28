@@ -4623,3 +4623,7 @@ msgstr "暂无即将举行的演唱会"
 #: src/ui/details.rs
 msgid "Find tickets on Spotify"
 msgstr "在 Spotify 查找门票"
+
+#: src/ui/details.rs
+msgid "Podcast charts"
+msgstr "播客排行榜"

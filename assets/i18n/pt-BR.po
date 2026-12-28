@@ -4790,3 +4790,7 @@ msgstr "Nenhum show programado"
 #: src/ui/details.rs
 msgid "Find tickets on Spotify"
 msgstr "Buscar ingressos no Spotify"
+
+#: src/ui/details.rs
+msgid "Podcast charts"
+msgstr "Paradas de podcasts"

@@ -4802,3 +4802,7 @@ msgstr "Geen geplande concerten"
 #: src/ui/details.rs
 msgid "Find tickets on Spotify"
 msgstr "Tickets zoeken op Spotify"
+
+#: src/ui/details.rs
+msgid "Podcast charts"
+msgstr "Podcastlijsten"

@@ -24,6 +24,8 @@ pub mod free_account;
 pub mod free_artist;
 pub mod free_books;
 #[cfg(free_helper)]
+pub mod free_charts;
+#[cfg(free_helper)]
 pub mod free_concerts;
 pub mod free_controls;
 pub mod free_credits;

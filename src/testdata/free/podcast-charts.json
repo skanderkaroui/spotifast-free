@@ -1,0 +1,122 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "regions": {
+  "body": [
+   {
+    "text": {
+     "title": "Show 1"
+    },
+    "events": {
+     "click": {
+      "name": "navigate",
+      "data": {
+       "uri": "spotify:podcastcharts:region:ar"
+      }
+     }
+    }
+   }
+  ]
+ },
+ "region": {
+  "body": [
+   {
+    "text": {
+     "title": "Show 5"
+    },
+    "events": {
+     "click": {
+      "name": "navigate",
+      "data": {
+       "uri": "spotify:podcastcharts:categories:us"
+      }
+     }
+    }
+   }
+  ]
+ },
+ "genre": {
+  "body": [
+   {
+    "text": {
+     "title": "Show 1"
+    },
+    "events": {
+     "click": {
+      "name": "navigate",
+      "data": {
+       "uri": "spotify:podcastcharts:chart:category:us:arts"
+      }
+     }
+    }
+   }
+  ]
+ },
+ "chart": {
+  "body": [
+   {
+    "text": {
+     "title": "Show 1"
+    },
+    "events": {
+     "click": {
+      "name": "navigate",
+      "data": {
+       "uri": "spotify:show:show000000000000000001"
+      }
+     }
+    },
+    "custom": {
+     "rowIndex": 1
+    }
+   },
+   {
+    "text": {
+     "title": "Show 3"
+    },
+    "events": {
+     "click": {
+      "name": "navigate",
+      "data": {
+       "uri": "spotify:show:show000000000000000002"
+      }
+     }
+    },
+    "custom": {
+     "rowIndex": 3
+    }
+   },
+   {
+    "text": {
+     "title": "Show 4"
+    },
+    "events": {
+     "click": {
+      "name": "navigate",
+      "data": {
+       "uri": "spotify:show:show000000000000000003"
+      }
+     }
+    },
+    "custom": {
+     "rowIndex": 4
+    }
+   },
+   {
+    "text": {
+     "title": "Show 5"
+    },
+    "events": {
+     "click": {
+      "name": "navigate",
+      "data": {
+       "uri": "spotify:show:show000000000000000004"
+      }
+     }
+    },
+    "custom": {
+     "rowIndex": 5
+    }
+   }
+  ]
+ }
+}

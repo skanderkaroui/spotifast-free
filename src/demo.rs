@@ -1192,14 +1192,26 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
             }
             #[cfg(free_helper)]
             "free-concerts" => {
-                let view = crate::free_details::View::Concerts {
+                let view = crate::free_details::Events::Concerts {
                     city: "1234".into(),
                     name: "City 1".into(),
                 };
                 let data =
                     serde_json::from_str(include_str!("testdata/free/live-events.json")).unwrap();
                 let sheet = crate::free_concerts::parse(&view, &data).unwrap();
-                crate::free_details::demo(app, view, sheet);
+                crate::free_details::demo(app, crate::free_details::View::Events(view), sheet);
+            }
+            #[cfg(free_helper)]
+            "free-charts" => {
+                let data: serde_json::Value =
+                    serde_json::from_str(include_str!("testdata/free/podcast-charts.json"))
+                        .unwrap();
+                let sheet = crate::free_charts::parse(&data["chart"]).unwrap();
+                crate::free_details::demo(
+                    app,
+                    crate::free_details::View::Chart("spotify:podcastcharts:chart:top:us".into()),
+                    sheet,
+                );
             }
             "recommendations-denied-before"
             | "recommendations-denied"
