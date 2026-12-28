@@ -2611,6 +2611,50 @@ mod tests {
 
     #[cfg(all(free_helper, feature = "demo"))]
     #[test]
+    fn browse_categories_wrap_inside_the_window_with_the_sidebar_open() {
+        use egui::accesskit::Role;
+        let (ctx, mut app) = accessible_app("browse-tiles");
+        apply_flags(
+            &mut app,
+            None,
+            Some("free-discovery-browse,library-list-narrow"),
+        );
+        for width in [860.0, 1240.0] {
+            let mut frame = || {
+                let mut out = ctx.run_ui(
+                    egui::RawInput {
+                        screen_rect: Some(egui::Rect::from_min_size(
+                            egui::Pos2::ZERO,
+                            egui::vec2(width, 640.0),
+                        )),
+                        ..Default::default()
+                    },
+                    |ui| app.frame_ui(ui),
+                );
+                out.textures_delta.clear();
+                out.platform_output.accesskit_update.unwrap()
+            };
+            frame();
+            let tree = frame();
+            let tile = |label| {
+                let id = accessible_node(&tree, label, Role::Button);
+                tree.nodes
+                    .iter()
+                    .find(|(key, _)| *key == id)
+                    .unwrap()
+                    .1
+                    .bounds()
+                    .unwrap()
+            };
+            let last = tile("Live Events");
+            assert!(last.x1 <= f64::from(width), "{last:?}");
+            assert_eq!(last.y0 > tile("Music").y0, width == 860.0);
+        }
+        app.backend.shutdown();
+    }
+
+    #[cfg(all(free_helper, feature = "demo"))]
+    #[test]
     fn discovery_links_stay_reachable_beside_long_titles() {
         use crate::discovery::View;
         use egui::accesskit::{Action, Role};

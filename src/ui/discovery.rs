@@ -37,14 +37,31 @@ fn card_action(c: &Card) -> Option<Action> {
         _ => Page::from_uri(&c.uri).map(Action::Open),
     }
 }
-fn browse_tile(app: &mut App, ui: &mut egui::Ui, c: &Card) {
+fn browse_tiles(app: &mut App, ui: &mut egui::Ui, cards: &[Card]) {
+    let gap = widgets::CARD_GAP;
+    let room = ui.available_width();
+    let columns = (((room + gap) / (170.0 + gap)).floor() as usize).max(1);
+    let width = ((room + gap) / columns as f32 - gap)
+        .floor()
+        .clamp(1.0, 240.0);
+    for row in cards.chunks(columns) {
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = gap;
+            for c in row {
+                ui.push_id(&c.uri, |ui| browse_tile(app, ui, c, width));
+            }
+        });
+    }
+}
+
+fn browse_tile(app: &mut App, ui: &mut egui::Ui, c: &Card, width: f32) {
     let color = c
         .tile_color
         .as_deref()
         .and_then(|h| egui::Color32::from_hex(h).ok())
         .unwrap_or(app.palette.surface_active);
     let response = ui.add_sized(
-        egui::vec2(170., 94.),
+        egui::vec2(width, 94.),
         egui::Button::new(
             egui::RichText::new(&c.title)
                 .strong()
@@ -358,15 +375,13 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
                 }
                 continue;
             }
+            if view == View::Browse {
+                browse_tiles(app, ui, &section.cards);
+                continue;
+            }
             widgets::grid(ui, |ui| {
                 for c in &section.cards {
-                    ui.push_id(&c.uri, |ui| {
-                        if view == View::Browse {
-                            browse_tile(app, ui, c)
-                        } else {
-                            show_card(app, ui, c)
-                        }
-                    });
+                    ui.push_id(&c.uri, |ui| show_card(app, ui, c));
                 }
             });
         }
