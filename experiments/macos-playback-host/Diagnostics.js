@@ -337,6 +337,7 @@
     shuffle: held(r.disallow_toggling_shuffle_reasons),
     repeat: held(r.disallow_toggling_repeat_context_reasons) && held(r.disallow_toggling_repeat_track_reasons),
     queue: held(r.disallow_add_to_queue_reasons),
+    queueEdit: held(r.disallow_set_queue_reasons),
   });
   let lastState = '';
   const readState = async () => {
@@ -449,6 +450,39 @@
     shuffle: (args) => send('set_shuffling_context', { value: !!args.on }),
     repeat: (args) => send('set_options', repeatOptions(args.mode) ?? repeatOptions('off')),
     queue: (args) => send('add_to_queue', { track: { uri: args.uri, metadata: { is_queued: 'true' }, provider: 'queue' } }),
+    // Reorders, removes or inserts songs in the queue, as open.spotify.com's
+    // queue view does (REA: _setQueueNext -> set_queue with the player's own
+    // next_tracks, prev_tracks and queue_revision). `before` is the queued
+    // songs Spotifast showed and `after` what they should become. Only those
+    // rows change: a song queued elsewhere meanwhile and everything the
+    // playlist brings stay as Spotify has them, a shown song that started
+    // meanwhile is not queued again, and Spotify checks the revision.
+    setQueue: async (args) => {
+      const response = await pageFetch(`${base()}/cluster`, { headers: headers() });
+      if (!response.ok) return response.status;
+      const cluster = await response.json();
+      const player = cluster.player_state;
+      if (!player || cluster.active_device_id !== connect.device) return 409;
+      if (held(player.restrictions?.disallow_set_queue_reasons)) return 403;
+      const isQueued = (track) => track.provider === 'queue' || track.metadata?.is_queued === 'true';
+      const take = (list, uri) => {
+        const at = list.findIndex((track) => track.uri === uri);
+        return at < 0 ? null : list.splice(at, 1)[0];
+      };
+      const next = player.next_tracks ?? [];
+      const others = next.filter(isQueued);
+      const shown = (args.before ?? []).map((uri) => take(others, uri)).filter(Boolean);
+      const known = (args.before ?? []).map((uri) => ({ uri }));
+      const kept = (args.after ?? []).map((uri) => {
+        if (take(known, uri)) return take(shown, uri);
+        return { uri, metadata: { is_queued: 'true' }, provider: 'queue' };
+      }).filter(Boolean);
+      return send('set_queue', {
+        next_tracks: [...kept, ...others, ...next.filter((track) => !isQueued(track))],
+        prev_tracks: player.prev_tracks ?? [],
+        queue_revision: player.queue_revision,
+      });
+    },
     // Volume, as open.spotify.com sends it to a player: PUT
     // .../connect/volume/from/<id>/to/<id> with 0..65535 (REA:
     // _sendConnectCommand("volume")). Tested live: accepted and applied.

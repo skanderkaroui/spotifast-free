@@ -121,7 +121,7 @@ assert.equal(state.title, 'Song');
 assert.deepEqual(state.artists.map((artist) => artist.name), ['A', 'B']);
 assert.equal(state.repeat, 'context');
 assert.equal(state.shuffle, false);
-assert.deepEqual({ ...state.restrictions }, { skipNext: false, skipPrev: true, seek: false, shuffle: false, repeat: false, queue: false },
+assert.deepEqual({ ...state.restrictions }, { skipNext: false, skipPrev: true, seek: false, shuffle: false, repeat: false, queue: false, queueEdit: false },
   'held reasons count, "not_paused" does not');
 assert.deepEqual([...state.upcoming], ['spotify:track:n1', 'spotify:track:n3'], 'upcoming songs skip delimiters and hidden items');
 const progress = take('progress').at(-1);
@@ -163,6 +163,41 @@ await context.window.__spotifastConnect('radio', { seed: 'spotify:track:x/../y' 
 assert.ok(!sent.some((request) => request.url.includes('seed_to_playlist')), 'a malformed seed is not sent');
 assert.equal(take('control').at(-1).handled, false);
 console.log('ok: controls are single Connect commands');
+
+// 5b. A queue edit sends Spotify's own rows back: the shown queued songs in
+// their new order, one queued elsewhere kept, the playlist's rows untouched.
+const beforeEdit = cluster;
+const row = (uri, uid, provider) => ({ uri, uid, provider, metadata: provider === 'queue' ? { is_queued: 'true' } : {} });
+const [q1, q2, q3, elsewhere] = ['q1', 'q2', 'q1', 'else'].map((id, i) => row(`spotify:track:${id}`, `u${i}`, 'queue'));
+const rest = [row('spotify:track:q1', 'c0', 'context'), { uri: 'spotify:delimiter', uid: 'd', provider: 'context' }];
+const withQueue = (restrictions = {}, active = device) => {
+  cluster = {
+    ...beforeEdit,
+    active_device_id: active,
+    player_state: { ...beforeEdit.player_state, restrictions, queue_revision: '42', prev_tracks: [row('spotify:track:p', 'p0', 'context')], next_tracks: [q1, q2, q3, elsewhere, ...rest] },
+  };
+};
+withQueue();
+const shownQueue = ['spotify:track:q1', 'spotify:track:q2', 'spotify:track:q1'];
+const edited = await endpointOf('setQueue', { before: shownQueue, after: ['spotify:track:q2', 'spotify:track:q1'] });
+assert.equal(edited.endpoint, 'set_queue');
+assert.equal(edited.queue_revision, '42');
+assert.deepEqual(edited.prev_tracks.map((track) => track.uid), ['p0']);
+assert.deepEqual(edited.next_tracks.map((track) => track.uid), ['u1', 'u0', 'u3', 'c0', 'd']);
+const cleared = await endpointOf('setQueue', { before: shownQueue, after: [] });
+assert.deepEqual(cleared.next_tracks.map((track) => track.uid), ['u3', 'c0', 'd'], 'clearing keeps the playlist and a song queued elsewhere');
+const inserted = await endpointOf('setQueue', {
+  before: ['spotify:track:played', ...shownQueue], after: ['spotify:track:new', 'spotify:track:played', ...shownQueue] });
+assert.deepEqual(inserted.next_tracks.map((track) => track.uid ?? track.uri), ['spotify:track:new', 'u0', 'u1', 'u2', 'u3', 'c0', 'd'],
+  'a new song goes in, one that already started does not come back');
+assert.deepEqual({ ...inserted.next_tracks[0] }, { uri: 'spotify:track:new', metadata: { is_queued: 'true' }, provider: 'queue' });
+withQueue({ disallow_set_queue_reasons: ['ads/apply_restrictions'] });
+assert.equal(await endpointOf('setQueue', { before: shownQueue, after: [] }), undefined, 'Spotify holds queue edits: nothing is sent');
+assert.equal(take('control').at(-1).status, 403);
+withQueue({}, 'b'.repeat(40));
+assert.equal(await endpointOf('setQueue', { before: shownQueue, after: [] }), undefined, 'another player is active: nothing is sent');
+cluster = beforeEdit;
+console.log('ok: a queue edit changes only the queued songs shown');
 
 // 6. A list of songs plays as one page of tracks.
 const list = await endpointOf('play', { tracks: ['spotify:track:a', 'spotify:track:b'], trackIndex: 1 });
@@ -259,7 +294,7 @@ const runFixture = async ({ own_device: ownDevice, cluster: recordedCluster }) =
   assert.equal(sentTo?.handled, true, 'the command reached the recorded device');
   return out.filter((item) => item.event === 'state').at(-1);
 };
-const noHolds = { skipNext: false, skipPrev: false, seek: false, shuffle: false, repeat: false, queue: false };
+const noHolds = { queueEdit: false, skipNext: false, skipPrev: false, seek: false, shuffle: false, repeat: false, queue: false };
 const playlist = 'spotify:playlist:playlist00000000000001';
 const song = 'spotify:track:track00000000000000006';
 const expected = {
