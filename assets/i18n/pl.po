@@ -4639,14 +4639,6 @@ msgstr "Gadżety"
 msgid "Collaborators"
 msgstr "Współtwórcy"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "Właściciel"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "Współtwórca"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "Obserwujący"
@@ -4702,9 +4694,6 @@ msgstr "Podobne audiobooki"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Podobne podcasty"
-
-msgid "Playlist access"
-msgstr "Dostęp do playlisty"
 
 msgid "Make private"
 msgstr "Ustaw jako prywatną"

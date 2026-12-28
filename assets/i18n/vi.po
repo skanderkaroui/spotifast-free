@@ -4547,14 +4547,6 @@ msgstr "Sản phẩm"
 msgid "Collaborators"
 msgstr "Cộng tác viên"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "Chủ sở hữu"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "Người đóng góp"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "Người theo dõi"
@@ -4610,9 +4602,6 @@ msgstr "Sách nói tương tự"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Podcast tương tự"
-
-msgid "Playlist access"
-msgstr "Quyền truy cập danh sách phát"
 
 msgid "Make private"
 msgstr "Đặt ở chế độ riêng tư"

@@ -4536,14 +4536,6 @@ msgstr "굿즈"
 msgid "Collaborators"
 msgstr "공동 작업자"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "소유자"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "참여자"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "팔로워"
@@ -4599,9 +4591,6 @@ msgstr "비슷한 오디오북"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "비슷한 팟캐스트"
-
-msgid "Playlist access"
-msgstr "플레이리스트 접근 권한"
 
 msgid "Make private"
 msgstr "비공개로 설정"

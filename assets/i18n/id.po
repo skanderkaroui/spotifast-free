@@ -4552,14 +4552,6 @@ msgstr "Merchandise"
 msgid "Collaborators"
 msgstr "Kolaborator"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "Pemilik"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "Kontributor"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "Pengikut"
@@ -4615,9 +4607,6 @@ msgstr "Buku audio serupa"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Podcast serupa"
-
-msgid "Playlist access"
-msgstr "Akses playlist"
 
 msgid "Make private"
 msgstr "Jadikan pribadi"

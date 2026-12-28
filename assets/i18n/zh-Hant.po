@@ -4447,14 +4447,6 @@ msgstr "周邊商品"
 msgid "Collaborators"
 msgstr "協作者"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "擁有者"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "貢獻者"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "追蹤者"
@@ -4510,9 +4502,6 @@ msgstr "更多類似的有聲書"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "更多類似的 Podcast"
-
-msgid "Playlist access"
-msgstr "播放清單存取權限"
 
 msgid "Make private"
 msgstr "設為私人"

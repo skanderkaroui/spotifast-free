@@ -4620,14 +4620,6 @@ msgstr "Merchandise"
 msgid "Collaborators"
 msgstr "Medewerkers"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "Eigenaar"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "Medewerker"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "Volgers"
@@ -4683,9 +4675,6 @@ msgstr "Vergelijkbare luisterboeken"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Vergelijkbare podcasts"
-
-msgid "Playlist access"
-msgstr "Toegang tot playlist"
 
 msgid "Make private"
 msgstr "Privé maken"

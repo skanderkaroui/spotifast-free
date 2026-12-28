@@ -4594,14 +4594,6 @@ msgstr "グッズ"
 msgid "Collaborators"
 msgstr "コラボレーター"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "オーナー"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "共同編集者"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "フォロワー"
@@ -4657,9 +4649,6 @@ msgstr "似ているオーディオブック"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "似ているポッドキャスト"
-
-msgid "Playlist access"
-msgstr "プレイリストへのアクセス"
 
 msgid "Make private"
 msgstr "非公開にする"

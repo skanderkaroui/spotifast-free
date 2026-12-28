@@ -4645,14 +4645,6 @@ msgstr "Merch"
 msgid "Collaborators"
 msgstr "Mitwirkende"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "Eigentümer"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "Mitwirkender"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "Follower"
@@ -4708,9 +4700,6 @@ msgstr "Ähnliche Hörbücher"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Ähnliche Podcasts"
-
-msgid "Playlist access"
-msgstr "Playlist-Zugriff"
 
 msgid "Make private"
 msgstr "Privat machen"

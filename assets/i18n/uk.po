@@ -4648,14 +4648,6 @@ msgstr "Мерч"
 msgid "Collaborators"
 msgstr "Співавтори"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "Власник"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "Співавтор"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "Підписники"
@@ -4711,9 +4703,6 @@ msgstr "Схожі аудіокниги"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Схожі подкасти"
-
-msgid "Playlist access"
-msgstr "Доступ до плейліста"
 
 msgid "Make private"
 msgstr "Зробити приватним"

@@ -4606,14 +4606,6 @@ msgstr "Sanatçı ürünleri"
 msgid "Collaborators"
 msgstr "Ortak çalışanlar"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "Sahip"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "Katkıda bulunan"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "Takipçiler"
@@ -4669,9 +4661,6 @@ msgstr "Benzer sesli kitaplar"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Benzer podcast’ler"
-
-msgid "Playlist access"
-msgstr "Çalma listesi erişimi"
 
 msgid "Make private"
 msgstr "Gizli yap"

@@ -4441,14 +4441,6 @@ msgstr "周边商品"
 msgid "Collaborators"
 msgstr "协作者"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "所有者"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "贡献者"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "关注者"
@@ -4504,9 +4496,6 @@ msgstr "更多相似的有声书"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "更多相似的播客"
-
-msgid "Playlist access"
-msgstr "歌单访问权限"
 
 msgid "Make private"
 msgstr "设为私密"

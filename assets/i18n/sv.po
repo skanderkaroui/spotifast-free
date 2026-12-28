@@ -4582,14 +4582,6 @@ msgstr "Merch"
 msgid "Collaborators"
 msgstr "Medarbetare"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "Ägare"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "Medverkande"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "Följare"
@@ -4645,9 +4637,6 @@ msgstr "Liknande ljudböcker"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Liknande poddar"
-
-msgid "Playlist access"
-msgstr "Åtkomst till spellista"
 
 msgid "Make private"
 msgstr "Gör privat"
