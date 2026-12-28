@@ -5353,6 +5353,32 @@ mod tests {
         app.backend.shutdown();
     }
 
+    #[cfg(free_helper)]
+    #[test]
+    fn profile_privacy_follows_appearance_and_is_searchable_on_free() {
+        let (ctx, mut app) = accessible_app("settings-profile-privacy");
+        let privacy = "Profile privacy";
+        assert!(
+            !settings_text(&ctx, &mut app, "privacy")
+                .iter()
+                .any(|s| s == privacy)
+        );
+
+        apply_flags(&mut app, Some("settings"), Some("free-library"));
+        let text = settings_text(&ctx, &mut app, "");
+        let appearance = text.iter().position(|s| s == "Appearance").unwrap();
+        assert!(!text[..appearance].iter().any(|s| s == privacy));
+        let text = settings_text(&ctx, &mut app, "privacy");
+        for label in [
+            privacy,
+            "Show followers and following on my profile",
+            "Show published playlists on my profile",
+        ] {
+            assert!(text.iter().any(|s| s == label), "missing {label}");
+        }
+        app.backend.shutdown();
+    }
+
     #[test]
     fn settings_search_never_shows_a_section_for_an_unavailable_row() {
         let (ctx, mut app) = accessible_app("settings-search-availability");
