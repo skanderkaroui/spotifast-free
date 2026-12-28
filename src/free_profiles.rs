@@ -5,6 +5,7 @@ use crate::model::Page;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Tab {
     Overview,
+    Playlists,
     Followers,
     Following,
 }
@@ -12,6 +13,7 @@ impl Tab {
     pub fn key(self) -> &'static str {
         match self {
             Self::Overview => "profile",
+            Self::Playlists => "playlists",
             Self::Followers => "followers",
             Self::Following => "following",
         }
@@ -31,6 +33,7 @@ pub struct Profile {
     pub image: Option<String>,
     pub followers: Option<u64>,
     pub following: Option<u64>,
+    pub playlist_count: Option<u64>,
     pub rows: Vec<(String, Page)>,
 }
 #[derive(Clone, Debug, PartialEq)]
@@ -83,11 +86,16 @@ pub fn parse(v: &serde_json::Value, user: &str, tab: Tab) -> Result<Profile, cra
                 profile.followers = v["followers_count"].as_u64();
                 profile.following = v["following_count"].as_u64();
             }
+            profile.playlist_count = v["total_public_playlists_count"].as_u64();
             v["public_playlists"]
                 .as_array()
                 .map(Vec::as_slice)
                 .unwrap_or_default()
         }
+        Tab::Playlists => v["public_playlists"]
+            .as_array()
+            .ok_or_else(|| crate::api::ApiError::Decode("missing public playlists".into()))?
+            .as_slice(),
         _ => v["profiles"]
             .as_array()
             .ok_or_else(|| crate::api::ApiError::Decode("missing profile list".into()))?
@@ -98,7 +106,7 @@ pub fn parse(v: &serde_json::Value, user: &str, tab: Tab) -> Result<Profile, cra
         .filter_map(|row| {
             let name = row["name"].as_str().filter(|s| !s.is_empty())?;
             let uri = row["uri"].as_str()?;
-            let target = if tab == Tab::Overview {
+            let target = if matches!(tab, Tab::Overview | Tab::Playlists) {
                 Page::Playlist(uri.strip_prefix("spotify:playlist:")?.into())
             } else if let Some(user) = uri.strip_prefix("spotify:user:").filter(|u| valid_user(u)) {
                 Page::Profile(user.into(), Tab::Overview)
@@ -153,6 +161,13 @@ mod tests {
             serde_json::from_str(include_str!("testdata/free/profile-page.json")).unwrap();
         let p = parse(&v["profile"], "person", Tab::Overview).unwrap();
         assert_eq!(p.name, "Person 1");
+        assert_eq!(p.playlist_count, Some(2));
+        let all = parse(&v["playlists"], "person", Tab::Playlists).unwrap();
+        assert_eq!(all.rows.len(), 2);
+        assert!(all.rows.iter().all(|(_, p)| matches!(p, Page::Playlist(_))));
+        assert!(parse(&v["list"], "person", Tab::Playlists).is_err());
+        let page = Page::Profile("person".into(), Tab::Playlists);
+        assert_eq!(Page::decode(&page.encode()), Some(page));
         let mut hidden = v["profile"].clone();
         hidden["show_follows"] = json!(false);
         let hidden = parse(&hidden, "person", Tab::Overview).unwrap();

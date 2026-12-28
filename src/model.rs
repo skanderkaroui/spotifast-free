@@ -191,12 +191,13 @@ impl Page {
                     "album" => Page::Album(id.into()),
                     "artist" => Page::Artist(id.into()),
                     "artist-liked" => Page::ArtistLikedSongs(id.into()),
-                    "profile" | "followers" | "following"
+                    "profile" | "playlists" | "followers" | "following"
                         if crate::free_profiles::valid_user(id) =>
                     {
                         Page::Profile(
                             id.into(),
                             match kind {
+                                "playlists" => crate::free_profiles::Tab::Playlists,
                                 "followers" => crate::free_profiles::Tab::Followers,
                                 "following" => crate::free_profiles::Tab::Following,
                                 _ => crate::free_profiles::Tab::Overview,

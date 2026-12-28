@@ -20,6 +20,7 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui, user: &str, tab: Tab) {
         Some(Loadable::Loaded(profile)) => {
             let heading = match tab {
                 Tab::Overview => std::borrow::Cow::Borrowed(profile.name.as_str()),
+                Tab::Playlists => gettext(locale, "Public playlists"),
                 Tab::Followers => gettext(locale, "Followers"),
                 Tab::Following => gettext(locale, "Following"),
             };
@@ -59,7 +60,18 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui, user: &str, tab: Tab) {
                     }
                 });
                 ui.add_space(14.0);
-                ui.strong(gettext(locale, "Public playlists"));
+                if let Some(n) = profile
+                    .playlist_count
+                    .filter(|&n| n > profile.rows.len() as u64)
+                {
+                    let label = gettext(locale, "Public playlists");
+                    if ui.link(format!("{label}: {n}")).clicked() {
+                        app.actions
+                            .push(Action::Open(Page::Profile(user.into(), Tab::Playlists)));
+                    }
+                } else {
+                    ui.strong(gettext(locale, "Public playlists"));
+                }
             }
             if profile.rows.is_empty() {
                 ui.weak(gettext(locale, "Nothing to show."));

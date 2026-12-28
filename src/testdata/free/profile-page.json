@@ -10,7 +10,8 @@
     "uri": "spotify:playlist:playlist00000000000001",
     "name": "Playlist 1"
    }
-  ]
+  ],
+  "total_public_playlists_count": 2
  },
  "list": {
   "profiles": [
@@ -19,5 +20,18 @@
     "name": "Person 2"
    }
   ]
+ },
+ "playlists": {
+  "public_playlists": [
+   {
+    "uri": "spotify:playlist:playlist00000000000001",
+    "name": "Playlist 1"
+   },
+   {
+    "uri": "spotify:playlist:playlist00000000000002",
+    "name": "Playlist 2"
+   }
+  ],
+  "total_public_playlists_count": 2
  }
 }

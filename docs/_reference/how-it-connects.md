@@ -22,7 +22,8 @@ shelves, concert dates and merchandise. Empty sections stay hidden. Concerts
 link to Spotify and merchandise links open its shop, without buying anything.
 
 A Free playlist owner or listed collaborator opens their public profile. The helper
-reads the public playlists and follower counts. Opening Followers or Following
+reads a preview of up to ten public playlists and any public follower counts.
+Opening the public playlist count reads up to 200 playlists, as the web player does. Opening Followers or Following
 reads just that list, not the profiles of everyone in it. No permissions change.
 
 In the Free queue sidebar, **About the artist** under Now playing reads the

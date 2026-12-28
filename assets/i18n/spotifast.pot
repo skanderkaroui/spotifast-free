@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Spotifast\n"
 "Report-Msgid-Bugs-To: https://github.com/crmne/spotifast/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-28 11:12+0100\n"
+"POT-Creation-Date: 2026-12-28 11:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -116,23 +116,23 @@ msgstr ""
 msgid "Library"
 msgstr ""
 
-#: src/ui/sidebar.rs:1190 src/app.rs:11602 src/model.rs:942
+#: src/ui/sidebar.rs:1190 src/app.rs:11602 src/model.rs:943
 #: src/ui/search.rs:711 src/discovery.rs:29
 msgid "Playlists"
 msgstr ""
 
-#: src/ui/sidebar.rs:1191 src/model.rs:941 src/model.rs:1114
+#: src/ui/sidebar.rs:1191 src/model.rs:942 src/model.rs:1115
 #: src/ui/library.rs:17 src/ui/palette.rs:131 src/ui/search.rs:638
 #: src/discovery.rs:28
 msgid "Albums"
 msgstr ""
 
-#: src/ui/sidebar.rs:1192 src/model.rs:940 src/ui/library.rs:22
+#: src/ui/sidebar.rs:1192 src/model.rs:941 src/ui/library.rs:22
 #: src/ui/palette.rs:132 src/ui/search.rs:563 src/discovery.rs:27
 msgid "Artists"
 msgstr ""
 
-#: src/ui/sidebar.rs:1193 src/model.rs:943 src/ui/library.rs:27
+#: src/ui/sidebar.rs:1193 src/model.rs:944 src/ui/library.rs:27
 #: src/ui/palette.rs:133 src/ui/search.rs:762 src/discovery.rs:33
 msgid "Podcasts"
 msgstr ""
@@ -455,7 +455,7 @@ msgstr ""
 
 #: src/ui/queue.rs:661 src/ui/queue.rs:694 src/ui/widgets.rs:3694
 #: src/ui/collection.rs:2593 src/ui/prerelease.rs:304 src/ui/discovery.rs:225
-#: src/ui/profile.rs:64 src/ui/now_artist.rs:54
+#: src/ui/profile.rs:88 src/ui/now_artist.rs:54
 msgid "Retry"
 msgstr ""
 
@@ -2657,7 +2657,7 @@ msgstr ""
 msgid "Compilation"
 msgstr ""
 
-#: src/api/models.rs:301 src/model.rs:1117
+#: src/api/models.rs:301 src/model.rs:1118
 msgid "Appears On"
 msgstr ""
 
@@ -2671,50 +2671,50 @@ msgstr ""
 msgid "{rate} fps, your screen"
 msgstr ""
 
-#: src/model.rs:781
+#: src/model.rs:782
 msgid "Last 4 weeks"
 msgstr ""
 
-#: src/model.rs:782
+#: src/model.rs:783
 msgid "Last 6 months"
 msgstr ""
 
-#: src/model.rs:783
+#: src/model.rs:784
 msgid "Past year"
 msgstr ""
 
-#: src/model.rs:792
+#: src/model.rs:793
 msgid "Calculated from your listening over approximately the last 4 weeks."
 msgstr ""
 
-#: src/model.rs:796
+#: src/model.rs:797
 msgid "Calculated from your listening over approximately the last 6 months."
 msgstr ""
 
-#: src/model.rs:800
+#: src/model.rs:801
 msgid "Calculated from several years of listening history."
 msgstr ""
 
-#: src/model.rs:938 src/model.rs:1113 src/discovery.rs:25
+#: src/model.rs:939 src/model.rs:1114 src/discovery.rs:25
 #: src/ui/discovery.rs:167 src/ui/discovery.rs:235
 msgctxt "filter"
 msgid "All"
 msgstr ""
 
-#: src/model.rs:939 src/ui/search.rs:459 src/discovery.rs:26
+#: src/model.rs:940 src/ui/search.rs:459 src/discovery.rs:26
 msgid "Songs"
 msgstr ""
 
-#: src/model.rs:944 src/ui/library.rs:32 src/ui/search.rs:304
+#: src/model.rs:945 src/ui/library.rs:32 src/ui/search.rs:304
 #: src/discovery.rs:34
 msgid "Episodes"
 msgstr ""
 
-#: src/model.rs:1115
+#: src/model.rs:1116
 msgid "Singles & EPs"
 msgstr ""
 
-#: src/model.rs:1116
+#: src/model.rs:1117
 msgid "Compilations"
 msgstr ""
 
@@ -4411,23 +4411,23 @@ msgstr ""
 msgid "Merch"
 msgstr ""
 
-#: src/ui/profile.rs:23 src/ui/profile.rs:31
-msgid "Followers"
-msgstr ""
-
-#: src/ui/profile.rs:24 src/ui/profile.rs:36
-msgid "Following"
-msgstr ""
-
-#: src/ui/profile.rs:50
+#: src/ui/profile.rs:23 src/ui/profile.rs:67 src/ui/profile.rs:73
 msgid "Public playlists"
 msgstr ""
 
-#: src/ui/profile.rs:53
+#: src/ui/profile.rs:24 src/ui/profile.rs:44
+msgid "Followers"
+msgstr ""
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr ""
+
+#: src/ui/profile.rs:77
 msgid "Nothing to show."
 msgstr ""
 
-#: src/ui/profile.rs:63
+#: src/ui/profile.rs:87
 msgid "Could not load profile."
 msgstr ""
 

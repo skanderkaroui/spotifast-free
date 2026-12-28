@@ -596,6 +596,7 @@
       if (typeof q?.user !== 'string' || !USERNAME.test(q.user) || ['.', '..'].includes(q.user)) return null;
       const base = `https://spclient.wg.spotify.com/user-profile-view/v3/profile/${encodeURIComponent(q.user)}`;
       if (q.tab === 'profile') return `${base}?playlist_limit=10&artist_limit=10&episode_limit=10&market=from_token`;
+      if (q.tab === 'playlists') return `${base}/playlists?offset=0&limit=200&market=from_token`;
       return ['followers', 'following'].includes(q.tab) ? `${base}/${q.tab}?market=from_token` : null;
     },
     profile: (username) => (typeof username === 'string' && USERNAME.test(username)
