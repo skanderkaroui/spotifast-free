@@ -1059,20 +1059,8 @@ fn discovery_refresh_shortcuts_target_the_current_page_only_on_free() {
     });
 }
 
-#[test]
-fn free_home_back_keeps_its_scroll_before_the_background_answer() {
-    use crate::api::models::User;
+fn discovery_test_home(app: &mut App, shelf_count: usize) -> crate::discovery::View {
     use crate::discovery::{Card, Section, Sheet, View};
-    let mut app = app_for("discovery-back-scroll", true, SONG);
-    app.backend.set_offline(true);
-    app.auth = AuthStatus::Connected {
-        username: "first".into(),
-    };
-    app.user = Some(User {
-        id: "first".into(),
-        ..Default::default()
-    });
-    app.open(Page::Home);
     let view = View::Home(String::new());
     let card = Card {
         uri: "spotify:album:example".into(),
@@ -1085,7 +1073,7 @@ fn free_home_back_keeps_its_scroll_before_the_background_answer() {
         item: None,
     };
     let sheet = Sheet {
-        sections: (0..20)
+        sections: (0..shelf_count)
             .map(|n| Section {
                 title: format!("Shelf {n}"),
                 cards: vec![card.clone()],
@@ -1096,6 +1084,23 @@ fn free_home_back_keeps_its_scroll_before_the_background_answer() {
     };
     let serial = app.discovery.begin(&view, 0).unwrap();
     app.discovery.finish(&view, serial, 0, Ok(sheet));
+    view
+}
+
+#[test]
+fn free_home_back_keeps_its_scroll_before_the_background_answer() {
+    use crate::api::models::User;
+    let mut app = app_for("discovery-back-scroll", true, SONG);
+    app.backend.set_offline(true);
+    app.auth = AuthStatus::Connected {
+        username: "first".into(),
+    };
+    app.user = Some(User {
+        id: "first".into(),
+        ..Default::default()
+    });
+    app.open(Page::Home);
+    let view = discovery_test_home(&mut app, 20);
     let ctx = egui::Context::default();
     let draw = |app: &mut App| {
         let mut output = ctx.run_ui(
@@ -1131,5 +1136,72 @@ fn free_home_back_keeps_its_scroll_before_the_background_answer() {
         ..Default::default()
     })));
     assert!(app.discovery.visible(&view).is_none());
+    app.backend.shutdown();
+}
+
+#[test]
+fn free_discovery_cover_toggles_its_playing_context_instead_of_restarting() {
+    let mut app = app_for("discovery-cover", true, SONG);
+    app.backend.set_offline(true);
+    let _ = discovery_test_home(&mut app, 1);
+    app.assumed_context = Some(AssumedContext {
+        uri: "spotify:album:example".into(),
+        shuffle: None,
+        at: Instant::now(),
+    });
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let frame = |app: &mut App, events| {
+        let mut output = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1000., 600.),
+                )),
+                events,
+                ..Default::default()
+            },
+            |ui| crate::ui::home::show(app, ui),
+        );
+        output.textures_delta.clear();
+        output.platform_output.accesskit_update.unwrap()
+    };
+    let tree = frame(&mut app, vec![]);
+    let rect = tree
+        .nodes
+        .iter()
+        .find(|(_, n)| n.label() == Some("Example, "))
+        .unwrap()
+        .1
+        .bounds()
+        .unwrap();
+    let hover = egui::pos2(rect.x0 as f32 + 25., rect.y0 as f32 + 25.);
+    let tree = frame(&mut app, vec![egui::Event::PointerMoved(hover)]);
+    let target = tree
+        .nodes
+        .iter()
+        .find(|(_, n)| n.label() == Some("Pause"))
+        .expect("playing album offers Pause")
+        .0;
+    frame(
+        &mut app,
+        vec![egui::Event::AccessKitActionRequest(
+            egui::accesskit::ActionRequest {
+                target_tree: egui::accesskit::TreeId::ROOT,
+                target_node: target,
+                action: egui::accesskit::Action::Click,
+                data: None,
+            },
+        )],
+    );
+    assert!(app.actions.iter().any(|a| matches!(a, Action::TogglePlay)));
+    assert!(
+        !app.actions
+            .iter()
+            .any(|a| matches!(a, Action::PlayContext { .. }))
+    );
+    app.assumed_context = None;
+    let tree = frame(&mut app, vec![egui::Event::PointerMoved(hover)]);
+    assert!(tree.nodes.iter().any(|(_, n)| n.label() == Some("Play")));
     app.backend.shutdown();
 }
