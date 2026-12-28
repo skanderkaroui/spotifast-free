@@ -74,6 +74,8 @@ pub struct Capabilities {
     /// librespot's settings: device name, quality, normalisation, autoplay,
     /// gapless, buffer, cache, reconnect and restart.
     pub engine_settings: bool,
+    /// Timed pauses. The Free web player offers no sleep timer.
+    pub sleep_timer: bool,
     /// Upcoming-album countdowns and pre-saves, which use librespot's session.
     pub prerelease: bool,
 }
@@ -96,6 +98,7 @@ impl Capabilities {
                 sound_effects: true,
                 visualizers: true,
                 engine_settings: true,
+                sleep_timer: true,
                 prerelease: true,
             },
             Engine::FreeWebPlayer => Self {
@@ -114,6 +117,7 @@ impl Capabilities {
                 sound_effects: false,
                 visualizers: false,
                 engine_settings: false,
+                sleep_timer: false,
                 prerelease: false,
             },
         }

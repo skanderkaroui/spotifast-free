@@ -10,7 +10,7 @@
 use serde_json::{Value, json};
 
 use crate::api::ApiError;
-use crate::api::models::{Owner, Playlist};
+use crate::api::models::{Owner, Playlist, RangeMove};
 use crate::backend::{ApiRequest, ApiResponse};
 use crate::free_reads as free;
 use crate::session_reads::RemovedRow;
@@ -36,6 +36,7 @@ pub async fn handle(
         } => ApiResponse::PlaylistItemsChanged {
             id: playlist_id.clone(),
             message: format!("Added to {playlist_name}"),
+            added: true,
             result: add(reader, playlist_id, uris, *position).await,
         },
         ApiRequest::RemoveFromPlaylist {
@@ -43,17 +44,16 @@ pub async fn handle(
         } => ApiResponse::PlaylistItemsChanged {
             id: playlist_id.clone(),
             message: "Removed from playlist".to_string(),
+            added: false,
             result: remove_songs(reader, playlist_id, uris).await,
         },
         ApiRequest::ReorderPlaylist {
-            playlist_id,
-            range_start,
-            insert_before,
-            ..
+            playlist_id, moves, ..
         } => ApiResponse::PlaylistItemsChanged {
             id: playlist_id.clone(),
             message: String::new(),
-            result: reorder(reader, playlist_id, *range_start, *insert_before).await,
+            added: false,
+            result: reorder(reader, playlist_id, moves).await,
         },
         ApiRequest::CheckPlaylistDuplicates {
             playlist_id,
@@ -247,8 +247,8 @@ pub fn remove_query(playlist_id: &str, uids: &[String]) -> Value {
     )
 }
 
-/// `moveItemsInPlaylist`: the row `uid` to the end, or before `before`.
-pub fn move_query(playlist_id: &str, uid: &str, before: Option<&str>) -> Value {
+/// `moveItemsInPlaylist`: the rows `uids` to the end, or before `before`.
+pub fn move_query(playlist_id: &str, uids: &[String], before: Option<&str>) -> Value {
     let new_position = match before {
         Some(before) => position("BEFORE_UID", Some(before)),
         None => position("BOTTOM_OF_PLAYLIST", None),
@@ -256,7 +256,7 @@ pub fn move_query(playlist_id: &str, uid: &str, before: Option<&str>) -> Value {
     free::persisted(
         "moveItemsInPlaylist",
         MUTATION,
-        json!({"playlistUri": playlist_uri(playlist_id), "uids": [uid], "newPosition": new_position}),
+        json!({"playlistUri": playlist_uri(playlist_id), "uids": uids, "newPosition": new_position}),
     )
 }
 
@@ -302,21 +302,37 @@ async fn remove_songs(
     revision(reader, id).await
 }
 
-/// Moves the row at `from` to sit before the row now at `to`, as the Web
-/// API's `range_start`/`insert_before` with one row.
+/// Makes `moves` in order, each counting the list as the one before left
+/// it, as the Web API's playlist reorder does.
 async fn reorder(
     reader: &crate::web_player::Reader,
     id: &str,
-    from: u32,
-    to: u32,
+    moves: &[RangeMove],
 ) -> Result<Option<String>, ApiError> {
     let list = rows(reader, id).await?;
-    let moved = list.rows.get(from as usize).ok_or_else(changed)?;
-    if to == from || to == from + 1 {
+    let mut uids: Vec<String> = list.rows.iter().map(|row| row.uid.clone()).collect();
+    let mut asked = false;
+    for step in moves {
+        let (start, before) = (step.start as usize, step.before as usize);
+        let end = start + step.length as usize;
+        let moved = uids.get(start..end).ok_or_else(changed)?.to_vec();
+        if (start..=end).contains(&before) {
+            continue;
+        }
+        let target = uids.get(before).cloned();
+        ask(reader, move_query(id, &moved, target.as_deref())).await?;
+        asked = true;
+        uids.drain(start..end);
+        let at = if before > start {
+            before.min(uids.len() + moved.len()) - moved.len()
+        } else {
+            before
+        };
+        uids.splice(at..at, moved);
+    }
+    if !asked {
         return Ok(list.revision);
     }
-    let before = list.rows.get(to as usize).map(|row| row.uid.as_str());
-    ask(reader, move_query(id, &moved.uid, before)).await?;
     revision(reader, id).await
 }
 
@@ -783,8 +799,11 @@ mod tests {
             &[(200, ROWS), (200, OK), (200, ROWS)],
             ApiRequest::ReorderPlaylist {
                 playlist_id: ID.into(),
-                range_start: 2,
-                insert_before: 0,
+                moves: vec![RangeMove {
+                    start: 2,
+                    length: 1,
+                    before: 0,
+                }],
                 snapshot_id: None,
             },
         );
@@ -804,8 +823,11 @@ mod tests {
             &[(200, ROWS), (200, OK), (200, ROWS)],
             ApiRequest::ReorderPlaylist {
                 playlist_id: ID.into(),
-                range_start: 0,
-                insert_before: 3,
+                moves: vec![RangeMove {
+                    start: 0,
+                    length: 1,
+                    before: 3,
+                }],
                 snapshot_id: None,
             },
         );
@@ -813,6 +835,40 @@ mod tests {
             sent[1]["variables"]["newPosition"],
             json!({"moveType": "BOTTOM_OF_PLAYLIST", "fromUid": null})
         );
+    }
+
+    /// Several picked rows move together, and a later step counts the list
+    /// as the step before left it.
+    #[test]
+    fn several_rows_move_together_in_order() {
+        let step = |start, length, before| RangeMove {
+            start,
+            length,
+            before,
+        };
+        let request = |moves| ApiRequest::ReorderPlaylist {
+            playlist_id: ID.into(),
+            moves,
+            snapshot_id: None,
+        };
+        let (response, sent) = run(
+            &[(200, ROWS), (200, OK), (200, OK), (200, ROWS)],
+            request(vec![step(1, 2, 0), step(0, 1, 3)]),
+        );
+        changed_with(response).unwrap();
+        let uids = |sent: &Value| sent["variables"]["uids"].clone();
+        let first = uids(&sent[1]);
+        assert_eq!(first.as_array().unwrap().len(), 2);
+        assert_eq!(first[1], "917b0d1eb385902afabd");
+        assert_eq!(uids(&sent[2]), json!([first[0]]), "the row now on top");
+        assert_eq!(
+            sent[2]["variables"]["newPosition"]["moveType"],
+            "BOTTOM_OF_PLAYLIST"
+        );
+
+        let (response, sent) = run(&[(200, ROWS)], request(vec![step(0, 2, 1)]));
+        changed_with(response).unwrap();
+        assert_eq!(sent.len(), 1, "a drop on its own rows changes nothing");
     }
 
     /// A refused mutation is the app's usual failed change.
@@ -1157,8 +1213,11 @@ mod tests {
             }
             change(ApiRequest::ReorderPlaylist {
                 playlist_id: id.clone(),
-                range_start: 3,
-                insert_before: 0,
+                moves: vec![RangeMove {
+                    start: 3,
+                    length: 1,
+                    before: 0,
+                }],
                 snapshot_id: None,
             })?;
             check(&[c, a, d, b])?;
@@ -1175,8 +1234,8 @@ mod tests {
                     &id,
                     &[RemovedRow {
                         uri: a.into(),
-                        position: 1,
-                        copy: 0,
+                        position: Some(1),
+                        copy: Some(0),
                     }],
                 ))
                 .map_err(|e| e.to_string())?;
@@ -1297,15 +1356,15 @@ mod tests {
             .unwrap();
         let picked = [RemovedRow {
             uri: B.into(),
-            position: 1,
-            copy: 0,
+            position: Some(1),
+            copy: Some(0),
         }];
         let result = runtime.block_on(remove_rows(&reader, ID, &picked));
         assert_eq!(result.unwrap().as_deref(), Some(REVISION));
         let gone = [RemovedRow {
             uri: "spotify:track:gone".into(),
-            position: 1,
-            copy: 0,
+            position: Some(1),
+            copy: Some(0),
         }];
         let refused = runtime.block_on(remove_rows(&reader, ID, &gone));
         assert!(matches!(refused, Err(ApiError::Status { status: 409, .. })));

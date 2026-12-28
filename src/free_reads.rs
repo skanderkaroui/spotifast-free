@@ -968,6 +968,7 @@ pub async fn play_counts(
         async move { answer(pending.await) }
     };
     let mut counts = std::collections::HashMap::new();
+    let mut unplayable = std::collections::HashSet::new();
     match crate::util::uri_kind(uri) {
         Some("artist") => {
             let body = read(artist_query(uri))
@@ -986,6 +987,9 @@ pub async fn play_counts(
                     .map_err(|error| error.to_string())?;
                 let (rows, total) =
                     play_count_page(&body, &mut counts).map_err(|error| error.to_string())?;
+                if let Some(page) = body.pointer("/data/albumUnion/tracksV2") {
+                    crate::session_reads::unplayable_from(page, &mut unplayable);
+                }
                 offset += rows;
                 if rows == 0 || offset >= total || offset >= MAX_PLAY_COUNT_ROWS {
                     break;
@@ -997,6 +1001,7 @@ pub async fn play_counts(
     // The Free query leaves out the prerelease, so no upcoming album here.
     Ok(crate::session_reads::PageMetadata {
         play_counts: counts,
+        unplayable,
         upcoming: None,
     })
 }

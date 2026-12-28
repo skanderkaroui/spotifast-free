@@ -37,7 +37,7 @@ files = ["src/updates.rs"]
 [[rule]]
 from = "github.com/crmne/spotifast/releases"
 to = "github.com/skanderkaroui/spotifast-free/releases"
-files = ["packaging/homebrew/spotifast.rb.in"]
+files = ["packaging/homebrew/spotifast.rb.in", "src/demo.rs"]
 
 [[rule]]
 from = "https://github.com/crmne/spotifast"
@@ -57,7 +57,7 @@ files = ["src/updates.rs"]
 [[rule]]
 from = "packaging/applications/spotifast.desktop"
 to = "packaging/applications/spotifast-free.desktop"
-files = [".github/workflows/release.yml", "flake.nix", "packaging/arch/*/PKGBUILD.in", "packaging/test-launchers.py"]
+files = [".github/actions/linux-build/action.yml", ".github/workflows/release.yml", "flake.nix", "packaging/arch/*/PKGBUILD.in", "packaging/test-launchers.py"]
 
 [[rule]]
 from = "share/applications/spotifast.desktop"

@@ -769,3 +769,21 @@ fn volume_drag_follows_the_handle() {
         assert_eq!(app.now_playing().unwrap().volume_percent, 45);
     });
 }
+
+#[test]
+fn only_premium_can_arm_a_sleep_timer() {
+    both("sleep-timer", |free, app| {
+        for action in [Action::SetSleepTimer(Some(60)), Action::SleepAtTrackEnd] {
+            run(app, action);
+            assert_eq!(app.sleep_timer.is_some(), !free);
+            run(app, Action::SetSleepTimer(None));
+        }
+        if free {
+            // A timer armed before an account switch must not pause the helper.
+            app.sleep_timer = Some(SleepTimer::Deadline(Instant::now()));
+            app.tick_sleep_timer(Instant::now());
+            assert!(app.sleep_timer.is_none());
+            assert!(app.backend.take_player_commands().is_empty());
+        }
+    });
+}
