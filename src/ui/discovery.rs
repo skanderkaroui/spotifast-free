@@ -86,6 +86,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
         theme::section_title(ui, &palette, &gettext(locale, "You're offline"));
         return;
     }
+    if matches!(view, View::Timeline) {
+        theme::section_title(ui, &palette, &gettext(locale, "Listening history"));
+    }
     if let View::Search(term, kind) = &view {
         let chips = app
             .discovery
@@ -185,6 +188,21 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
                         app.actions.push(open(v.clone()))
                     }
                 });
+            }
+            if matches!(view, View::Timeline) {
+                for (index, c) in section.cards.iter().enumerate() {
+                    ui.push_id((&section.title, index), |ui| {
+                        if ui.link(&c.title).clicked()
+                            && let Some(a) = card_action(c)
+                        {
+                            app.actions.push(a);
+                        }
+                        if !c.subtitle.is_empty() {
+                            ui.small(&c.subtitle);
+                        }
+                    });
+                }
+                continue;
             }
             widgets::grid(ui, |ui| {
                 for c in &section.cards {

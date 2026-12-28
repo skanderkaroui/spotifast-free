@@ -618,6 +618,16 @@ fn queue_is_empty(app: &App) -> bool {
 }
 
 fn recents_contents(app: &mut App, ui: &mut egui::Ui) {
+    if app.free_web_player()
+        && ui
+            .button(gettext(app.locale, "Listening history").as_ref())
+            .clicked()
+    {
+        app.actions.push(Action::Open(crate::model::Page::Discover(
+            crate::discovery::View::Timeline,
+        )));
+    }
+
     let palette = app.palette;
     // Share the rows to avoid borrow issues while drawing. The rows are both
     // histories as one: what was played here, which Spotify is never told

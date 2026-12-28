@@ -42,6 +42,7 @@ pub enum View {
     Search(String, Kind),
     Browse,
     RecentSearches,
+    Timeline,
     Genre(String),
     GenreSection(String),
     Home(String),
@@ -127,7 +128,9 @@ impl State {
                         .collect();
                     let mut added = false;
                     for mut s in new.sections.drain(..) {
-                        s.cards.retain(|c| seen.insert(c.uri.clone()));
+                        if !matches!(view, View::Timeline) {
+                            s.cards.retain(|c| seen.insert(c.uri.clone()));
+                        }
                         added |= !s.cards.is_empty();
                         if let Some(prev) = sheet.sections.iter_mut().find(|x| x.title == s.title) {
                             prev.cards.extend(s.cards)

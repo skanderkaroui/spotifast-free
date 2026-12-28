@@ -14,6 +14,14 @@ use super::widgets::{self, TrackRow};
 
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
     if app.free_web_player() {
+        if ui
+            .button(gettext(app.locale, "Listening history").as_ref())
+            .clicked()
+        {
+            app.actions.push(Action::Open(Page::Discover(
+                crate::discovery::View::Timeline,
+            )));
+        }
         super::discovery::show(app, ui, crate::discovery::View::Home(String::new()));
         return;
     }

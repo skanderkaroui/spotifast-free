@@ -188,6 +188,11 @@ fn query(view: &View, offset: u32) -> Option<Value> {
             HOME_HASH,
             json!({"timeZone":zone(),"sp_t":"","uri":uri,"sectionItemsOffset":offset,"sectionItemsLimit":20,"includeHomeChapterVideoCards":false,"homeEndUserIntegration":"INTEGRATION_WEB_PLAYER","includeEpisodeContentRatingsV2":true}),
         ),
+        View::Timeline => persisted(
+            "recents",
+            "94be830be40f0f3759ef83a4ea6e4dd1bef1f6108f7502c11ee1fa7fb1bb1658",
+            json!({"uris":["spotify:list:recents:page"],"limit":100,"offset":offset}),
+        ),
         View::Browse => persisted(
             "browseAll",
             "dbd8b55e09a58afc52eab438bc228ba28fd72ac2f2148c6c26354980e4579001",
@@ -293,6 +298,66 @@ fn parse(view: &View, b: &Value, offset: u32) -> Result<Sheet, ApiError> {
                 .ok_or_else(bad)?;
             section = genre_section(s, false)?;
             sheet.next = next_page(&s["sectionItems"], offset);
+        }
+        View::Timeline => {
+            let block = b.pointer("/data/lists/0/items").ok_or_else(bad)?;
+            for r in list(block, "/items")? {
+                let entity = &r["entity"]["data"];
+                let (Some(uri), Some(title)) = (
+                    entity["uri"].as_str(),
+                    text(entity, &["/identityTrait/name"]),
+                ) else {
+                    continue;
+                };
+                let date = &r["addedAt"];
+                let day = match (
+                    date["year"].as_i64(),
+                    date["month"].as_i64(),
+                    date["day"].as_i64(),
+                ) {
+                    (Some(y), Some(m), Some(d))
+                        if (1..=12).contains(&m) && (1..=31).contains(&d) =>
+                    {
+                        format!("{y:04}-{m:02}-{d:02}")
+                    }
+                    _ => String::new(),
+                };
+                if sheet.sections.last().is_none_or(|s| s.title != day) {
+                    sheet.sections.push(Section {
+                        title: day,
+                        ..Default::default()
+                    });
+                }
+                let kind = uri.split(':').nth(1).unwrap_or_default();
+                let c = Card {
+                    uri: uri.into(),
+                    title: title.into(),
+                    kind: match kind {
+                        "album" => "Album",
+                        "artist" => "Artist",
+                        "playlist" => "Playlist",
+                        "track" => "Track",
+                        "episode" => "Episode",
+                        "show" => "Podcast",
+                        _ => "Entity",
+                    }
+                    .into(),
+                    subtitle: text(entity, &["/identityTrait/contributors/items/0/name"])
+                        .unwrap_or_default()
+                        .into(),
+                    image: text(
+                        entity,
+                        &["/visualIdentityTrait/squareCoverImage/image/data/sources/0/url"],
+                    )
+                    .filter(|u| u.starts_with("https://"))
+                    .map(str::to_owned),
+                    item: None,
+                };
+                if let Some(s) = sheet.sections.last_mut() {
+                    s.cards.push(c)
+                }
+            }
+            sheet.next = next_page(block, offset);
         }
         View::Search(_, Kind::All) => {
             sheet.chips.push(Kind::All);
@@ -542,5 +607,35 @@ mod home_tests {
         assert_eq!(q["variables"]["sectionItemsOffset"], 20);
         assert_eq!(q["variables"]["sp_t"], "");
         assert!(parse(&v, &json!({"data":null}), 0).is_err());
+    }
+}
+#[cfg(test)]
+mod timeline_tests {
+    use super::*;
+    #[test]
+    fn timeline_uses_spotifys_dates_and_keeps_repeat_listens() {
+        let b: Value =
+            serde_json::from_str(include_str!("testdata/free/discovery-timeline.json")).unwrap();
+        let v = View::Timeline;
+        let first = parse(&v, &b, 0).unwrap();
+        assert_eq!(first.sections.len(), 2);
+        assert_eq!(first.next, Some(100));
+        let mut state = crate::discovery::State::default();
+        let serial = state.begin(&v, 0).unwrap();
+        state.finish(&v, serial, 0, Ok(first.clone()));
+        let serial = state.begin(&v, 100).unwrap();
+        state.finish(&v, serial, 100, Ok(first));
+        assert_eq!(state.sheet.unwrap().sections[0].cards.len(), 2);
+        assert_eq!(
+            query(&v, 200).unwrap()["variables"],
+            json!({"uris":["spotify:list:recents:page"],"offset":200,"limit":100})
+        );
+        assert!(parse(&v, &json!({"data":null}), 0).is_err());
+        assert!(
+            parse(&v, &json!({"data":{"lists":[{"items":{"items":[]}}]}}), 0)
+                .unwrap()
+                .sections
+                .is_empty()
+        );
     }
 }

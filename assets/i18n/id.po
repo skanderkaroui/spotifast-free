@@ -4479,3 +4479,6 @@ msgstr "Tidak ada hasil"
 
 msgid "Browse all"
 msgstr "Jelajahi semua"
+
+msgid "Listening history"
+msgstr "Riwayat mendengarkan"

@@ -1,0 +1,63 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "data": {
+  "lists": [
+   {
+    "items": {
+     "items": [
+      {
+       "addedAt": {
+        "year": 2001,
+        "month": 1,
+        "day": 2
+       },
+       "entity": {
+        "data": {
+         "uri": "spotify:playlist:playlist00000000000001",
+         "identityTrait": {
+          "name": "Example",
+          "contributors": {
+           "items": [
+            {
+             "name": "Example"
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      {
+       "addedAt": {
+        "year": 2001,
+        "month": 1,
+        "day": 1
+       },
+       "entity": {
+        "data": {
+         "uri": "spotify:track:track00000000000000001",
+         "identityTrait": {
+          "name": "Example",
+          "contributors": {
+           "items": [
+            {
+             "name": "Example"
+            }
+           ]
+          }
+         }
+        }
+       }
+      }
+     ],
+     "pagingInfo": {
+      "limit": 100,
+      "nextOffset": 100,
+      "offset": 0
+     },
+     "totalCount": 250
+    }
+   }
+  ]
+ }
+}
