@@ -332,8 +332,7 @@ pub struct Actions<'a> {
     pub plays_shown_rows: bool,
 }
 
-/// The big play button and its neighbours; returns the filter text if a
-/// filter field was shown.
+/// The big play button and its neighbours, with an optional filter.
 pub fn actions_row(
     app: &mut App,
     ui: &mut egui::Ui,
@@ -342,6 +341,19 @@ pub fn actions_row(
 ) {
     let palette = app.palette;
     let locale = app.locale;
+    let mut filter = filter;
+    let show_filter = |ui: &mut egui::Ui, text: &mut String| {
+        let width = ui.available_width().min(220.0);
+        widgets::search_field(
+            ui,
+            &palette,
+            locale,
+            egui::Id::unique(("collection-filter", actions.name)),
+            text,
+            &gettext(locale, "Filter"),
+            width,
+        );
+    };
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 18.0;
         if let Some(uri) = &actions.play_uri {
@@ -518,20 +530,19 @@ pub fn actions_row(
                 }
             });
         }
-        if let Some(filter) = filter {
+        // Search and Clear take 64 points. Leave at least as much for typing
+        // or put the field below the buttons when the queue squeezes the page.
+        if ui.available_width() >= 128.0
+            && let Some(text) = filter.take()
+        {
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                widgets::search_field(
-                    ui,
-                    &palette,
-                    locale,
-                    egui::Id::unique(("collection-filter", actions.name)),
-                    filter,
-                    &gettext(locale, "Filter"),
-                    220.0,
-                );
+                show_filter(ui, text);
             });
         }
     });
+    if let Some(text) = filter {
+        show_filter(ui, text);
+    }
     ui.add_space(14.0);
 }
 
@@ -7677,7 +7688,13 @@ mod tests {
     #[test]
     fn playlist_refresh_lives_in_more_and_accepts_pointer_and_keyboard() {
         use egui::accesskit::{Action as AccessibleAction, ActionRequest, TreeId};
-        for width in [400.0, 800.0] {
+        // With the queue open, an 800-point window leaves 262 for this row.
+        for (width, row_width) in [
+            (800.0, 262.0),
+            (860.0, 322.0),
+            (400.0, 400.0),
+            (800.0, 800.0),
+        ] {
             for activation in [None, Some(egui::Key::Enter), Some(egui::Key::Space)] {
                 let ctx = egui::Context::default();
                 ctx.enable_accesskit();
@@ -7696,6 +7713,7 @@ mod tests {
                             ..Default::default()
                         },
                         |ui| {
+                            ui.set_max_width(row_width);
                             actions_row(
                                 &mut app,
                                 ui,
@@ -7760,6 +7778,12 @@ mod tests {
                     "no toolbar refresh control"
                 );
                 let (_, more) = locate(&closed, "More");
+                let (_, field) = locate(&closed, "Filter");
+                if row_width == 262.0 {
+                    assert!(field.y > more.y + 28.0, "Filter must wrap below More");
+                } else {
+                    assert!(field.x > more.x && (field.y - more.y).abs() < 17.0);
+                }
                 frame(false, click(more));
                 // A menu's first frame only measures it.
                 frame(false, vec![]);
