@@ -55,6 +55,13 @@ pub async fn handle(
             added: false,
             result: reorder(reader, playlist_id, moves).await,
         },
+        ApiRequest::PlaylistHolds { id, uri } => ApiResponse::PlaylistHolds {
+            id: id.clone(),
+            uri: uri.clone(),
+            result: rows(reader, id)
+                .await
+                .map(|list| list.rows.iter().any(|row| row.uri == *uri)),
+        },
         ApiRequest::CheckPlaylistDuplicates {
             playlist_id,
             playlist_name,
@@ -915,6 +922,24 @@ mod tests {
         };
         assert_eq!(position, Some(2));
         assert_eq!(result.unwrap(), [B]);
+    }
+
+    #[test]
+    fn playlist_membership_matches_the_requested_song() {
+        for (uri, held) in [(B, true), ("spotify:track:new", false)] {
+            let (response, sent) = run(
+                &[(200, ROWS)],
+                ApiRequest::PlaylistHolds {
+                    id: ID.into(),
+                    uri: uri.into(),
+                },
+            );
+            assert_eq!(sent, [read(0, PAGE)]);
+            let Some(ApiResponse::PlaylistHolds { result, .. }) = response else {
+                panic!("{response:?}");
+            };
+            assert_eq!(result.unwrap(), held, "{uri}");
+        }
     }
 
     /// A new playlist is made on the playlist service and put at the top
