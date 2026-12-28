@@ -116,6 +116,14 @@ pub(crate) fn search_show(data: &Value) -> Option<Show> {
     podcast(data)
 }
 
+/// Whether an episode is for the podcast's subscribers and this account is
+/// not one, as the web player decides it: paywalled, and not playable until
+/// paid for. `None` when the answer does not say.
+pub fn subscriber_only(data: &Value) -> Option<bool> {
+    let paywalled = data.pointer("/restrictions/paywallContent")?.as_bool()?;
+    Some(paywalled && str_at(data, "/playability/reason") == Some("PAYMENT_REQUIRED"))
+}
+
 /// An episode as the web player describes it. Its place is Spotify's own
 /// (`playedState`): started, finished, or not begun.
 fn episode_data(data: &Value) -> Option<Episode> {
@@ -141,6 +149,7 @@ fn episode_data(data: &Value) -> Option<Episode> {
         explicit: str_at(data, "/contentRating/label") == Some("EXPLICIT"),
         resume_point,
         show: data.pointer("/podcastV2/data").and_then(podcast),
+        subscriber_only: subscriber_only(data),
         external_urls: link(&uri),
         uri,
     })
@@ -457,6 +466,23 @@ mod tests {
         let mut restricted = podcast;
         restricted["data"]["podcastUnionV2"]["__typename"] = "RestrictedContent".into();
         assert_eq!(is_audiobook(&restricted), None);
+        let episode = |paywalled: bool, reason: &str| {
+            json!({
+                "restrictions": {"paywallContent": paywalled},
+                "playability": {"playable": reason == "PLAYABLE", "reason": reason},
+            })
+        };
+        assert_eq!(
+            subscriber_only(&episode(true, "PAYMENT_REQUIRED")),
+            Some(true)
+        );
+        assert_eq!(
+            subscriber_only(&episode(true, "PLAYABLE")),
+            Some(false),
+            "a subscriber"
+        );
+        assert_eq!(subscriber_only(&episode(false, "PLAYABLE")), Some(false));
+        assert_eq!(subscriber_only(&json!({})), None);
         assert!(show(&restricted).is_err());
     }
 

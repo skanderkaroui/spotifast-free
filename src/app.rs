@@ -11288,6 +11288,9 @@ impl App {
                     if !complete {
                         self.home.podcasts_asked = None;
                     }
+                    for (_, episodes) in &podcasts {
+                        self.learn_episode_access(episodes);
+                    }
                     self.request_episode_access(
                         podcasts
                             .iter()
@@ -11770,6 +11773,7 @@ impl App {
             }
             ApiResponse::ShowEpisodes { id, offset, result } => {
                 if let Ok(episodes) = &result {
+                    self.learn_episode_access(&episodes.items);
                     self.request_episode_access(
                         episodes
                             .items
@@ -15464,6 +15468,19 @@ impl App {
             self.locale,
             "This episode is only for the podcast's subscribers.",
         ));
+    }
+
+    /// Takes which episodes are for subscribers only from a list that says
+    /// so itself, so they are not asked about again.
+    fn learn_episode_access(&mut self, episodes: &[crate::api::models::Episode]) {
+        for episode in episodes {
+            if let Some(locked) = episode.subscriber_only {
+                self.episode_access_requested.insert(episode.uri.clone());
+                if locked {
+                    self.subscriber_only_episodes.insert(episode.uri.clone());
+                }
+            }
+        }
     }
 
     /// Asks the streaming session once per session which of these episodes
@@ -27194,6 +27211,36 @@ mod tests {
     /// about once, is not a playable row once Spotify answers, and pressing
     /// play explains why instead of asking the engine for an audio key
     /// Spotify will refuse.
+    /// A list that says which episodes are locked, as Spotify's web player
+    /// answers a Free account, settles them without another question.
+    #[test]
+    fn a_list_that_names_locked_episodes_is_believed() {
+        let mut app = test_app("episode-access-listed");
+        let episode = |id: &str, subscriber_only| Episode {
+            uri: format!("spotify:episode:{id}"),
+            subscriber_only,
+            ..Default::default()
+        };
+        app.learn_episode_access(&[
+            episode("locked", Some(true)),
+            episode("open", Some(false)),
+            episode("unsaid", None),
+        ]);
+        assert!(app.is_subscriber_only("spotify:episode:locked"));
+        assert!(!app.is_subscriber_only("spotify:episode:open"));
+        app.backend.take_episode_access_requests();
+        app.request_episode_access(
+            ["locked", "open", "unsaid"]
+                .map(|id| format!("spotify:episode:{id}"))
+                .to_vec(),
+        );
+        assert_eq!(
+            app.backend.take_episode_access_requests(),
+            [["spotify:episode:unsaid".to_string()]]
+        );
+        app.backend.shutdown();
+    }
+
     #[test]
     fn subscriber_only_episodes_are_asked_about_once_and_do_not_start() {
         use crate::api::models::{Episode, Page as ApiPage};

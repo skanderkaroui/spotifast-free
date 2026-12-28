@@ -5459,6 +5459,44 @@ impl Worker {
     /// request asked about, and those after them, stay playable and are not
     /// asked about again this session.
     fn start_episode_access_lookup(&mut self) {
+        // A Free sign-in reads each episode's own page. A podcast's list
+        // already says it (`Episode::subscriber_only`), so only episodes
+        // listed without it, as Your Episodes are, get here.
+        #[cfg(free_helper)]
+        if let Some(reader) = self
+            .free_session
+            .then(|| {
+                self.web_player
+                    .as_ref()
+                    .map(crate::web_player::WebPlayer::reader)
+            })
+            .flatten()
+        {
+            let uris = std::mem::take(&mut self.episode_access_lookup);
+            if uris.is_empty() {
+                return;
+            }
+            let session_generation = *self.session.borrow();
+            let commands = self.commands.clone();
+            tokio::spawn(async move {
+                let mut locked = Vec::new();
+                for uri in uris {
+                    let pending = reader.query(&crate::free_podcasts::episode_query(&uri));
+                    match crate::free_reads::answer(pending.await)
+                        .and_then(|body| crate::free_podcasts::episode(&body))
+                    {
+                        Ok(episode) if episode.subscriber_only == Some(true) => locked.push(uri),
+                        Ok(_) => {}
+                        Err(error) => log::debug!("episode access lookup failed: {error}"),
+                    }
+                }
+                let _ = commands.send(Command::EpisodeAccessResolved {
+                    session_generation,
+                    locked,
+                });
+            });
+            return;
+        }
         let Some(engine) = self.engine.clone() else {
             return;
         };

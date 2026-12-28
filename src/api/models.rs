@@ -440,6 +440,10 @@ pub struct Episode {
     pub resume_point: Option<ResumePoint>,
     #[serde(default)]
     pub show: Option<Show>,
+    /// Whether only the podcast's subscribers can play it, when the answer
+    /// that listed it said so (Spotify's web player does).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subscriber_only: Option<bool>,
     #[serde(default)]
     pub external_urls: ExternalUrls,
 }
