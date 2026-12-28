@@ -1558,6 +1558,10 @@ pub enum Action {
     OpenUrl(String),
     /// Read page metadata after drawing, with the existing per-URI retry guard.
     RequestPlayCounts(String),
+    ReadNowArtist {
+        track: String,
+        artist: String,
+    },
     SetPrereleaseSaved {
         uri: String,
         saved: bool,

@@ -25,6 +25,11 @@ A Free playlist owner or listed collaborator opens their public profile. The hel
 reads the public playlists and follower counts. Opening Followers or Following
 reads just that list, not the profiles of everyone in it. No permissions change.
 
+In the Free queue sidebar, **About the artist** under Now playing reads the
+current song’s lead artist when expanded. It shows the biography, monthly
+listeners, tour dates and merchandise Spotify supplies. **View credits** reads
+the current song’s credits. Neither control changes what plays next.
+
 After sign-in, the one-time player setup leads with [Spotify Soloist](/soloist/)
 on supported platforms. This also appears for existing built-in listeners
 after updating. Its personal key and pairing are separate from the grants

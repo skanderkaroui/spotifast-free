@@ -440,6 +440,12 @@ fn contents(app: &mut App, ui: &mut egui::Ui, compact: bool) {
                 position: None,
             },
         );
+        if compact
+            && app.free_web_player()
+            && let PlayableItem::Track(track) = current
+        {
+            super::now_artist::card(app, ui, track);
+        }
         ui.add_space(SECTION_GAP);
     }
     if queue_is_empty(app) {

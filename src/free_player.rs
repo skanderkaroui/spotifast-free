@@ -43,6 +43,12 @@ pub async fn handle(
                 .await
                 .and_then(|v| crate::free_profiles::parse(&v, user, *tab)),
         },
+        ApiRequest::NowArtist { track, artist } => ApiResponse::NowArtist {
+            track: track.clone(),
+            result: read(free::artist_query(&format!("spotify:artist:{artist}")))
+                .await
+                .and_then(|body| free::artist_overview(&body)),
+        },
         ApiRequest::TrackCredits { uri } => ApiResponse::TrackCredits {
             uri: uri.clone(),
             result: read(crate::free_credits::query(uri))

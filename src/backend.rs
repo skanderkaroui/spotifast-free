@@ -200,6 +200,10 @@ pub enum ApiRequest {
         serial: u64,
         offset: u32,
     },
+    NowArtist {
+        track: String,
+        artist: String,
+    },
     RecommendedSongs {
         id: String,
         generation: u64,
@@ -512,6 +516,10 @@ pub enum ApiResponse {
         serial: u64,
         offset: u32,
         result: ApiResult<crate::discovery::Sheet>,
+    },
+    NowArtist {
+        track: String,
+        result: ApiResult<Artist>,
     },
     RecommendedSongs {
         id: String,
@@ -6432,6 +6440,7 @@ fn operation_for(api: &ApiGateway, request: &ApiRequest) -> Operation {
         | ApiRequest::Show { .. }
         | ApiRequest::ShowEpisodes { .. }
         | ApiRequest::HomeEpisodes { .. }
+        | ApiRequest::NowArtist { .. }
         | ApiRequest::PublicProfile { .. }
         | ApiRequest::TrackCredits { .. }
         | ApiRequest::RecommendedSongs { .. }
@@ -7725,6 +7734,10 @@ async fn handle(
         ApiRequest::PublicProfile { user, tab } => ApiResponse::PublicProfile {
             user,
             tab,
+            result: Err(ApiError::NotSignedIn),
+        },
+        ApiRequest::NowArtist { track, .. } => ApiResponse::NowArtist {
+            track,
             result: Err(ApiError::NotSignedIn),
         },
         ApiRequest::TrackCredits { uri } => ApiResponse::TrackCredits {

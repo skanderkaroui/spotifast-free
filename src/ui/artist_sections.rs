@@ -37,6 +37,12 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui, overview: &Overview) {
             });
         }
     }
+    goods(app, ui, overview);
+}
+
+pub(super) fn goods(app: &mut App, ui: &mut egui::Ui, overview: &Overview) {
+    let locale = app.locale;
+    let palette = app.palette;
     for (title, links) in [
         (gettext(locale, "On tour"), &overview.concerts),
         (gettext(locale, "Merch"), &overview.merch),

@@ -3,6 +3,7 @@
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use egui::Color32;
@@ -959,6 +960,7 @@ pub struct App {
     /// Never reset on page eviction or account reset, so old replies cannot match.
     artist_top_tracks_generation: u64,
     pub public_profile: Option<(Page, Loadable<crate::free_profiles::Profile>)>,
+    pub now_artist: Option<(String, Loadable<Arc<Artist>>)>,
     pub show_pages: HashMap<String, ShowPage>,
     /// Radio pages by the seed's URI.
     pub radio_pages: HashMap<String, RadioPage>,
@@ -1857,6 +1859,7 @@ impl App {
             artist_pages: HashMap::new(),
             artist_top_tracks_generation: 0,
             public_profile: None,
+            now_artist: None,
             show_pages: HashMap::new(),
             radio_pages: HashMap::new(),
             hidden_songs: HashMap::new(),
@@ -4783,6 +4786,7 @@ impl App {
         self.play_count_reads.clear();
         self.play_count_generation = self.play_count_generation.wrapping_add(1);
         self.public_profile = None;
+        self.now_artist = None;
         self.show_pages.clear();
         self.album_types_requested.clear();
         self.audiobook_shows.clear();
@@ -11738,6 +11742,13 @@ impl App {
                     *state = Loadable::from_result(result);
                 }
             }
+            ApiResponse::NowArtist { track, result } => {
+                if let Some((uri, state)) = &mut self.now_artist
+                    && *uri == track
+                {
+                    *state = Loadable::from_result(result.map(Arc::new));
+                }
+            }
             ApiResponse::TrackCredits { uri, result } => {
                 if let Some(Dialog::Credits {
                     uri: shown,
@@ -17687,6 +17698,18 @@ impl App {
             }
             Action::SetPrereleaseSaved { .. } if !self.capabilities().prerelease => {}
             Action::RequestPlayCounts(uri) => self.request_play_counts(&uri),
+            Action::ReadNowArtist { track, artist } => {
+                if self.free_web_player()
+                    && self.network_reachable
+                    && self
+                        .now_artist
+                        .as_ref()
+                        .is_none_or(|(uri, state)| uri != &track || state.needs_load())
+                {
+                    self.now_artist = Some((track.clone(), Loadable::Loading));
+                    self.backend.api(ApiRequest::NowArtist { track, artist });
+                }
+            }
             Action::SetPrereleaseSaved { uri, saved } => {
                 if self.local_ready {
                     for page in self.album_pages.values_mut() {

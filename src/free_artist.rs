@@ -4,6 +4,7 @@ use crate::api::models::Playlist;
 
 #[derive(Clone, Default, Debug, PartialEq)]
 pub struct Overview {
+    pub monthly_listeners: Option<u64>,
     pub biography: String,
     pub playlists: Vec<Playlist>,
     pub featuring: Vec<Playlist>,
@@ -30,6 +31,9 @@ pub(crate) fn overview(artist: &serde_json::Value) -> Overview {
             .collect()
     };
     Overview {
+        monthly_listeners: artist
+            .pointer("/stats/monthlyListeners")
+            .and_then(|v| v.as_u64()),
         biography: artist
             .pointer("/profile/biography/text")
             .and_then(|v| v.as_str())
