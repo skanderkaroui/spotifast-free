@@ -981,3 +981,80 @@ fn free_refresh_revalidates_the_visible_discovery_sheet() {
     }
     app.backend.shutdown();
 }
+
+#[test]
+fn premium_keeps_its_original_home_search_and_new_release_pages() {
+    use crate::discovery::{FeedFilter, Kind, View};
+    both("discovery-route-renderers", |free, app| {
+        app.backend.set_offline(true);
+        app.network_reachable = true;
+        app.run_search("example".into());
+        assert_eq!(app.search.catalogue_pending, !free);
+        for (page, view) in [
+            (Page::Home, View::Home(String::new())),
+            (Page::Search, View::Search("example".into(), Kind::All)),
+            (Page::NewReleases, View::Feed(FeedFilter::All)),
+        ] {
+            app.actions.clear();
+            let ctx = egui::Context::default();
+            let mut output = ctx.run_ui(Default::default(), |ui| match page {
+                Page::Home => crate::ui::home::show(app, ui),
+                Page::Search => crate::ui::search::show(app, ui),
+                Page::NewReleases => crate::ui::new_releases::page(app, ui),
+                _ => unreachable!(),
+            });
+            output.textures_delta.clear();
+            assert_eq!(
+                app.actions
+                    .iter()
+                    .any(|a| matches!(a,Action::ReadDiscovery(v,0) if *v == view)),
+                free,
+                "{page:?}"
+            );
+        }
+        app.run_search(String::new());
+        assert_eq!(
+            app.discovery_page(&Page::Search),
+            free.then_some(View::Browse)
+        );
+    });
+}
+
+#[test]
+fn discovery_refresh_shortcuts_target_the_current_page_only_on_free() {
+    both("discovery-refresh-keys", |free, app| {
+        app.backend.set_offline(true);
+        app.open(Page::Home);
+        for (key, modifiers) in [
+            (
+                egui::Key::R,
+                egui::Modifiers::MAC_CMD | egui::Modifiers::COMMAND,
+            ),
+            (egui::Key::F5, egui::Modifiers::NONE),
+        ] {
+            app.actions.clear();
+            let key = egui::Event::Key {
+                key,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers,
+            };
+            let ctx = egui::Context::default();
+            let mut output = ctx.run_ui(
+                egui::RawInput {
+                    events: vec![key],
+                    ..Default::default()
+                },
+                |ui| crate::ui::show(app, ui),
+            );
+            output.textures_delta.clear();
+            assert_eq!(
+                app.actions
+                    .iter()
+                    .any(|a| matches!(a, Action::Reload(Page::Home))),
+                free
+            );
+        }
+    });
+}
