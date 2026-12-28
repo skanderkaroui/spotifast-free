@@ -1503,6 +1503,7 @@ fn item_menu_at(
         }
     }
     menu_separator(ui, &palette);
+    super::details::item_menu(app, ui, &uri);
     match item {
         PlayableItem::Track(track) => {
             if menu_item(

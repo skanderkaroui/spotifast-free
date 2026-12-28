@@ -4733,3 +4733,15 @@ msgstr "Tìm vé trên Spotify"
 #: src/ui/details.rs
 msgid "Podcast charts"
 msgstr "Bảng xếp hạng podcast"
+
+#: src/ui/details.rs
+msgid "More like this"
+msgstr "Nội dung tương tự"
+
+#: src/ui/details.rs
+msgid "Recommended releases"
+msgstr "Bản phát hành được đề xuất"
+
+#: src/ui/details.rs
+msgid "Other versions"
+msgstr "Các phiên bản khác"

@@ -4810,3 +4810,15 @@ msgstr "Trova biglietti su Spotify"
 #: src/ui/details.rs
 msgid "Podcast charts"
 msgstr "Classifiche podcast"
+
+#: src/ui/details.rs
+msgid "More like this"
+msgstr "Altri simili"
+
+#: src/ui/details.rs
+msgid "Recommended releases"
+msgstr "Uscite consigliate"
+
+#: src/ui/details.rs
+msgid "Other versions"
+msgstr "Altre versioni"

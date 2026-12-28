@@ -4810,3 +4810,15 @@ msgstr "Buscar entradas en Spotify"
 #: src/ui/details.rs
 msgid "Podcast charts"
 msgstr "Listas de pódcasts"
+
+#: src/ui/details.rs
+msgid "More like this"
+msgstr "Más como esto"
+
+#: src/ui/details.rs
+msgid "Recommended releases"
+msgstr "Lanzamientos recomendados"
+
+#: src/ui/details.rs
+msgid "Other versions"
+msgstr "Otras versiones"

@@ -1,0 +1,142 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "data": {
+  "trackUnion": {
+   "uri": "spotify:track:track00000000000000001",
+   "name": "Song 1",
+   "duration": {
+    "totalMilliseconds": 200040
+   },
+   "trackNumber": 9,
+   "firstArtist": {
+    "items": [
+     {
+      "uri": "spotify:artist:artist0000000000000001",
+      "profile": {
+       "name": "Artist 1"
+      }
+     }
+    ]
+   },
+   "albumOfTrack": {
+    "uri": "spotify:album:album00000000000000001",
+    "name": "Album 1"
+   }
+  },
+  "seoRecommendedTrack": {
+   "items": [
+    {
+     "data": {
+      "uri": "spotify:track:track00000000000000002",
+      "name": "Song 1",
+      "duration": {
+       "totalMilliseconds": 183290
+      },
+      "artists": {
+       "items": [
+        {
+         "uri": "spotify:artist:artist0000000000000002",
+         "profile": {
+          "name": "Artist 1"
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "seoRecommendedTrackAlbum": {
+   "items": [
+    {
+     "data": {
+      "uri": "spotify:album:album00000000000000002",
+      "name": "Album 1"
+     }
+    }
+   ]
+  }
+ },
+ "original": {
+  "data": {
+   "albumUnion": {
+    "uri": "spotify:album:album00000000000000001",
+    "name": "Album 1",
+    "tracksV2": {
+     "items": [
+      {
+       "track": {
+        "uri": "spotify:track:track00000000000000001",
+        "name": "Song 1",
+        "duration": {
+         "totalMilliseconds": 200040
+        },
+        "trackNumber": 9,
+        "discNumber": 1,
+        "artists": {
+         "items": [
+          {
+           "uri": "spotify:artist:artist0000000000000001",
+           "profile": {
+            "name": "Artist 1"
+           }
+          }
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "releases": {
+     "items": [
+      {
+       "uri": "spotify:album:album00000000000000003",
+       "name": "Album 1"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "alternative": {
+  "data": {
+   "albumUnion": {
+    "uri": "spotify:album:album00000000000000003",
+    "name": "Album 1",
+    "tracksV2": {
+     "items": [
+      {
+       "track": {
+        "uri": "spotify:track:track00000000000000003",
+        "name": "Song 1",
+        "duration": {
+         "totalMilliseconds": 200040
+        },
+        "trackNumber": 9,
+        "discNumber": 1,
+        "artists": {
+         "items": [
+          {
+           "uri": "spotify:artist:artist0000000000000001",
+           "profile": {
+            "name": "Artist 1"
+           }
+          }
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "releases": {
+     "items": [
+      {
+       "uri": "spotify:album:album00000000000000001",
+       "name": "Album 1"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

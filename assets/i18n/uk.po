@@ -4834,3 +4834,15 @@ msgstr "Знайти квитки в Spotify"
 #: src/ui/details.rs
 msgid "Podcast charts"
 msgstr "Чарти подкастів"
+
+#: src/ui/details.rs
+msgid "More like this"
+msgstr "Схоже"
+
+#: src/ui/details.rs
+msgid "Recommended releases"
+msgstr "Рекомендовані релізи"
+
+#: src/ui/details.rs
+msgid "Other versions"
+msgstr "Інші версії"

@@ -91,7 +91,7 @@ msgid "Search"
 msgstr ""
 
 #: src/ui/sidebar.rs:1124 src/ui/queue.rs:661 src/ui/queue.rs:694
-#: src/ui/widgets.rs:3744 src/ui/settings.rs:527 src/ui/collection.rs:2599
+#: src/ui/widgets.rs:3745 src/ui/settings.rs:527 src/ui/collection.rs:2599
 #: src/ui/prerelease.rs:304 src/ui/discovery.rs:229 src/ui/profile.rs:91
 #: src/ui/now_artist.rs:54 src/ui/curation.rs:54 src/ui/sidebar/spotify.rs:117
 #: src/ui/free_controls.rs:19 src/ui/free_controls.rs:58
@@ -158,7 +158,7 @@ msgstr ""
 msgid "Search in Your Library"
 msgstr ""
 
-#: src/ui/sidebar.rs:1400 src/ui/widgets.rs:1610 src/app.rs:5194
+#: src/ui/sidebar.rs:1400 src/ui/widgets.rs:1611 src/app.rs:5194
 #: src/ui/artist.rs:299 src/ui/artist.rs:787 src/ui/home.rs:892
 #: src/ui/library.rs:113 src/ui/search.rs:177 src/ui/search.rs:527
 #: src/ui/winamp/playlist.rs:759
@@ -175,7 +175,7 @@ msgstr ""
 msgid "Nothing here yet."
 msgstr ""
 
-#: src/ui/sidebar.rs:1496 src/ui/curation.rs:62 src/ui/details.rs:121
+#: src/ui/sidebar.rs:1496 src/ui/curation.rs:62 src/ui/details.rs:151
 msgid "No matches."
 msgstr ""
 
@@ -183,7 +183,7 @@ msgstr ""
 msgid "Sort by recently played"
 msgstr ""
 
-#: src/ui/sidebar.rs:2196 src/ui/player_bar.rs:943 src/ui/widgets.rs:1712
+#: src/ui/sidebar.rs:2196 src/ui/player_bar.rs:943 src/ui/widgets.rs:1713
 #: src/ui/artist.rs:869 src/ui/collection.rs:384 src/ui/new_releases.rs:121
 #: src/ui/prerelease.rs:386 src/ui/search.rs:426 src/ui/show.rs:407
 msgid "Play"
@@ -298,8 +298,8 @@ msgstr ""
 msgid "Previous"
 msgstr ""
 
-#: src/ui/player_bar.rs:921 src/ui/lyrics.rs:827 src/ui/widgets.rs:3612
-#: src/ui/widgets.rs:3683 src/ui/widgets.rs:3710 src/app.rs:14987
+#: src/ui/player_bar.rs:921 src/ui/lyrics.rs:827 src/ui/widgets.rs:3613
+#: src/ui/widgets.rs:3684 src/ui/widgets.rs:3711 src/app.rs:14987
 #: src/app.rs:15044 src/app.rs:19584 src/ui/collection.rs:1349
 #: src/ui/free_controls.rs:65
 msgid "Loading…"
@@ -557,7 +557,7 @@ msgstr ""
 msgid "Play next"
 msgstr ""
 
-#: src/ui/widgets.rs:833 src/ui/widgets.rs:1374 src/ui/widgets.rs:1735
+#: src/ui/widgets.rs:833 src/ui/widgets.rs:1374 src/ui/widgets.rs:1736
 msgid "Add to queue"
 msgstr ""
 
@@ -609,196 +609,196 @@ msgstr ""
 msgid "Hide in this playlist"
 msgstr ""
 
-#: src/ui/widgets.rs:1512
+#: src/ui/widgets.rs:1513
 msgid "Go to song radio"
 msgstr ""
 
-#: src/ui/widgets.rs:1521 src/ui/now_artist.rs:68
+#: src/ui/widgets.rs:1522 src/ui/now_artist.rs:68
 msgid "View credits"
 msgstr ""
 
-#: src/ui/widgets.rs:1539 src/ui/widgets.rs:1546
+#: src/ui/widgets.rs:1540 src/ui/widgets.rs:1547
 msgid "Go to artist"
 msgstr ""
 
-#: src/ui/widgets.rs:1564
+#: src/ui/widgets.rs:1565
 msgid "Go to album"
 msgstr ""
 
-#: src/ui/widgets.rs:1577
+#: src/ui/widgets.rs:1578
 msgid "Go to podcast"
 msgstr ""
 
-#: src/ui/widgets.rs:1589 src/ui/widgets.rs:1801 src/ui/prerelease.rs:288
+#: src/ui/widgets.rs:1590 src/ui/widgets.rs:1802 src/ui/prerelease.rs:288
 #: src/ui/topbar.rs:828 src/ui/discovery.rs:150
 msgid "Copy link"
 msgstr ""
 
-#: src/ui/widgets.rs:1603
+#: src/ui/widgets.rs:1604
 msgid "Copy details"
 msgstr ""
 
-#: src/ui/widgets.rs:1607
+#: src/ui/widgets.rs:1608
 msgid "Song title"
 msgstr ""
 
-#: src/ui/widgets.rs:1619
+#: src/ui/widgets.rs:1620
 msgid "Artist and song title"
 msgstr ""
 
-#: src/ui/widgets.rs:1633 src/ui/widgets.rs:1810 src/ui/prerelease.rs:292
+#: src/ui/widgets.rs:1634 src/ui/widgets.rs:1811 src/ui/prerelease.rs:292
 #: src/ui/topbar.rs:820
 msgid "Open in Spotify"
 msgstr ""
 
-#: src/ui/widgets.rs:1646
+#: src/ui/widgets.rs:1647
 msgid "Copy embed code"
 msgstr ""
 
-#: src/ui/widgets.rs:1664 src/ui/widgets.rs:1686
+#: src/ui/widgets.rs:1665 src/ui/widgets.rs:1687
 msgid "End of track"
 msgstr ""
 
-#: src/ui/widgets.rs:1668
+#: src/ui/widgets.rs:1669
 msgid "Sleep timer"
 msgstr ""
 
 #. Translators: A length of time, abbreviated. Keep {minutes}.
-#: src/ui/widgets.rs:1674 src/util.rs:52
+#: src/ui/widgets.rs:1675 src/util.rs:52
 #, rust-format
 msgid "{minutes} min"
 msgstr ""
 
-#: src/ui/widgets.rs:1692
+#: src/ui/widgets.rs:1693
 msgid "Cancel timer"
 msgstr ""
 
-#: src/ui/widgets.rs:1724
+#: src/ui/widgets.rs:1725
 msgid "Shuffle play"
 msgstr ""
 
-#: src/ui/widgets.rs:1745 src/ui/free_controls.rs:24
+#: src/ui/widgets.rs:1746 src/ui/free_controls.rs:24
 msgctxt "artist"
 msgid "Unfollow"
 msgstr ""
 
-#: src/ui/widgets.rs:1746 src/ui/artist.rs:885 src/ui/free_controls.rs:26
+#: src/ui/widgets.rs:1747 src/ui/artist.rs:885 src/ui/free_controls.rs:26
 msgctxt "artist"
 msgid "Follow"
 msgstr ""
 
-#: src/ui/widgets.rs:1747 src/ui/collection.rs:3802 src/ui/collection.rs:3825
+#: src/ui/widgets.rs:1748 src/ui/collection.rs:3802 src/ui/collection.rs:3825
 #: src/ui/show.rs:254
 msgid "Remove from Your Library"
 msgstr ""
 
-#: src/ui/widgets.rs:1748 src/ui/collection.rs:3801
+#: src/ui/widgets.rs:1749 src/ui/collection.rs:3801
 msgid "Add to Your Library"
 msgstr ""
 
-#: src/ui/widgets.rs:1761 src/ui/dialogs.rs:502 src/ui/free_folders.rs:24
+#: src/ui/widgets.rs:1762 src/ui/dialogs.rs:502 src/ui/free_folders.rs:24
 msgid "Edit details"
 msgstr ""
 
-#: src/ui/widgets.rs:1775 src/ui/dialogs.rs:118 src/ui/free_folders.rs:37
+#: src/ui/widgets.rs:1776 src/ui/dialogs.rs:118 src/ui/free_folders.rs:37
 #: src/ui/free_folders.rs:87
 msgid "Delete"
 msgstr ""
 
-#: src/ui/widgets.rs:1786
+#: src/ui/widgets.rs:1787
 msgid "Go to playlist radio"
 msgstr ""
 
-#: src/ui/widgets.rs:1787
+#: src/ui/widgets.rs:1788
 msgid "Go to album radio"
 msgstr ""
 
-#: src/ui/widgets.rs:1788
+#: src/ui/widgets.rs:1789
 msgid "Go to artist radio"
 msgstr ""
 
 #. Translators: {title} is a song or episode name, {subtitle} its artists or podcast.
-#: src/ui/widgets.rs:2318
+#: src/ui/widgets.rs:2319
 #, rust-format
 msgid "Play {title}, {subtitle}"
 msgstr ""
 
 #. Translators: The label beside the pointer while songs are dragged. {name} is the first song's name and {count} how many more songs are dragged with it.
-#: src/ui/widgets.rs:3137
+#: src/ui/widgets.rs:3138
 #, rust-format
 msgid "{name} + {count} more"
 msgid_plural "{name} + {count} more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/widgets.rs:3535
+#: src/ui/widgets.rs:3536
 msgid "Scroll left"
 msgstr ""
 
-#: src/ui/widgets.rs:3542
+#: src/ui/widgets.rs:3543
 msgid "Scroll right"
 msgstr ""
 
-#: src/ui/widgets.rs:3721 src/app.rs:19977 src/app.rs:19991
+#: src/ui/widgets.rs:3722 src/app.rs:19977 src/app.rs:19991
 msgid "Network connection error. Check your connection."
 msgstr ""
 
-#: src/ui/widgets.rs:4031
+#: src/ui/widgets.rs:4032
 msgid "Cut"
 msgstr ""
 
-#: src/ui/widgets.rs:4036 src/ui/widgets.rs:4479
+#: src/ui/widgets.rs:4037 src/ui/widgets.rs:4480
 msgid "Copy"
 msgstr ""
 
-#: src/ui/widgets.rs:4041
+#: src/ui/widgets.rs:4042
 msgid "Paste"
 msgstr ""
 
-#: src/ui/widgets.rs:4058
+#: src/ui/widgets.rs:4059
 msgid "Select all"
 msgstr ""
 
-#: src/ui/widgets.rs:4165
+#: src/ui/widgets.rs:4166
 msgid "Clear"
 msgstr ""
 
 #. Translators: {name} is replaced by the author's name, shown as a link.
-#: src/ui/widgets.rs:4194
+#: src/ui/widgets.rs:4195
 #, rust-format
 msgid "Built with love by {name}"
 msgstr ""
 
-#: src/ui/widgets.rs:4330
+#: src/ui/widgets.rs:4331
 msgid "Host"
 msgstr ""
 
-#: src/ui/widgets.rs:4347
+#: src/ui/widgets.rs:4348
 msgid "Port"
 msgstr ""
 
-#: src/ui/widgets.rs:4365
+#: src/ui/widgets.rs:4366
 msgid "Username"
 msgstr ""
 
-#: src/ui/widgets.rs:4376
+#: src/ui/widgets.rs:4377
 msgid "Password"
 msgstr ""
 
-#: src/ui/widgets.rs:4394
+#: src/ui/widgets.rs:4395
 msgid ""
 "Proxy login applies to Web requests. Local playback uses this proxy only "
 "without a login."
 msgstr ""
 
-#: src/ui/widgets.rs:4398
+#: src/ui/widgets.rs:4399
 msgid ""
 "Spotify hostnames are resolved by the proxy. Local playback connects "
 "directly."
 msgstr ""
 
 #. Translators: shown on the Copy button for a moment after it copied.
-#: src/ui/widgets.rs:4481 src/app.rs:17251
+#: src/ui/widgets.rs:4482 src/app.rs:17251
 msgid "Copied"
 msgstr ""
 
@@ -2203,7 +2203,7 @@ msgid "Checking…"
 msgstr ""
 
 #: src/ui/settings.rs:2504 src/ui/collection.rs:1341 src/ui/collection.rs:1373
-#: src/ui/details.rs:77 src/ui/details.rs:108
+#: src/ui/details.rs:107 src/ui/details.rs:135
 msgid "Unavailable"
 msgstr ""
 
@@ -4089,7 +4089,7 @@ msgid "Big window"
 msgstr ""
 
 #: src/ui/winamp/mod.rs:1041 src/ui/winamp/playlist.rs:748
-#: src/ui/winamp/playlist.rs:753
+#: src/ui/winamp/playlist.rs:753 src/ui/details.rs:77
 msgid "Song info"
 msgstr ""
 
@@ -4606,11 +4606,11 @@ msgstr ""
 msgid "Exclude from your taste profile"
 msgstr ""
 
-#: src/ui/details.rs:17 src/ui/details.rs:39 src/ui/details.rs:81
+#: src/ui/details.rs:17 src/ui/details.rs:39 src/ui/details.rs:75
 msgid "Concerts"
 msgstr ""
 
-#: src/ui/details.rs:28 src/ui/details.rs:82
+#: src/ui/details.rs:28 src/ui/details.rs:76
 msgid "Podcast charts"
 msgstr ""
 
@@ -4618,10 +4618,22 @@ msgstr ""
 msgid "Search cities"
 msgstr ""
 
-#: src/ui/details.rs:123
+#: src/ui/details.rs:78
+msgid "More like this"
+msgstr ""
+
+#: src/ui/details.rs:79
+msgid "Recommended releases"
+msgstr ""
+
+#: src/ui/details.rs:80
+msgid "Other versions"
+msgstr ""
+
+#: src/ui/details.rs:153
 msgid "No upcoming concerts"
 msgstr ""
 
-#: src/ui/details.rs:165
+#: src/ui/details.rs:201
 msgid "Find tickets on Spotify"
 msgstr ""

@@ -4792,3 +4792,15 @@ msgstr "Spotify’da bilet bul"
 #: src/ui/details.rs
 msgid "Podcast charts"
 msgstr "Podcast listeleri"
+
+#: src/ui/details.rs
+msgid "More like this"
+msgstr "Buna benzer daha fazla içerik"
+
+#: src/ui/details.rs
+msgid "Recommended releases"
+msgstr "Önerilen yayınlar"
+
+#: src/ui/details.rs
+msgid "Other versions"
+msgstr "Diğer sürümler"

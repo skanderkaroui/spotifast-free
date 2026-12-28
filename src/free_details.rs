@@ -9,6 +9,10 @@ use std::sync::Arc;
 pub enum View {
     Events(Events),
     Chart(String),
+    Song(String),
+    SimilarSongs(String),
+    Releases(String),
+    Versions { album: String, track: String },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -22,6 +26,7 @@ pub enum Events {
 #[derive(Debug)]
 pub enum Row {
     Heading(String),
+    More(View),
     Link {
         title: String,
         subtitle: String,
@@ -100,14 +105,24 @@ impl State {
 
 #[cfg(free_helper)]
 pub async fn read(reader: &crate::web_player::Reader, view: &View) -> ApiResult<Sheet> {
-    let query = match view {
-        View::Events(events) => crate::free_concerts::query(events),
-        View::Chart(uri) => crate::free_charts::query(uri),
+    use crate::free_song_page as songs;
+    let read = |query| {
+        let pending = reader.query(&query);
+        async move { crate::free_reads::answer(pending.await) }
     };
-    let data = crate::free_reads::answer(reader.query(&query).await)?;
     match view {
-        View::Events(events) => crate::free_concerts::parse(events, &data),
-        View::Chart(_) => crate::free_charts::parse(&data),
+        View::Events(events) => {
+            crate::free_concerts::parse(events, &read(crate::free_concerts::query(events)).await?)
+        }
+        View::Chart(uri) => crate::free_charts::parse(&read(crate::free_charts::query(uri)).await?),
+        View::Song(uri) => songs::song(&read(songs::song_query(uri)).await?),
+        View::SimilarSongs(uri) => {
+            songs::recommendations(&read(songs::similar_query(uri)).await?, false)
+        }
+        View::Releases(uri) => {
+            songs::recommendations(&read(songs::releases_query(uri)).await?, true)
+        }
+        View::Versions { album, track } => songs::versions(reader, album, track).await,
     }
 }
 

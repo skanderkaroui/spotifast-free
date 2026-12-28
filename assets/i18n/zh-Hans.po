@@ -4627,3 +4627,15 @@ msgstr "在 Spotify 查找门票"
 #: src/ui/details.rs
 msgid "Podcast charts"
 msgstr "播客排行榜"
+
+#: src/ui/details.rs
+msgid "More like this"
+msgstr "更多类似内容"
+
+#: src/ui/details.rs
+msgid "Recommended releases"
+msgstr "推荐发行作品"
+
+#: src/ui/details.rs
+msgid "Other versions"
+msgstr "其他版本"

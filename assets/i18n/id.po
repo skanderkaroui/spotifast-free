@@ -4738,3 +4738,15 @@ msgstr "Cari tiket di Spotify"
 #: src/ui/details.rs
 msgid "Podcast charts"
 msgstr "Tangga podcast"
+
+#: src/ui/details.rs
+msgid "More like this"
+msgstr "Lainnya seperti ini"
+
+#: src/ui/details.rs
+msgid "Recommended releases"
+msgstr "Rilisan yang direkomendasikan"
+
+#: src/ui/details.rs
+msgid "Other versions"
+msgstr "Versi lain"

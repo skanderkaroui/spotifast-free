@@ -4806,3 +4806,15 @@ msgstr "Tickets zoeken op Spotify"
 #: src/ui/details.rs
 msgid "Podcast charts"
 msgstr "Podcastlijsten"
+
+#: src/ui/details.rs
+msgid "More like this"
+msgstr "Meer zoals dit"
+
+#: src/ui/details.rs
+msgid "Recommended releases"
+msgstr "Aanbevolen releases"
+
+#: src/ui/details.rs
+msgid "Other versions"
+msgstr "Andere versies"

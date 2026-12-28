@@ -4780,3 +4780,15 @@ msgstr "Spotifyでチケットを探す"
 #: src/ui/details.rs
 msgid "Podcast charts"
 msgstr "ポッドキャストランキング"
+
+#: src/ui/details.rs
+msgid "More like this"
+msgstr "似たコンテンツ"
+
+#: src/ui/details.rs
+msgid "Recommended releases"
+msgstr "おすすめのリリース"
+
+#: src/ui/details.rs
+msgid "Other versions"
+msgstr "その他のバージョン"

@@ -4768,3 +4768,15 @@ msgstr "Hitta biljetter på Spotify"
 #: src/ui/details.rs
 msgid "Podcast charts"
 msgstr "Poddtopplistor"
+
+#: src/ui/details.rs
+msgid "More like this"
+msgstr "Mer som detta"
+
+#: src/ui/details.rs
+msgid "Recommended releases"
+msgstr "Rekommenderade släpp"
+
+#: src/ui/details.rs
+msgid "Other versions"
+msgstr "Andra versioner"

@@ -55,6 +55,8 @@ pub mod free_reads;
 mod free_recommendations;
 #[cfg(free_helper)]
 mod free_releases;
+#[cfg(free_helper)]
+pub mod free_song_page;
 pub mod free_taste;
 pub mod history;
 pub mod http;

@@ -70,6 +70,36 @@ fn city_picker(app: &mut App, ui: &mut Ui) {
     ui.add_space(12.0);
 }
 
+fn title(locale: crate::i18n::Locale, view: &View) -> std::borrow::Cow<'static, str> {
+    match view {
+        View::Events(_) => gettext(locale, "Concerts"),
+        View::Chart(_) => gettext(locale, "Podcast charts"),
+        View::Song(_) => gettext(locale, "Song info"),
+        View::SimilarSongs(_) => gettext(locale, "More like this"),
+        View::Releases(_) => gettext(locale, "Recommended releases"),
+        View::Versions { .. } => gettext(locale, "Other versions"),
+    }
+}
+
+pub(super) fn item_menu(app: &mut App, ui: &mut fastframe_ui::MenuUi<'_>, uri: &str) {
+    if !app.free_web_player() {
+        return;
+    }
+    let view = if uri.starts_with("spotify:track:") {
+        View::Song(uri.into())
+    } else {
+        return;
+    };
+    if widgets::menu_item(
+        ui,
+        &app.palette,
+        Some(Icon::Info),
+        &title(app.locale, &view),
+    ) {
+        app.actions.push(Action::Open(Page::Details(view)));
+    }
+}
+
 pub(super) fn show(app: &mut App, ui: &mut Ui, view: View) {
     let locale = app.locale;
     let palette = app.palette;
@@ -77,10 +107,7 @@ pub(super) fn show(app: &mut App, ui: &mut Ui, view: View) {
         theme::subtle(ui, &palette, &gettext(locale, "Unavailable"));
         return;
     }
-    let title = match view {
-        View::Events(_) => gettext(locale, "Concerts"),
-        View::Chart(_) => gettext(locale, "Podcast charts"),
-    };
+    let title = title(locale, &view);
     theme::text(ui, title, theme::bold(28.0), palette.text);
     ui.add_space(12.0);
     if matches!(
@@ -117,7 +144,10 @@ pub(super) fn show(app: &mut App, ui: &mut Ui, view: View) {
         ui.label(&sheet.description);
     }
     if sheet.rows.is_empty() && sheet.description.is_empty() {
-        let empty = if matches!(view, View::Events(Events::Cities(_)) | View::Chart(_)) {
+        let empty = if !matches!(
+            view,
+            View::Events(Events::Tour(_) | Events::Concerts { .. })
+        ) {
             gettext(locale, "No matches.")
         } else {
             gettext(locale, "No upcoming concerts")
@@ -132,6 +162,12 @@ pub(super) fn show(app: &mut App, ui: &mut Ui, view: View) {
 fn render(app: &mut App, ui: &mut Ui, row: &Row) {
     let palette = app.palette;
     match row {
+        Row::More(view) => {
+            ui.add_space(8.0);
+            if theme::pill_button(ui, &palette, &title(app.locale, view), false).clicked() {
+                app.actions.push(Action::Open(Page::Details(view.clone())));
+            }
+        }
         Row::Heading(name) => {
             ui.add_space(16.0);
             theme::section_title(ui, &palette, name);

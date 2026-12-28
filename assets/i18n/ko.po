@@ -4722,3 +4722,15 @@ msgstr "Spotify에서 티켓 찾기"
 #: src/ui/details.rs
 msgid "Podcast charts"
 msgstr "팟캐스트 차트"
+
+#: src/ui/details.rs
+msgid "More like this"
+msgstr "비슷한 콘텐츠"
+
+#: src/ui/details.rs
+msgid "Recommended releases"
+msgstr "추천 발매작"
+
+#: src/ui/details.rs
+msgid "Other versions"
+msgstr "다른 버전"
