@@ -10,11 +10,11 @@ use crate::{
 fn open(view: View) -> Action {
     Action::Open(Page::Discover(view))
 }
-fn card_action(c: &Card) -> Option<Action> {
-    if c.uri == "spotify:concerts" {
+fn card_action(uri: &str) -> Option<Action> {
+    if uri == "spotify:concerts" {
         return Some(Action::OpenUrl("https://open.spotify.com/concerts".into()));
     }
-    let mut parts = c.uri.strip_prefix("spotify:")?.split(':');
+    let mut parts = uri.strip_prefix("spotify:")?.split(':');
     let kind = parts.next()?;
     let id = parts.next()?;
     if parts.next().is_some()
@@ -26,15 +26,12 @@ fn card_action(c: &Card) -> Option<Action> {
         return None;
     }
     match kind {
-        "genre" | "page" => Some(open(View::Genre(c.uri.clone()))),
+        "genre" | "page" => Some(open(View::Genre(uri.into()))),
         "user" | "author" => Some(Action::OpenUrl(format!(
             "https://open.spotify.com/{kind}/{id}"
         ))),
-        "show" if c.kind == "Audiobook" => Some(Action::OpenUrl(format!(
-            "https://open.spotify.com/show/{id}"
-        ))),
-        "track" | "episode" => Some(Action::OpenLink(c.uri.clone())),
-        _ => Page::from_uri(&c.uri).map(Action::Open),
+        "track" | "episode" => Some(Action::OpenLink(uri.into())),
+        _ => Page::from_uri(uri).map(Action::Open),
     }
 }
 fn browse_tile(app: &mut App, ui: &mut egui::Ui, c: &Card) {
@@ -53,7 +50,7 @@ fn browse_tile(app: &mut App, ui: &mut egui::Ui, c: &Card) {
         .fill(color.gamma_multiply(0.72)),
     );
     if response.clicked()
-        && let Some(a) = card_action(c)
+        && let Some(a) = card_action(&c.uri)
     {
         app.actions.push(a);
     }
@@ -86,7 +83,7 @@ fn entity_row(app: &mut App, ui: &mut egui::Ui, c: &Card) {
         ui.vertical(|ui| {
             let row = ui.link(&c.title);
             if row.clicked()
-                && let Some(action) = card_action(c)
+                && let Some(action) = card_action(&c.uri)
             {
                 app.actions.push(action);
             }
@@ -129,7 +126,7 @@ fn show_card(app: &mut App, ui: &mut egui::Ui, c: &Card) {
             })
         }
     } else if r.clicked
-        && let Some(a) = card_action(c)
+        && let Some(a) = card_action(&c.uri)
     {
         app.actions.push(a)
     }
@@ -388,5 +385,18 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
         .is_some_and(|offset| offset > 0 || app.discovery.sheet.is_none())
     {
         widgets::loading_row(ui, &palette, locale);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn audiobook_cards_open_the_native_show_page_without_playing() {
+        assert!(
+            matches!(card_action("spotify:show:book"), Some(Action::Open(Page::Show(id))) if id == "book")
+        );
+        assert!(card_action("spotify:show:book:chapter").is_none());
     }
 }

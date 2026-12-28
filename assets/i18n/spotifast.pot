@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Spotifast\n"
 "Report-Msgid-Bugs-To: https://github.com/crmne/spotifast/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-28 11:16+0100\n"
+"POT-Creation-Date: 2026-12-28 11:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -448,13 +448,13 @@ msgstr ""
 msgid "Next up"
 msgstr ""
 
-#: src/ui/queue.rs:629 src/ui/home.rs:24 src/ui/discovery.rs:184
-#: src/ui/discovery.rs:308
+#: src/ui/queue.rs:629 src/ui/home.rs:24 src/ui/discovery.rs:181
+#: src/ui/discovery.rs:305
 msgid "Listening history"
 msgstr ""
 
 #: src/ui/queue.rs:661 src/ui/queue.rs:694 src/ui/widgets.rs:3694
-#: src/ui/collection.rs:2593 src/ui/prerelease.rs:304 src/ui/discovery.rs:225
+#: src/ui/collection.rs:2593 src/ui/prerelease.rs:304 src/ui/discovery.rs:222
 #: src/ui/profile.rs:88 src/ui/now_artist.rs:54
 msgid "Retry"
 msgstr ""
@@ -467,7 +467,7 @@ msgstr ""
 msgid "Played songs appear here."
 msgstr ""
 
-#: src/ui/queue.rs:756 src/ui/artist.rs:252 src/ui/discovery.rs:379
+#: src/ui/queue.rs:756 src/ui/artist.rs:252 src/ui/discovery.rs:376
 msgid "Load more"
 msgstr ""
 
@@ -487,7 +487,7 @@ msgstr ""
 #: src/ui/collection.rs:3645 src/ui/collection.rs:3671
 #: src/ui/collection.rs:3974 src/ui/home.rs:55 src/ui/library.rs:275
 #: src/ui/search.rs:104 src/ui/show.rs:70 src/ui/show.rs:119 src/ui/show.rs:149
-#: src/ui/discovery.rs:159
+#: src/ui/discovery.rs:156
 msgid "You're offline"
 msgstr ""
 
@@ -622,7 +622,7 @@ msgid "Go to podcast"
 msgstr ""
 
 #: src/ui/widgets.rs:1558 src/ui/widgets.rs:1752 src/ui/prerelease.rs:288
-#: src/ui/discovery.rs:146
+#: src/ui/discovery.rs:143
 msgid "Copy link"
 msgstr ""
 
@@ -2696,7 +2696,7 @@ msgid "Calculated from several years of listening history."
 msgstr ""
 
 #: src/model.rs:939 src/model.rs:1114 src/discovery.rs:25
-#: src/ui/discovery.rs:167 src/ui/discovery.rs:235
+#: src/ui/discovery.rs:164 src/ui/discovery.rs:232
 msgctxt "filter"
 msgid "All"
 msgstr ""
@@ -3229,7 +3229,7 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: src/ui/home.rs:18 src/ui/discovery.rs:166
+#: src/ui/home.rs:18 src/ui/discovery.rs:163
 msgid "What’s New"
 msgstr ""
 
@@ -3661,8 +3661,8 @@ msgstr ""
 msgid "Your playlists"
 msgstr ""
 
-#: src/ui/palette.rs:170 src/ui/search.rs:125 src/ui/discovery.rs:201
-#: src/ui/discovery.rs:207
+#: src/ui/palette.rs:170 src/ui/search.rs:125 src/ui/discovery.rs:198
+#: src/ui/discovery.rs:204
 msgid "Recent searches"
 msgstr ""
 
@@ -4339,23 +4339,23 @@ msgstr ""
 msgid "Authors"
 msgstr ""
 
-#: src/ui/discovery.rs:168
+#: src/ui/discovery.rs:165
 msgid "Music"
 msgstr ""
 
-#: src/ui/discovery.rs:169
+#: src/ui/discovery.rs:166
 msgid "Podcast & Shows"
 msgstr ""
 
-#: src/ui/discovery.rs:278 src/ui/discovery.rs:295
+#: src/ui/discovery.rs:275 src/ui/discovery.rs:292
 msgid "Show all"
 msgstr ""
 
-#: src/ui/discovery.rs:368
+#: src/ui/discovery.rs:365
 msgid "No new releases from the creators you follow."
 msgstr ""
 
-#: src/ui/discovery.rs:370
+#: src/ui/discovery.rs:367
 msgid "No results"
 msgstr ""
 
