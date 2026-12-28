@@ -3,7 +3,7 @@ name: Upstream sync
 # Once a day, looks for new commits on Spotifast (crmne/spotifast) and
 # offers them here as a pull request: a merge commit, as every upstream
 # sync is, which CI then tests like any change. A merge that conflicts
-# updates one issue naming the files.
+# updates one issue naming the files until main contains the tracked commit.
 # Nothing merges by itself.
 on:
   schedule:
