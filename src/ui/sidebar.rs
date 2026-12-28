@@ -525,7 +525,7 @@ fn order_entries(app: &App, shelf: Filter, sort: LibrarySort, entries: &mut [Ent
         LibrarySort::Spotify => entries.sort_by_key(|entry| entry.liked),
         LibrarySort::Library => {}
     }
-    let pins = app.settings.library_pins();
+    let pins = app.library_pins();
     let ranks = first_ranks(pins.iter().map(String::as_str));
     entries.sort_by_cached_key(|entry| {
         ranks
@@ -535,7 +535,7 @@ fn order_entries(app: &App, shelf: Filter, sort: LibrarySort, entries: &mut [Ent
     });
     if shelf == Filter::Playlists {
         for entry in entries {
-            if app.settings.pinned_contexts.contains(&entry.uri) {
+            if pins.contains(&entry.uri) {
                 entry.depth = 0;
             }
         }
@@ -866,7 +866,7 @@ fn folder_rows(app: &App, user_id: &str, entries: &mut Vec<Entry>) {
                 if !seen.insert(uri.as_str()) {
                     continue;
                 }
-                if hidden_from.is_some() && !app.settings.pinned_contexts.contains(uri) {
+                if hidden_from.is_some() && !app.library_pins().contains(uri) {
                     continue;
                 }
                 entries.push(playlist_entry(
@@ -1086,6 +1086,14 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
     );
     ui.add_space(10.0);
 
+    if app.free_web_player()
+        && app.user.is_some()
+        && (!app.web_account.requested
+            || (app.web_account.pins_failed && ui.button(gettext(locale, "Retry")).clicked()))
+    {
+        app.actions
+            .push(Action::FreeAccount(crate::free_account::Request::Pins));
+    }
     let filter_id = egui::Id::unique("sidebar-filter");
     let mut filter = ui
         .data(|data| data.get_temp::<Filter>(filter_id))
@@ -1390,7 +1398,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
 
     order_entries(app, filter, sort, &mut entries);
     let custom_order = filter == Filter::Playlists && sort == LibrarySort::Local;
-    let pins = app.settings.library_pins();
+    let pins = app.library_pins();
     let pinned_rows = entries
         .iter()
         .take_while(|entry| pins.iter().any(|key| key == entry.ordering_key()))
@@ -1819,7 +1827,7 @@ fn library_grid(
         return;
     }
     let palette = app.palette;
-    let pins = app.settings.library_pins();
+    let pins = app.library_pins();
     let playing_context = app.playing_context_uri();
     let context_playing = app.believed_playing();
     let current_page = app.page().clone();
@@ -2097,8 +2105,14 @@ fn entry_menu(app: &mut App, response: &egui::Response, entry: &Entry, custom_or
 }
 
 fn pin_menu(app: &mut App, ui: &mut fastframe_ui::MenuUi<'_>, key: &str) {
-    let mut pins = app.settings.library_pins();
+    let mut pins = app.library_pins();
     let pinned = pins.iter().any(|held| held == key);
+    if app.free_web_player()
+        && (app.web_account.pin_pending.is_some()
+            || (!pinned && !app.web_account.pins.allowed.contains(key)))
+    {
+        return;
+    }
     let label = if pinned {
         gettext(app.locale, "Unpin")
     } else {
@@ -2110,6 +2124,14 @@ fn pin_menu(app: &mut App, ui: &mut fastframe_ui::MenuUi<'_>, key: &str) {
         Some(if pinned { Icon::PinOff } else { Icon::Pin }),
         &label,
     ) {
+        if app.free_web_player() {
+            app.actions.push(if pinned {
+                Action::ShowDialog(Dialog::Unpin(key.into()))
+            } else {
+                Action::FreeAccount(crate::free_account::Request::Pin(key.into(), true))
+            });
+            return;
+        }
         if pinned {
             pins.retain(|held| held != key);
         } else {
@@ -2134,12 +2156,17 @@ fn drop_playlist_row(app: &mut App, entries: &[Entry], pinned_rows: usize, slot:
     {
         return;
     }
-    let was_pinned = app.settings.library_pins().iter().any(|held| held == key);
+    let was_pinned = app.library_pins().iter().any(|held| held == key);
+    if app.free_web_player() && was_pinned && slot > pinned_rows {
+        app.actions
+            .push(Action::ShowDialog(Dialog::Unpin(key.into())));
+        return;
+    }
     if slot < pinned_rows || (was_pinned && slot == pinned_rows) {
         drop_row(app, entries, pinned_rows, slot, key);
         return;
     }
-    let mut pins = app.settings.library_pins();
+    let mut pins = app.library_pins();
     pins.retain(|held| held != key);
     let mut order = full_playlist_order(app);
     let anchor = entries
@@ -2200,7 +2227,7 @@ fn full_playlist_order(app: &App) -> Vec<String> {
         selected_sort(app, Filter::Playlists),
         &mut entries,
     );
-    let pins = app.settings.library_pins();
+    let pins = app.library_pins();
     entries
         .iter()
         .map(|entry| entry.ordering_key().to_string())
@@ -2210,7 +2237,21 @@ fn full_playlist_order(app: &App) -> Vec<String> {
 
 /// Reorders the pin block without disturbing pins on another shelf.
 fn drop_row(app: &mut App, entries: &[Entry], pinned_rows: usize, slot: usize, key: &str) {
-    let mut pins = app.settings.library_pins();
+    let mut pins = app.library_pins();
+    if app.free_web_player() {
+        let pinned = pins.iter().any(|held| held == key);
+        if pinned && slot > pinned_rows {
+            app.actions
+                .push(Action::ShowDialog(Dialog::Unpin(key.into())));
+        } else if !pinned && slot <= pinned_rows && app.web_account.pins.allowed.contains(key) {
+            app.actions
+                .push(Action::FreeAccount(crate::free_account::Request::Pin(
+                    key.into(),
+                    true,
+                )));
+        }
+        return;
+    }
     pins.retain(|held| held != key);
     if slot <= pinned_rows {
         let anchor = entries[..pinned_rows]

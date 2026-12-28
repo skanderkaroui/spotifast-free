@@ -68,6 +68,16 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                         }
                     });
                 }
+                Dialog::Unpin(key) => {
+                    theme::section_title(ui,&palette,&gettext(locale,"Unpin"));
+                    buttons(ui, |ui| {
+                        if theme::pill_button(ui, &palette, &gettext(locale,"Unpin"), true).clicked() {
+                            app.actions.push(Action::FreeAccount(crate::free_account::Request::Pin(key,false)));
+                            app.actions.push(Action::CloseDialog);
+                        }
+                        if theme::pill_button(ui, &palette, &gettext(locale,"Cancel"), false).clicked() { app.actions.push(Action::CloseDialog); }
+                    });
+                }
                 Dialog::CreatePlaylist { .. } => create_playlist(app, ui),
                 Dialog::EditPlaylist { .. } => edit_playlist(app, ui),
                 Dialog::ConfirmDeletePlaylist { id, name, owned } => {

@@ -4714,3 +4714,9 @@ msgstr "Daha fazla bul"
 
 msgid "Couldn't copy the playlist. Try again."
 msgstr "Çalma listesi kopyalanamadı. Tekrar dene."
+
+msgid "Unpin another item first."
+msgstr "Önce başka bir öğenin sabitlemesini kaldır."
+
+msgid "Spotify couldn't save this change."
+msgstr "Spotify bu değişikliği kaydedemedi."

@@ -1280,6 +1280,7 @@ pub enum Dialog {
         title: String,
         credits: Loadable<crate::free_credits::Credits>,
     },
+    Unpin(String),
     /// A page's header cover, enlarged. Clicking anywhere or Esc closes it.
     CoverArt {
         /// The largest artwork Spotify has.
@@ -1353,6 +1354,7 @@ pub enum LyricsPosition {
 #[derive(Clone, Debug)]
 pub enum Action {
     RequestRecommendedSongs(String),
+    FreeAccount(crate::free_account::Request),
     Open(Page),
     /// Opens the radio of a song shown in a list, after caching the row's
     /// song so the page has its name and cover (#644).

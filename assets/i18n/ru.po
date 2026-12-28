@@ -4743,3 +4743,9 @@ msgstr "Найти ещё"
 
 msgid "Couldn't copy the playlist. Try again."
 msgstr "Не удалось скопировать плейлист. Попробуйте ещё раз."
+
+msgid "Unpin another item first."
+msgstr "Сначала открепите другой элемент."
+
+msgid "Spotify couldn't save this change."
+msgstr "Spotify не удалось сохранить изменение."

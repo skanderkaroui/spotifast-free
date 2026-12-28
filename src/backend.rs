@@ -231,6 +231,7 @@ pub enum ApiRequest {
         generation: u64,
         change: crate::free_access::Change,
     },
+    FreeAccount(String, crate::free_account::Request),
     Me,
     Devices,
     PlaybackState {
@@ -572,6 +573,11 @@ pub enum ApiResponse {
         generation: u64,
         result: ApiResult<crate::free_access::Reply>,
     },
+    FreeAccount(
+        String,
+        crate::free_account::Request,
+        ApiResult<crate::free_account::Reply>,
+    ),
     Me(ApiResult<User>),
     Devices(ApiResult<Vec<Device>>),
     PlaybackState {
@@ -6409,6 +6415,7 @@ fn operation_for(api: &ApiGateway, request: &ApiRequest) -> Operation {
     match request {
         ApiRequest::Discovery { .. } => Operation::UserData,
         ApiRequest::Me => Operation::CanonicalAccount,
+        ApiRequest::FreeAccount(..) => Operation::UserData,
         ApiRequest::Devices
         | ApiRequest::PlaybackState { .. }
         | ApiRequest::Queue { .. }
@@ -6934,6 +6941,15 @@ async fn handle_free(
             offset: *offset,
             result: crate::free_discovery::read(reader, view, *offset).await,
         },
+        ApiRequest::FreeAccount(user, op) => ApiResponse::FreeAccount(
+            user.clone(),
+            op.clone(),
+            if account == Some(user.as_str()) {
+                crate::free_account::handle(reader, user, op).await
+            } else {
+                Err(ApiError::NotSignedIn)
+            },
+        ),
         ApiRequest::Me => {
             let (profile, account) =
                 tokio::join!(read(free::profile_query()), read(free::account_query()));
@@ -7469,6 +7485,9 @@ async fn handle(
             result: Err(ApiError::NotSignedIn),
         },
         ApiRequest::Me => ApiResponse::Me(routed!(me())),
+        ApiRequest::FreeAccount(user, op) => {
+            ApiResponse::FreeAccount(user, op, Err(ApiError::NotSignedIn))
+        }
         ApiRequest::Devices => ApiResponse::Devices(routed!(devices())),
         ApiRequest::PlaybackState { seq } => ApiResponse::PlaybackState {
             seq,

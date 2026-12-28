@@ -1150,3 +1150,10 @@ selected URIs absent from that answer, in selection order at the requested
 position. Before adding, it also excludes songs now known to be present,
 including songs added while this confirmation was waiting. If every selected
 song already exists, it sends no write.
+
+## Free account library
+
+The Free sidebar reads pins and pin permissions from `libraryV3` through the
+signed-in helper. Pin sends `pinLibraryItem`. Confirming Unpin sends
+`unpinLibraryItem`. Refused changes restore the previous pins. Premium
+continues to use local pins.

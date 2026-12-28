@@ -4660,3 +4660,9 @@ msgstr "Cari lainnya"
 
 msgid "Couldn't copy the playlist. Try again."
 msgstr "Tidak dapat menyalin playlist. Coba lagi."
+
+msgid "Unpin another item first."
+msgstr "Lepas sematan item lain dulu."
+
+msgid "Spotify couldn't save this change."
+msgstr "Spotify tidak dapat menyimpan perubahan ini."

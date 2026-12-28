@@ -1051,6 +1051,7 @@ pub struct App {
     pub show_friends_panel: bool,
     /// What friends last played. A refresh keeps the last answer on screen.
     pub friends: Loadable<Vec<crate::session_reads::FriendActivity>>,
+    pub web_account: crate::free_account::State,
     friends_in_flight: bool,
     friends_fetched_at: Option<Instant>,
     /// Bumped when the account changes, so an answer for the last one is
@@ -1905,6 +1906,7 @@ impl App {
             show_lyrics_panel: false,
             show_friends_panel: false,
             friends: Loadable::NotLoaded,
+            web_account: Default::default(),
             friends_in_flight: false,
             friends_fetched_at: None,
             friends_generation: 0,
@@ -4748,6 +4750,7 @@ impl App {
         // Friends belong to the signed-out account; an answer still on its
         // way is dropped.
         self.friends = Loadable::NotLoaded;
+        self.web_account = Default::default();
         self.friends_in_flight = false;
         self.friends_fetched_at = None;
         self.friends_generation += 1;
@@ -10032,6 +10035,7 @@ impl App {
                 }
                 self.discovery.finish(&view, serial, offset, result);
             }
+            ApiResponse::FreeAccount(user, op, result) => self.account_reply(user, op, result),
             ApiResponse::Me(result) => match result {
                 Ok(user) => {
                     // Spotify only takes playback commands from Premium
@@ -10050,6 +10054,7 @@ impl App {
                     let changed = self.user_id() != Some(user.id.as_str());
                     if changed {
                         self.discovery.clear_account();
+                        self.web_account = Default::default();
                         self.rootlist = self
                             .rootlist_cache
                             .as_ref()
@@ -17534,14 +17539,17 @@ impl App {
                 }
                 self.session_dirty = true;
             }
+            Action::FreeAccount(op) => self.account_request(op),
             Action::ArrangeLibrary {
                 pinned,
                 playlist_order,
             } => {
-                self.settings.liked_songs_pinned = pinned
-                    .iter()
-                    .any(|key| key == crate::settings::LIKED_SONGS_KEY);
-                self.settings.pinned_contexts = pinned;
+                if !self.free_web_player() {
+                    self.settings.liked_songs_pinned = pinned
+                        .iter()
+                        .any(|key| key == crate::settings::LIKED_SONGS_KEY);
+                    self.settings.pinned_contexts = pinned;
+                }
                 if let Some(order) = playlist_order {
                     // Spotify doesn't let apps change the playlist order it
                     // keeps, so a drag in that order starts a local one.
@@ -17561,9 +17569,11 @@ impl App {
                         crate::settings::LibrarySort::Local,
                     );
                 }
-                self.settings
-                    .sidebar_order
-                    .retain(|key| !self.settings.pinned_contexts.contains(key));
+                if !self.free_web_player() {
+                    self.settings
+                        .sidebar_order
+                        .retain(|key| !self.settings.pinned_contexts.contains(key));
+                }
                 self.mark_settings_dirty();
             }
             Action::SetTheme(choice) => {

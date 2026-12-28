@@ -1,0 +1,274 @@
+//! Free account operations. The backend only runs these with the web player
+//! that owns the request. No account data is copied into local settings.
+use crate::{app::App, backend::ApiRequest, i18n::gettext};
+use std::collections::HashSet;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Request {
+    Pins,
+    Pin(String, bool),
+}
+
+#[derive(Debug)]
+pub enum Reply {
+    Pins(Pins),
+    Changed,
+    PinLimit,
+}
+
+#[derive(Default, Debug)]
+pub struct Pins {
+    pub keys: Vec<String>,
+    pub allowed: HashSet<String>,
+}
+
+#[derive(Default)]
+pub struct State {
+    pub pins: Pins,
+    pub requested: bool,
+    pub pins_failed: bool,
+    pub pin_pending: Option<Vec<String>>,
+}
+
+impl App {
+    pub fn library_pins(&self) -> Vec<String> {
+        if self.free_web_player() {
+            self.web_account.pins.keys.clone()
+        } else {
+            self.settings.library_pins()
+        }
+    }
+
+    pub fn account_request(&mut self, request: Request) {
+        if !self.free_web_player() {
+            return;
+        }
+        let Some(account) = self.user_id().map(str::to_owned) else {
+            return;
+        };
+        let state = &mut self.web_account;
+        match &request {
+            Request::Pins => {
+                if state.pin_pending.is_some() || (state.requested && !state.pins_failed) {
+                    return;
+                }
+                state.requested = true;
+                state.pins_failed = false;
+            }
+            Request::Pin(key, pinned) => {
+                if !state.begin_pin(key, *pinned) {
+                    return;
+                }
+            }
+        }
+        self.backend.api(ApiRequest::FreeAccount(account, request));
+    }
+
+    pub fn account_reply(
+        &mut self,
+        account: String,
+        request: Request,
+        result: Result<Reply, crate::api::ApiError>,
+    ) {
+        if !self.free_web_player() || self.user_id() != Some(&account) {
+            return;
+        }
+        let state = &mut self.web_account;
+        match request {
+            Request::Pins => {
+                if let Ok(Reply::Pins(pins)) = result {
+                    state.pins = pins;
+                } else {
+                    state.pins_failed = true;
+                }
+            }
+            Request::Pin(..) => {
+                if let Some(previous) = state.pin_pending.take()
+                    && !matches!(result, Ok(Reply::Changed))
+                {
+                    state.pins.keys = previous;
+                    let message = if matches!(result, Ok(Reply::PinLimit)) {
+                        gettext(self.locale, "Unpin another item first.")
+                    } else {
+                        gettext(self.locale, "Spotify couldn't save this change.")
+                    };
+                    self.toast_error(message);
+                }
+            }
+        }
+    }
+}
+
+impl State {
+    fn begin_pin(&mut self, key: &str, pinned: bool) -> bool {
+        if self.pin_pending.is_some()
+            || self.pins.keys.iter().any(|v| v == key) == pinned
+            || (pinned && !self.pins.allowed.contains(key))
+        {
+            return false;
+        }
+        self.pin_pending = Some(self.pins.keys.clone());
+        if pinned {
+            self.pins.keys.insert(0, key.into());
+        } else {
+            self.pins.keys.retain(|v| v != key);
+        }
+        true
+    }
+}
+
+#[cfg(free_helper)]
+mod wire {
+    use super::*;
+    use crate::settings::LIKED_SONGS_KEY;
+    use crate::{
+        api::ApiError,
+        free_reads::{answer, persisted},
+    };
+    use serde_json::{Value, json};
+
+    fn query(request: &Request, account: &str) -> Value {
+        match request {
+            Request::Pins => persisted(
+                "libraryV3",
+                "83c39c86ce0bd2f045ba068154ef1bf7a75483951fa1c7f1bf28a77b9540f38c",
+                json!({
+                    "filters":[],"order":null,"textFilter":"","features":["LIKED_SONGS","YOUR_EPISODES_V2","PRERELEASES","PRERELEASES_V2","CLIPS","EVENTS"],
+                    "limit":50,"offset":0,"flatten":false,"expandedFolders":[],"folderUri":null,"includeFoldersWhenFlattening":true
+                }),
+            ),
+            Request::Pin(key, pin) => {
+                let uri = if key == LIKED_SONGS_KEY {
+                    crate::link::liked_songs_uri(account)
+                } else {
+                    key.clone()
+                };
+                persisted(
+                    if *pin {
+                        "pinLibraryItem"
+                    } else {
+                        "unpinLibraryItem"
+                    },
+                    "896ebcb47815681340860d121cb5d494e157e2a78d3950385cd54e0393c67148",
+                    json!({"pinnableItemUri":uri}),
+                )
+            }
+        }
+    }
+
+    fn parse(request: &Request, v: &Value) -> Result<Reply, ApiError> {
+        let failed = || ApiError::Decode("Unexpected library answer".into());
+        if v["errors"].as_array().is_some_and(|e| !e.is_empty()) {
+            return Err(failed());
+        }
+        match request {
+            Request::Pins => {
+                let mut pins = Pins::default();
+                let rows = v
+                    .pointer("/data/me/libraryV3/items")
+                    .and_then(Value::as_array)
+                    .ok_or_else(failed)?;
+                for row in rows {
+                    let Some(uri) = row.pointer("/item/data/uri").and_then(Value::as_str) else {
+                        continue;
+                    };
+                    let key = if uri == "spotify:collection:tracks" {
+                        LIKED_SONGS_KEY
+                    } else {
+                        uri
+                    };
+                    if row["pinned"] == true {
+                        pins.keys.push(key.to_owned());
+                    }
+                    if row["pinnable"] == true {
+                        pins.allowed.insert(key.to_owned());
+                    }
+                }
+                Ok(Reply::Pins(pins))
+            }
+            Request::Pin(_, true) => match v
+                .pointer("/data/pinItemInLibrary/pinResult")
+                .and_then(Value::as_str)
+            {
+                Some("SUCCESSFUL") => Ok(Reply::Changed),
+                Some("FAILED_ITEM_LIMIT_REACHED") => Ok(Reply::PinLimit),
+                _ => Err(failed()),
+            },
+            Request::Pin(_, false) => v["data"]
+                .as_object()
+                .filter(|d| d.values().any(|v| !v.is_null() && v != false))
+                .map(|_| Reply::Changed)
+                .ok_or_else(failed),
+        }
+    }
+
+    pub async fn handle(
+        reader: &crate::web_player::Reader,
+        account: &str,
+        request: &Request,
+    ) -> Result<Reply, ApiError> {
+        let body = answer(reader.query(&query(request, account)).await)?;
+        parse(request, &body)
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        #[test]
+        fn library_pins_are_account_scoped_and_only_pinnable_rows_can_change() {
+            let v =
+                serde_json::from_str(include_str!("testdata/free/account-library.json")).unwrap();
+            let Reply::Pins(pins) = parse(&Request::Pins, &v).unwrap() else {
+                panic!()
+            };
+            assert_eq!(
+                pins.keys,
+                [LIKED_SONGS_KEY, "spotify:playlist:playlist00000000000001"]
+            );
+            let mut state = State {
+                pins,
+                ..Default::default()
+            };
+            assert!(!state.begin_pin("other", true));
+            assert!(state.begin_pin(LIKED_SONGS_KEY, false));
+            assert_eq!(state.pins.keys.len(), 1);
+            assert!(!state.begin_pin(LIKED_SONGS_KEY, true));
+            assert!(parse(&Request::Pins, &json!({})).is_err());
+            assert!(
+                matches!(parse(&Request::Pins,&json!({"data":{"me":{"libraryV3":{"items":[]}}}})),Ok(Reply::Pins(p)) if p.keys.is_empty())
+            );
+        }
+        #[test]
+        fn pins_send_one_uri_and_respect_spotifys_result() {
+            let pin = Request::Pin("spotify:album:one".into(), true);
+            let q = query(&pin, "person");
+            assert_eq!(q["operationName"], "pinLibraryItem");
+            assert_eq!(
+                q["variables"],
+                json!({"pinnableItemUri":"spotify:album:one"})
+            );
+            let q = query(&Request::Pin(LIKED_SONGS_KEY.into(), false), "person");
+            assert_eq!(q["operationName"], "unpinLibraryItem");
+            assert_eq!(
+                q["variables"]["pinnableItemUri"],
+                "spotify:user:person:collection"
+            );
+            assert!(matches!(
+                parse(
+                    &pin,
+                    &json!({"data":{"pinItemInLibrary":{"pinResult":"FAILED_ITEM_LIMIT_REACHED"}}})
+                ),
+                Ok(Reply::PinLimit)
+            ));
+            assert!(
+                parse(
+                    &pin,
+                    &json!({"data":{"pinItemInLibrary":{"pinResult":"FAILED_ITEM_IN_FOLDER"}}})
+                )
+                .is_err()
+            );
+        }
+    }
+}
+#[cfg(free_helper)]
+pub use wire::handle;

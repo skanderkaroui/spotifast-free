@@ -4702,3 +4702,9 @@ msgstr "さらに検索"
 
 msgid "Couldn't copy the playlist. Try again."
 msgstr "プレイリストをコピーできませんでした。もう一度お試しください。"
+
+msgid "Unpin another item first."
+msgstr "先に他の項目のピン留めを解除してください。"
+
+msgid "Spotify couldn't save this change."
+msgstr "Spotifyで変更を保存できませんでした。"

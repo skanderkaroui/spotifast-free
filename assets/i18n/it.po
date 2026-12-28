@@ -4732,3 +4732,9 @@ msgstr "Trova altro"
 
 msgid "Couldn't copy the playlist. Try again."
 msgstr "Impossibile copiare la playlist. Riprova."
+
+msgid "Unpin another item first."
+msgstr "Prima rimuovi un altro elemento fissato."
+
+msgid "Spotify couldn't save this change."
+msgstr "Spotify non ha potuto salvare questa modifica."

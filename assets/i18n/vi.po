@@ -4655,3 +4655,9 @@ msgstr "Tìm thêm"
 
 msgid "Couldn't copy the playlist. Try again."
 msgstr "Không thể sao chép danh sách phát. Hãy thử lại."
+
+msgid "Unpin another item first."
+msgstr "Hãy bỏ ghim một mục khác trước."
+
+msgid "Spotify couldn't save this change."
+msgstr "Spotify không thể lưu thay đổi này."

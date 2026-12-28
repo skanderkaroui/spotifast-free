@@ -4549,3 +4549,9 @@ msgstr "查找更多"
 
 msgid "Couldn't copy the playlist. Try again."
 msgstr "无法复制歌单，请重试。"
+
+msgid "Unpin another item first."
+msgstr "请先取消置顶其他项目。"
+
+msgid "Spotify couldn't save this change."
+msgstr "Spotify 无法保存此更改。"
