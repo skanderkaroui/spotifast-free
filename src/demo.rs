@@ -3564,6 +3564,51 @@ mod tests {
         );
     }
 
+    #[cfg(all(feature = "demo", free_helper))]
+    #[test]
+    fn long_catalog_names_keep_their_row_and_chapter_details() {
+        use crate::free_books::Chapter;
+        let long = "A very long title ".repeat(16);
+        for (surface, height) in [("public-profile", 30.0), ("book-page", 34.0)] {
+            let (ctx, mut app) = accessible_app(surface);
+            apply_flags(&mut app, None, Some(surface));
+            match app.page().clone() {
+                Page::Profile(..) => {
+                    let (_, Loadable::Loaded(profile)) = app.public_profile.as_mut().unwrap()
+                    else {
+                        panic!("missing demo profile");
+                    };
+                    profile.rows =
+                        vec![(long.clone(), Page::Home), ("Next row".into(), Page::Home)];
+                }
+                Page::Show(id) => {
+                    app.show_pages.get_mut(&id).unwrap().chapters.items =
+                        [long.clone(), "Next row".into()]
+                            .into_iter()
+                            .map(|name| Chapter {
+                                name,
+                                duration_ms: Some(420_000),
+                                payment_required: true,
+                            })
+                            .collect();
+                }
+                _ => panic!("missing {surface}"),
+            }
+            let size = egui::vec2(860.0, 1000.0);
+            view_frame_sized(&ctx, &mut app, vec![], crate::ui::show, size);
+            let painted = view_frame_sized(&ctx, &mut app, vec![], crate::ui::show, size);
+            let first = sidebar_text(&painted, &long);
+            let next = sidebar_text(&painted, "Next row");
+            assert!((next.top() - first.top() - height).abs() < 1.0, "{surface}");
+            if surface == "book-page" {
+                let lock = sidebar_text(&painted, "Locked");
+                let duration = sidebar_text(&painted, "7 min");
+                assert!(first.right() <= lock.left() && lock.right() <= duration.left());
+                assert!(duration.right() <= size.x);
+            }
+        }
+    }
+
     #[test]
     fn translated_panel_states_keep_original_lyrics_and_failure_details() {
         use crate::i18n::{Locale, gettext};
