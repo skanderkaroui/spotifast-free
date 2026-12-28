@@ -251,10 +251,14 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
             {
                 continue;
             }
-            if matches!(
-                view,
-                View::Home(_) | View::Genre(_) | View::Search(_, Kind::All)
-            ) && !title.is_empty()
+            let playable_search =
+                matches!(view, View::Search(..)) && section.cards.iter().any(|c| c.item.is_some());
+            if !playable_search
+                && matches!(
+                    view,
+                    View::Home(_) | View::Genre(_) | View::Search(_, Kind::All)
+                )
+                && !title.is_empty()
             {
                 let key = format!("discovery-shelf-{index}");
                 ui.horizontal(|ui| {
@@ -314,9 +318,23 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
                 }
                 continue;
             }
-            if matches!(view, View::Search(_, Kind::All | Kind::Songs)) {
+            if playable_search || matches!(view, View::Search(_, Kind::All | Kind::Songs)) {
                 for (i, c) in section.cards.iter().enumerate() {
-                    ui.push_id((index, i), |ui| entity_row(app, ui, c));
+                    ui.push_id((index, i), |ui| match c.item.as_deref() {
+                        Some(item @ crate::api::models::PlayableItem::Track(_)) => {
+                            super::search::song_row(
+                                app,
+                                ui,
+                                item,
+                                i,
+                                matches!(view, View::Search(_, Kind::Songs)),
+                            )
+                        }
+                        Some(crate::api::models::PlayableItem::Episode(episode)) => {
+                            super::show::episode_row(app, ui, episode, c.image.as_deref())
+                        }
+                        _ => entity_row(app, ui, c),
+                    });
                 }
                 continue;
             }

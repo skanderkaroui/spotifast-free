@@ -473,35 +473,46 @@ fn songs(app: &mut App, ui: &mut egui::Ui, results: &SearchResults, limit: usize
         .map(PlayableItem::Track)
         .collect();
     for (index, item) in items.iter().take(limit).enumerate() {
-        // A search result plays on its own, and Spotify continues with what
-        // follows it (autoplay), as the Spotify apps do; the other results are
-        // not a queue. A one-song list loads as that song's own context.
-        let context = RowContext::Uris(Arc::from([item.uri().to_string()]));
-        widgets::track_row(
-            ui,
-            app,
-            TrackRow {
-                index,
-                number: None,
-                item,
-                context: &context,
-                show_cover: true,
-                show_album: limit == usize::MAX,
-                added_at: None,
-                added_by: None,
-                added_by_id: None,
-                show_added_by: false,
-                show_plays: false,
-                compact: limit != usize::MAX,
-                thin: false,
-                shift: 0.0,
-                picked: false,
-                picked_songs: &[],
-                picked_positions: &[],
-                position: None,
-            },
-        );
+        song_row(app, ui, item, index, limit == usize::MAX);
     }
+}
+
+/// Both search implementations play the clicked song as its own context, not a list of results.
+pub(super) fn song_row(
+    app: &mut App,
+    ui: &mut egui::Ui,
+    item: &PlayableItem,
+    index: usize,
+    full: bool,
+) {
+    // A search result plays on its own, and Spotify continues with what
+    // follows it (autoplay), as the Spotify apps do; the other results are
+    // not a queue. A one-song list loads as that song's own context.
+    let context = RowContext::Uris(Arc::from([item.uri().to_string()]));
+    widgets::track_row(
+        ui,
+        app,
+        TrackRow {
+            index,
+            number: None,
+            item,
+            context: &context,
+            show_cover: true,
+            show_album: full,
+            added_at: None,
+            added_by: None,
+            added_by_id: None,
+            show_added_by: false,
+            show_plays: false,
+            compact: !full,
+            thin: false,
+            shift: 0.0,
+            picked: false,
+            picked_songs: &[],
+            picked_positions: &[],
+            position: None,
+        },
+    );
 }
 
 fn artist_card(app: &mut App, ui: &mut egui::Ui, artist: &Artist) {
