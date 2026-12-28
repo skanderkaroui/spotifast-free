@@ -582,7 +582,9 @@
       bytes.push(26, mask.length, ...mask, field === 'show_follows' ? 40 : 48, Number(enabled));
     }
     return {
-      url: `https://spclient.wg.spotify.com/profile-privacy/v2/${write ? 'store' : 'read'}-settings`,
+      url: write
+        ? `https://spclient.wg.spotify.com/profile-privacy/v2/store-settings`
+        : `https://spclient.wg.spotify.com/profile-privacy/v2/read-settings`,
       body: Uint8Array.from(bytes),
     };
   };
@@ -594,7 +596,9 @@
     const write = exclude !== undefined;
     if (write && ![true, false, 1, 0].includes(exclude)) return null;
     return {
-      url: `https://spclient.wg.spotify.com/collection/v2/${write ? 'write' : 'contains'}`,
+      url: write
+        ? `https://spclient.wg.spotify.com/collection/v2/write`
+        : `https://spclient.wg.spotify.com/collection/v2/contains`,
       body: { username, set: 'ignoreinrecs', items: [write && !exclude ? { uri, is_removed: true } : { uri }] },
     };
   };
