@@ -993,6 +993,10 @@ pub struct SearchState {
 pub struct PlaylistPage {
     pub recommended: Loadable<Vec<Track>>,
     pub recommendations_pending: Option<u64>,
+    pub access: crate::free_access::State,
+    pub curation: crate::free_curation::State,
+    /// The read serial and destination. None means the New playlist dialog.
+    pub copy_pending: Option<(u64, Option<String>)>,
     pub generation: u64,
     /// Generation that produced the rows, which may lag during refresh.
     pub items_generation: u64,
@@ -1271,6 +1275,11 @@ pub struct DragEntry {
 
 #[derive(Clone, Debug)]
 pub enum Dialog {
+    SharedWith(String),
+    ConfirmPlaylistAccess {
+        id: String,
+        change: crate::free_access::Change,
+    },
     Credits {
         uri: String,
         title: String,
@@ -1505,6 +1514,12 @@ pub enum Action {
         rows: Vec<u32>,
         to: u32,
     },
+    PlaylistAccess(String, crate::free_access::Change),
+    CopyPlaylist {
+        id: String,
+        destination: Option<String>,
+    },
+    Curate(String, crate::free_curation::Action),
     ShowDialog(Dialog),
     CloseDialog,
     CreatePlaylist {
@@ -1547,6 +1562,7 @@ pub enum Action {
     },
     RefreshQueue,
     CopyLink(String),
+    CopyInvitation(crate::free_access::Invitation),
     /// Copy plain text, such as a song title or its artists.
     CopyText(String),
     /// Copy picked songs' links, one per line, and remember the songs so a

@@ -64,7 +64,8 @@ clients. Spotifast uses its session for:
   rootlist. librespot cannot create, rename, or move folders.
 - **Playlist permissions.** The rootlist shows when a playlist shared by
   invitation can be edited. The Web API's `collaborative` flag does not cover
-  these playlists. Spotifast cannot manage collaborators.
+  these playlists. The session cannot manage collaborators. On Free the web
+  player separately supports managing roles when Spotify grants permission.
 - **Playlists a personal app cannot read.** Title, cover, and songs of
   other people's playlists, Spotify's own among them, and of the account's
   own when there is no personal app, so they open without a Web API quota. Whether a

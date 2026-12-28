@@ -28,6 +28,31 @@ pub async fn handle(
     request: &ApiRequest,
 ) -> Option<ApiResponse> {
     Some(match request {
+        ApiRequest::CopyPlaylist { id, generation } => ApiResponse::CopyPlaylist {
+            id: id.clone(),
+            generation: *generation,
+            result: crate::free_playlist_copy::read(reader, id).await,
+        },
+        ApiRequest::Curate {
+            id,
+            generation,
+            query,
+        } => ApiResponse::Curate {
+            id: id.clone(),
+            generation: *generation,
+            result: ask(reader, crate::free_curation::web::query(query))
+                .await
+                .and_then(|body| crate::free_curation::web::parse(query, &body)),
+        },
+        ApiRequest::PlaylistAccess {
+            id,
+            generation,
+            change,
+        } => ApiResponse::PlaylistAccess {
+            id: id.clone(),
+            generation: *generation,
+            result: crate::free_access::web::run(reader, account, id, change).await,
+        },
         ApiRequest::AddToPlaylist {
             playlist_id,
             playlist_name,
@@ -499,6 +524,20 @@ pub fn attributes_query(id: &str, name: Option<&str>, description: Option<&str>)
     )
 }
 
+async fn create_unlisted(
+    reader: &crate::web_player::Reader,
+    name: &str,
+    description: &str,
+) -> Result<String, ApiError> {
+    let created = ask(reader, create_query(name, description)).await?;
+    created
+        .get("uri")
+        .and_then(Value::as_str)
+        .filter(|uri| uri.starts_with("spotify:playlist:"))
+        .map(str::to_owned)
+        .ok_or_else(|| ApiError::Decode("Spotify sent no new playlist".into()))
+}
+
 async fn create(
     reader: &crate::web_player::Reader,
     account: Option<&str>,
@@ -507,13 +546,7 @@ async fn create(
     description: &str,
 ) -> Result<Playlist, ApiError> {
     let account = account.ok_or(ApiError::NotSignedIn)?;
-    let created = ask(reader, create_query(name, description)).await?;
-    let uri = created
-        .get("uri")
-        .and_then(Value::as_str)
-        .filter(|uri| uri.starts_with("spotify:playlist:"))
-        .ok_or_else(|| ApiError::Decode("Spotify sent no new playlist".into()))?
-        .to_owned();
+    let uri = create_unlisted(reader, name, description).await?;
     let now = jiff::Timestamp::now().as_millisecond();
     ask(reader, library_add_query(account, &uri, public, now)).await?;
     Ok(Playlist {
@@ -597,6 +630,9 @@ pub async fn delete_own(
 
 #[cfg(test)]
 mod tests {
+    use crate::web_player::Reader;
+    use tokio::runtime::Runtime;
+
     #[test]
     fn the_free_rootlist_keeps_folders_and_editable_playlists() {
         let body = serde_json::json!({"revision": "AAAA", "contents": {
@@ -649,6 +685,15 @@ mod tests {
     /// Runs `request` against a helper that answers `answers` in turn, and
     /// returns the response and every query the page was asked to send.
     fn run(answers: &[(u16, &str)], request: ApiRequest) -> (Option<ApiResponse>, Vec<Value>) {
+        scripted(answers, |runtime, reader| {
+            runtime.block_on(handle(reader, Some("owner"), &request))
+        })
+    }
+
+    fn scripted<T>(
+        answers: &[(u16, &str)],
+        test: impl FnOnce(&Runtime, &Reader) -> T,
+    ) -> (T, Vec<Value>) {
         let dir = std::env::temp_dir().join(format!(
             "spotifast-free-edits-{}-{}",
             std::process::id(),
@@ -666,7 +711,7 @@ mod tests {
             .enable_all()
             .build()
             .unwrap();
-        let response = runtime.block_on(handle(&reader, Some("owner"), &request));
+        let response = test(&runtime, &reader);
         player.shutdown();
         let sent = std::fs::read_to_string(&log)
             .unwrap_or_default()
@@ -681,6 +726,131 @@ mod tests {
         use std::sync::atomic::{AtomicU64, Ordering};
         static NEXT: AtomicU64 = AtomicU64::new(0);
         NEXT.fetch_add(1, Ordering::Relaxed)
+    }
+
+    #[test]
+    fn playlist_copy_pages_in_order_and_rechecks_revision_before_returning() {
+        let first = include_str!("testdata/free/copy-first.json");
+        let more = include_str!("testdata/free/copy-more.json");
+        let request = ApiRequest::CopyPlaylist {
+            id: "playlist00000000000001".into(),
+            generation: 3,
+        };
+        let (result, sent) = run(&[(200, first), (200, more), (200, first)], request.clone());
+        let Some(ApiResponse::CopyPlaylist {
+            result: Ok(items), ..
+        }) = result
+        else {
+            panic!()
+        };
+        assert_eq!(
+            items.iter().map(PlayableItem::uri).collect::<Vec<_>>(),
+            (1..=4)
+                .map(|i| format!("spotify:track:track{i:017}"))
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(sent.len(), 3);
+        assert_eq!(sent[0]["variables"]["limit"], 25);
+        assert_eq!(sent[1]["operationName"], "fetchPlaylistContents");
+        assert_eq!(
+            sent[1]["variables"],
+            json!({"uri":"spotify:playlist:playlist00000000000001","offset":2,"limit":50,"includeEpisodeContentRatingsV2":true})
+        );
+        assert_eq!(sent[2]["operationName"], "fetchPlaylist");
+        let changed = first.replace("r1", "r2");
+        for answers in [
+            vec![(200, first), (200, more), (200, &changed)],
+            vec![(200, first), (403, "{}")],
+        ] {
+            let (result, _) = run(&answers, request.clone());
+            assert!(matches!(
+                result,
+                Some(ApiResponse::CopyPlaylist { result: Err(_), .. })
+            ));
+        }
+    }
+
+    #[test]
+    fn playlist_access_invitations_require_a_grant_and_never_debug_the_token() {
+        let request = ApiRequest::PlaylistAccess {
+            id: ID.into(),
+            generation: 1,
+            change: crate::free_access::Change::Invite,
+        };
+        let denied = include_str!("testdata/free/playlist-roles.json");
+        let allowed = include_str!("testdata/free/playlist-access.json");
+        let (response, sent) = run(&[(200, denied)], request.clone());
+        assert_eq!(sent.len(), 1);
+        assert!(matches!(
+            response,
+            Some(ApiResponse::PlaylistAccess { result: Err(_), .. })
+        ));
+        let (response, sent) = run(
+            &[(200, allowed), (200, r#"{"token":"opaque+token"}"#)],
+            request.clone(),
+        );
+        assert_eq!(
+            sent[1]["playlistPermission"],
+            json!({"id":ID,"action":"invite"})
+        );
+        assert!(!format!("{response:?}").contains("opaque"));
+        let Some(ApiResponse::PlaylistAccess {
+            result: Ok((_, Some(link))),
+            ..
+        }) = response
+        else {
+            panic!()
+        };
+        assert_eq!(
+            link.0,
+            format!("https://open.spotify.com/playlist/{ID}?pt=opaque%2Btoken")
+        );
+        let (response, _) = run(&[(200, allowed), (200, "{}")], request);
+        assert!(matches!(
+            response,
+            Some(ApiResponse::PlaylistAccess { result: Err(_), .. })
+        ));
+    }
+
+    #[test]
+    fn playlist_access_confirms_permissions_and_uses_the_base_revision() {
+        use crate::free_access::{Change, Level};
+        let access = include_str!("testdata/free/playlist-access.json");
+        let base = include_str!("testdata/free/playlist-base.json");
+        let new = access.replacen("VIEWER", "BLOCKED", 1);
+        let request = ApiRequest::PlaylistAccess {
+            id: ID.into(),
+            generation: 1,
+            change: Change::Base(Level::Blocked),
+        };
+        let (response, sent) = run(
+            &[
+                (200, access),
+                (200, base),
+                (200, "{}"),
+                (200, "{}"),
+                (200, &new),
+            ],
+            request.clone(),
+        );
+        assert!(matches!(
+            response,
+            Some(ApiResponse::PlaylistAccess { result: Ok(_), .. })
+        ));
+        assert_eq!(sent[0]["operationName"], "playlistPermissions");
+        assert_eq!(sent[1]["playlistPermission"]["action"], "base");
+        assert_eq!(sent[2], published_query("owner", &playlist_uri(ID), false));
+        assert_eq!(
+            sent[3]["playlistPermission"],
+            json!({"id":ID,"action":"setBase","level":"BLOCKED","revision":"revision1"})
+        );
+        assert_eq!(sent[4], sent[0]);
+        let (response, sent) = run(&[(200, access), (403, "{}")], request);
+        assert!(matches!(
+            response,
+            Some(ApiResponse::PlaylistAccess { result: Err(_), .. })
+        ));
+        assert_eq!(sent.len(), 2);
     }
 
     fn read(offset: u32, limit: u32) -> Value {
@@ -1147,244 +1317,555 @@ mod tests {
         assert_eq!(sent, [published_query("owner", &playlist_uri(ID), false)]);
     }
 
-    /// Live, on the real account: makes the scratch playlist, adds, moves
-    /// and removes songs in it, renames it and deletes it, then checks the
-    /// library lists exactly what it listed before. Touches nothing else.
+    type Check = Result<(), &'static str>;
+
+    // Keep diagnostics static and continue with cleanup on unwind.
+    fn attempt(step: impl FnOnce() -> Check) -> Check {
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(step))
+            .unwrap_or(Err("scratch playlist step panicked"))
+    }
+
+    fn library(runtime: &Runtime, reader: &Reader) -> Result<Vec<(String, String)>, &'static str> {
+        let mut all = Vec::new();
+        let mut offset = 0;
+        loop {
+            let page = runtime
+                .block_on(ask(reader, free::library_query(offset, 50)))
+                .and_then(|body| free::library_playlists(&body, offset))
+                .map_err(|_| "could not read the library")?;
+            let next = page.next_offset();
+            all.extend(page.items.into_iter().map(|p| (p.id, p.name)));
+            match next {
+                Some(n) if n > offset => offset = n,
+                None if offset + page.limit == page.total => return Ok(all),
+                _ => return Err("incomplete library read"),
+            }
+        }
+    }
+
+    fn with_scratch(
+        runtime: &Runtime,
+        reader: &Reader,
+        account: &str,
+        before: &[(String, String)],
+        name: &str,
+        steps: impl FnOnce(&str) -> Check,
+    ) -> Check {
+        // Create and list are separate production requests. Do not even add to the
+        // rootlist (or arm cleanup) until an independent read proves this is ours.
+        let uri = runtime
+            .block_on(create_unlisted(reader, name, ""))
+            .map_err(|_| "could not create scratch playlist")?;
+        let id = uri
+            .strip_prefix("spotify:playlist:")
+            .filter(|id| id.len() == 22 && id.bytes().all(|b| b.is_ascii_alphanumeric()))
+            .ok_or("invalid scratch playlist URI")?;
+        if before.iter().any(|(existing, _)| existing == id) {
+            return Err("create returned an existing playlist");
+        }
+        let body = runtime
+            .block_on(ask(reader, free::playlist_query(&uri, 0, 1)))
+            .map_err(|_| "could not verify scratch playlist")?;
+        let fresh = free::playlist(&body).map_err(|_| "missing scratch playlist header")?;
+        let page = page_rows(&body).map_err(|_| "missing scratch playlist rows")?;
+        if fresh.uri != uri
+            || fresh.name != name
+            || fresh.owner.id.as_deref() != Some(account)
+            || fresh.tracks.map(|tracks| tracks.total) != Some(0)
+            || !page.rows.is_empty()
+        {
+            return Err("scratch playlist identity or contents did not match");
+        }
+
+        let outcome = attempt(|| {
+            let now = jiff::Timestamp::now().as_millisecond();
+            runtime
+                .block_on(ask(reader, library_add_query(account, &uri, false, now)))
+                .map_err(|_| "could not list scratch playlist")?;
+            steps(id)
+        });
+        // Each cleanup step must run even if the preceding one panicked or failed.
+        let emptied = attempt(|| {
+            let list = runtime
+                .block_on(rows(reader, id))
+                .map_err(|_| "cleanup read failed")?;
+            let uids: Vec<_> = list.rows.into_iter().map(|row| row.uid).collect();
+            if !uids.is_empty() {
+                runtime
+                    .block_on(ask(reader, remove_query(id, &uids)))
+                    .map_err(|_| "could not empty scratch playlist")?;
+            }
+            Ok(())
+        });
+        let deleted = attempt(|| {
+            runtime
+                .block_on(delete_own(reader, account, id))
+                .map_err(|_| "could not delete scratch playlist")
+        });
+        deleted.and(emptied).and(outcome)
+    }
+
+    const MADE: &str = r#"{"uri":"spotify:playlist:5cr4tchPl4yl1stF1xtur3"}"#;
+    const EMPTY: &str = r#"{"data":{"playlistV2":{
+        "uri":"spotify:playlist:5cr4tchPl4yl1stF1xtur3","name":"Scratch",
+        "ownerV2":{"data":{"username":"owner"}},"content":{"totalCount":0,"items":[]}
+    }}}"#;
+
+    #[test]
+    fn scratch_refuses_unverified_targets_even_for_cleanup() {
+        let existing = [(ID.to_owned(), "Other".to_owned())];
+        let none: &[(String, String)] = &[];
+        for (made, header, before) in [
+            (MADE.replace(ID, ""), EMPTY.to_owned(), none),
+            (
+                MADE.replace(ID, &format!("bad:{ID}")),
+                EMPTY.to_owned(),
+                none,
+            ),
+            (MADE.to_owned(), EMPTY.to_owned(), existing.as_slice()),
+            (MADE.to_owned(), EMPTY.replace(ID, "other"), none),
+            (MADE.to_owned(), EMPTY.replace("Scratch", "Other"), none),
+            (
+                MADE.to_owned(),
+                EMPTY.replace("\"owner\"", "\"other\""),
+                none,
+            ),
+            (MADE.to_owned(), ROWS.to_owned(), none),
+        ] {
+            let (outcome, sent) = scripted(&[(200, &made), (200, &header)], |rt, reader| {
+                with_scratch(rt, reader, "owner", before, "Scratch", |_| Ok(()))
+            });
+            assert!(outcome.is_err());
+            assert!(
+                sent == [create_query("Scratch", "")]
+                    || sent == [create_query("Scratch", ""), read(0, 1)]
+            );
+        }
+    }
+
+    #[test]
+    fn scratch_deletes_after_a_failed_listing_or_panic_even_if_emptying_fails() {
+        for status in [200, 500] {
+            let (outcome, sent) = scripted(
+                &[
+                    (200, MADE),
+                    (200, EMPTY),
+                    (status, "{}"),
+                    (200, ROWS),
+                    (500, "{}"),
+                    (200, "{}"),
+                ],
+                |rt, reader| {
+                    with_scratch(rt, reader, "owner", &[], "Scratch", |_| {
+                        panic!("test failure")
+                    })
+                },
+            );
+            assert!(outcome.is_err());
+            assert_eq!(sent.len(), 6);
+            assert_eq!(sent[3], read(0, PAGE));
+            assert_eq!(sent[4]["operationName"], "removeFromPlaylist");
+            assert_eq!(sent[5], library_remove_query("owner", &playlist_uri(ID)));
+        }
+    }
+
+    fn ensure_private(runtime: &Runtime, reader: &Reader, account: &str, id: &str) -> Check {
+        use crate::free_access::{Change, Level};
+
+        let access = |change| {
+            let request = ApiRequest::PlaylistAccess {
+                id: id.into(),
+                generation: 1,
+                change,
+            };
+            match runtime.block_on(handle(reader, Some(account), &request)) {
+                Some(ApiResponse::PlaylistAccess {
+                    id: target,
+                    generation: 1,
+                    result: Ok((access, None)),
+                }) if target == id
+                    && access.admin
+                    && matches!(access.members.as_slice(), [owner] if owner.owner && owner.username == account) =>
+                {
+                    Ok(access.base)
+                }
+                _ => Err("could not verify sole ownership of scratch playlist"),
+            }
+        };
+        // The library flag only hides the playlist from the profile. A successful
+        // permission write may be optimistic, so require a fresh read before edits.
+        if access(Change::Read)? != Level::Blocked {
+            access(Change::Base(Level::Blocked))?;
+            if access(Change::Read)? != Level::Blocked {
+                return Err("scratch playlist is not private");
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn scratch_requires_a_private_readback_before_adding_songs() {
+        let public = include_str!("testdata/free/playlist-access.json");
+        let base = include_str!("testdata/free/playlist-base.json");
+        let private = public.replacen("VIEWER", "BLOCKED", 1);
+        for (last, confirmed) in [(public, false), (private.as_str(), true)] {
+            let (result, sent) = scripted(
+                &[
+                    (200, public),
+                    (200, public),
+                    (200, base),
+                    (200, "{}"),
+                    (200, "{}"),
+                    (200, &private),
+                    (200, last),
+                ],
+                |rt, reader| ensure_private(rt, reader, "owner", ID),
+            );
+            assert_eq!(result.is_ok(), confirmed);
+            assert_eq!(sent[3], published_query("owner", &playlist_uri(ID), false));
+            assert_eq!(sent[4]["playlistPermission"]["level"], "BLOCKED");
+            assert_eq!(sent[6], sent[0]);
+        }
+    }
+
+    /// Live, signed in: edit only the new throwaway playlist and restore the library.
     #[test]
     #[ignore = "needs the helper signed in to Spotify; writes a scratch playlist"]
-    fn live_scratch_playlist_round_trip() {
-        const SCRATCH: &str = "Spotifast Free test (safe to delete)";
-        let runtime = tokio::runtime::Builder::new_multi_thread()
+    fn live_scratch_playlist_round_trip() -> Check {
+        let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()
-            .unwrap();
+            .map_err(|_| "could not start runtime")?;
         let player = crate::web_player::WebPlayer::start(
             std::sync::Arc::new(|_| {}),
             std::sync::Arc::new(|_| {}),
             None,
         )
-        .unwrap();
+        .map_err(|_| "could not start signed-in helper")?;
         let reader = player.reader();
-        let account = runtime.block_on(async {
-            let profile = ask(&reader, free::profile_query()).await?;
-            let plan = ask(&reader, free::account_query()).await?;
-            free::user(&profile, &plan)
-        });
-        let account = account.expect("the account").id;
-        let library = |reader: &crate::web_player::Reader| -> Vec<(String, String)> {
-            let mut all = Vec::new();
-            let mut offset = 0;
-            loop {
-                let body = runtime
-                    .block_on(ask(reader, free::library_query(offset, 50)))
-                    .unwrap();
-                let page = free::library_playlists(&body, offset).unwrap();
-                all.extend(page.items.iter().map(|p| (p.id.clone(), p.name.clone())));
-                match page.next {
-                    Some(_) => offset += page.limit,
-                    None => return all,
-                }
+        let outcome = attempt(|| {
+            let user = runtime
+                .block_on(async {
+                    let profile = ask(&reader, free::profile_query()).await?;
+                    let plan = ask(&reader, free::account_query()).await?;
+                    free::user(&profile, &plan)
+                })
+                .map_err(|_| "could not read signed-in account")?;
+            if !matches!(user.product.as_deref(), Some("free" | "open")) {
+                return Err("requires a signed-in Free account");
             }
-        };
-        let before = library(&reader);
-        assert!(
-            !before
+            let before = library(&runtime, &reader)?;
+            if before
                 .iter()
-                .any(|(_, name)| name.starts_with("Spotifast Free test")),
-            "a scratch playlist is already there: {before:?}"
-        );
-        eprintln!("library before: {} playlists", before.len());
-
-        let created = runtime.block_on(handle(
-            &reader,
-            Some(&account),
-            &ApiRequest::CreatePlaylist {
-                name: SCRATCH.into(),
-                public: false,
-                description: String::new(),
-            },
-        ));
-        let Some(ApiResponse::PlaylistCreated(Ok(scratch))) = created else {
-            player.shutdown();
-            panic!("create: {created:?}");
-        };
-        let id = scratch.id.clone();
-        eprintln!("created {id}");
-        let steps = || -> Result<(), String> {
-            let order = || -> Result<Vec<String>, String> {
-                let list = runtime
-                    .block_on(rows(&reader, &id))
-                    .map_err(|e| e.to_string())?;
-                Ok(list.rows.into_iter().map(|row| row.uri).collect())
-            };
-            let change = |request: ApiRequest| -> Result<Option<String>, String> {
-                match runtime.block_on(handle(&reader, Some(&account), &request)) {
-                    Some(ApiResponse::PlaylistItemsChanged { result, .. }) => {
-                        result.map_err(|e| e.to_string())
-                    }
-                    other => Err(format!("{other:?}")),
-                }
-            };
-            let (a, b, c, d) = (A, B, C, "spotify:track:0DiWol3AO6WpXZgp0goxAV");
-            let check = |want: &[&str]| -> Result<(), String> {
-                let got = order()?;
-                (got == want)
-                    .then_some(())
-                    .ok_or(format!("rows {got:?}, wanted {want:?}"))
-            };
-            let snapshot = change(ApiRequest::AddToPlaylist {
-                playlist_id: id.clone(),
-                playlist_name: SCRATCH.into(),
-                uris: vec![a.into(), b.into(), c.into()],
-                position: None,
-            })?;
-            eprintln!("added 3, snapshot {snapshot:?}");
-            if snapshot.is_none() {
-                return Err("no snapshot after adding".into());
-            }
-            check(&[a, b, c])?;
-            change(ApiRequest::AddToPlaylist {
-                playlist_id: id.clone(),
-                playlist_name: SCRATCH.into(),
-                uris: vec![d.into()],
-                position: Some(1),
-            })?;
-            check(&[a, d, b, c])?;
-            eprintln!("added at 1");
-            match runtime.block_on(handle(
-                &reader,
-                Some(&account),
-                &ApiRequest::CheckPlaylistDuplicates {
-                    playlist_id: id.clone(),
-                    playlist_name: SCRATCH.into(),
-                    items: vec![PlayableItem::Track(Track {
-                        uri: b.into(),
-                        ..Track::default()
-                    })],
-                    position: None,
-                },
-            )) {
-                Some(ApiResponse::PlaylistDuplicatesChecked {
-                    result: Ok(found), ..
-                }) if found == [b] => {}
-                other => return Err(format!("duplicates: {other:?}")),
-            }
-            change(ApiRequest::ReorderPlaylist {
-                playlist_id: id.clone(),
-                moves: vec![RangeMove {
-                    start: 3,
-                    length: 1,
-                    before: 0,
-                }],
-                snapshot_id: None,
-            })?;
-            check(&[c, a, d, b])?;
-            eprintln!("moved");
-            change(ApiRequest::RemoveFromPlaylist {
-                playlist_id: id.clone(),
-                uris: vec![d.into()],
-                snapshot_id: None,
-            })?;
-            check(&[c, a, b])?;
-            runtime
-                .block_on(remove_rows(
-                    &reader,
-                    &id,
-                    &[RemovedRow {
-                        uri: a.into(),
-                        position: Some(1),
-                        copy: Some(0),
-                    }],
-                ))
-                .map_err(|e| e.to_string())?;
-            check(&[c, b])?;
-            eprintln!("removed");
-            match runtime.block_on(handle(
-                &reader,
-                Some(&account),
-                &ApiRequest::UpdatePlaylist {
-                    id: id.clone(),
-                    name: Some(format!("{SCRATCH} renamed")),
-                    description: Some("Made by a Spotifast test.".into()),
-                    public: None,
-                },
-            )) {
-                Some(ApiResponse::PlaylistUpdated { result: Ok(()), .. }) => {}
-                other => return Err(format!("update: {other:?}")),
-            }
-            let body = runtime
-                .block_on(ask(&reader, free::playlist_query(&playlist_uri(&id), 0, 1)))
-                .map_err(|e| e.to_string())?;
-            let renamed = free::playlist(&body).map_err(|e| e.to_string())?;
-            if renamed.name != format!("{SCRATCH} renamed")
-                || renamed.description.as_deref() != Some("Made by a Spotifast test.")
+                .any(|(_, name)| name.starts_with("Spotifast Free test"))
             {
-                return Err(format!(
-                    "renamed to {:?} / {:?}",
-                    renamed.name, renamed.description
-                ));
+                return Err("a previous scratch playlist is still present");
             }
-            eprintln!("renamed");
-            // A plain blue square as the scratch list's cover.
-            let mut png = Vec::new();
-            image::DynamicImage::ImageRgb8(image::RgbImage::from_pixel(
-                300,
-                300,
-                image::Rgb([40, 110, 230]),
-            ))
-            .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
-            .map_err(|e| e.to_string())?;
-            let cover = crate::playlist_cover::prepare(&png)?;
-            match runtime.block_on(handle(
-                &reader,
-                Some(&account),
-                &ApiRequest::UploadPlaylistCover {
-                    id: id.clone(),
-                    request: 1,
-                    previous_urls: vec![],
-                    cover,
-                },
-            )) {
-                Some(ApiResponse::PlaylistCoverUploaded { result: Ok(()), .. }) => {}
-                other => return Err(format!("cover: {other:?}")),
-            }
-            let body = runtime
-                .block_on(ask(&reader, free::playlist_query(&playlist_uri(&id), 0, 1)))
-                .map_err(|e| e.to_string())?;
-            let covered = free::playlist(&body).map_err(|e| e.to_string())?;
-            let first = covered.images.first().map(|i| i.url.clone());
-            eprintln!(
-                "cover: {first:?} (was {:?})",
-                renamed.images.first().map(|i| &i.url)
+            let name = format!(
+                "Spotifast Free test (safe to delete) {:032x}",
+                rand::random::<u128>()
             );
-            // Two songs: the list showed Spotify's mosaic of their art; an
-            // uploaded cover replaces it with one image of its own.
-            if first.is_none()
-                || first == renamed.images.first().map(|i| i.url.clone())
-                || first.as_deref().is_some_and(|url| url.contains("mosaic"))
+            let result = with_scratch(&runtime, &reader, &user.id, &before, &name, |id| {
+                ensure_private(&runtime, &reader, &user.id, id)?;
+                edit_scratch(&runtime, &reader, &user.id, id, &name)
+            });
+            if library(&runtime, &reader)? != before {
+                return Err("the library was not restored");
+            }
+            result
+        });
+        player.shutdown();
+        outcome
+    }
+
+    fn check_album_and_recommendation(
+        runtime: &Runtime,
+        reader: &Reader,
+        account: &str,
+        id: &str,
+        name: &str,
+    ) -> Check {
+        let read =
+            |request| runtime.block_on(crate::free_player::handle(reader, Some(account), &request));
+        let edit = |request| runtime.block_on(handle(reader, Some(account), &request));
+        let membership = |uri: &str, expected| match edit(ApiRequest::PlaylistHolds {
+            id: id.into(),
+            uri: uri.into(),
+        }) {
+            Some(ApiResponse::PlaylistHolds {
+                id: target,
+                uri: song,
+                result: Ok(held),
+            }) if target == id && song == uri && held == expected => Ok(()),
+            _ => Err("unexpected scratch playlist membership"),
+        };
+        let append = |tracks: Vec<Track>, expected: &mut Vec<String>| -> Check {
+            let uris: Vec<_> = tracks.iter().map(|track| track.uri.clone()).collect();
+            match edit(ApiRequest::CheckPlaylistDuplicates {
+                playlist_id: id.into(),
+                playlist_name: name.into(),
+                items: tracks.into_iter().map(PlayableItem::Track).collect(),
+                position: None,
+            }) {
+                Some(ApiResponse::PlaylistDuplicatesChecked {
+                    playlist_id,
+                    result: Ok(found),
+                    ..
+                }) if playlist_id == id && found.is_empty() => {}
+                _ => return Err("could not confirm scratch additions are new"),
+            }
+            match edit(ApiRequest::AddToPlaylist {
+                playlist_id: id.into(),
+                playlist_name: name.into(),
+                uris: uris.clone(),
+                position: None,
+            }) {
+                Some(ApiResponse::PlaylistItemsChanged {
+                    id: target,
+                    added: true,
+                    result: Ok(Some(_)),
+                    ..
+                }) if target == id => {}
+                _ => return Err("could not append scratch additions"),
+            }
+            expected.extend(uris);
+            let list = runtime
+                .block_on(rows(reader, id))
+                .map_err(|_| "could not reload scratch additions")?;
+            if list.total as usize != expected.len()
+                || !list.rows.iter().map(|row| &row.uri).eq(expected.iter())
             {
-                return Err(format!("no uploaded cover: {:?}", covered.images));
+                return Err("scratch additions were missing, extra or out of order");
             }
             Ok(())
         };
-        let outcome = steps();
-        // Always: empty and delete the scratch playlist, whatever failed.
-        let emptied = runtime.block_on(async {
-            let list = rows(&reader, &id).await?;
-            let uids: Vec<String> = list.rows.into_iter().map(|row| row.uid).collect();
-            if !uids.is_empty() {
-                ask(&reader, remove_query(&id, &uids)).await?;
-            }
-            Ok::<_, ApiError>(())
-        });
-        let deleted = runtime.block_on(delete_own(&reader, &account, &id));
-        let after = library(&reader);
-        player.shutdown();
-        eprintln!("library after: {} playlists", after.len());
-        outcome.unwrap();
-        emptied.unwrap();
-        deleted.unwrap();
-        assert_eq!(after, before, "the library is back as it was");
+
+        // The same catalogue album as the signed-in read check. It fits on one page:
+        // refuse a partial or unexpected result rather than appending a subset.
+        const ALBUM: &str = "4m2880jivSbbyEGAKfITCa";
+        let Some(ApiResponse::AlbumPlaylistTracks {
+            offset: 0,
+            request: 1,
+            result: Ok(page),
+        }) = read(ApiRequest::AlbumPlaylistTracks {
+            id: ALBUM.into(),
+            offset: 0,
+            request: 1,
+        })
+        else {
+            return Err("could not load album for playlist");
+        };
+        if page.offset != 0
+            || page.next.is_some()
+            || !(2..=50).contains(&page.total)
+            || page.items.len() != page.total as usize
+            || page.items.iter().any(|track| {
+                track.album.as_ref().is_none_or(|album| album.id != ALBUM)
+                    || !track.uri.strip_prefix("spotify:track:").is_some_and(|s| {
+                        s.len() == 22 && s.bytes().all(|b| b.is_ascii_alphanumeric())
+                    })
+            })
+        {
+            return Err("incomplete or unexpected album for playlist");
+        }
+        let mut expected = Vec::new();
+        let first = page.items[0].uri.clone();
+        membership(&first, false)?;
+        append(page.items, &mut expected)?;
+        membership(&first, true)?;
+
+        let Some(ApiResponse::RecommendedSongs {
+            id: target,
+            generation: 1,
+            result: Ok(songs),
+        }) = read(ApiRequest::RecommendedSongs {
+            id: id.into(),
+            generation: 1,
+            skip: Vec::new(),
+        })
+        else {
+            return Err("could not load recommended songs");
+        };
+        if target != id {
+            return Err("recommendations were for the wrong playlist");
+        }
+        let song = songs
+            .into_iter()
+            .find(|song| !expected.contains(&song.uri))
+            .ok_or("no new recommended song to add")?;
+        let uri = song.uri.clone();
+        membership(&uri, false)?;
+        append(vec![song], &mut expected)?;
+        membership(&uri, true)?;
+        match edit(ApiRequest::RemoveFromPlaylist {
+            playlist_id: id.into(),
+            uris: expected,
+            snapshot_id: None,
+        }) {
+            Some(ApiResponse::PlaylistItemsChanged {
+                id: target,
+                added: false,
+                result: Ok(_),
+                ..
+            }) if target == id => membership(&uri, false),
+            _ => Err("could not remove scratch additions"),
+        }
+    }
+
+    fn edit_scratch(
+        runtime: &Runtime,
+        reader: &Reader,
+        account: &str,
+        id: &str,
+        name: &str,
+    ) -> Check {
+        let change =
+            |request: ApiRequest| match runtime.block_on(handle(reader, Some(account), &request)) {
+                Some(ApiResponse::PlaylistItemsChanged {
+                    id: target,
+                    result: Ok(snapshot),
+                    ..
+                }) if target == id => Ok(snapshot),
+                _ => Err("could not change scratch playlist items"),
+            };
+        let check = |want: &[&str]| -> Check {
+            let list = runtime
+                .block_on(rows(reader, id))
+                .map_err(|_| "could not read scratch rows")?;
+            (list.total as usize == want.len()
+                && list
+                    .rows
+                    .iter()
+                    .map(|row| row.uri.as_str())
+                    .eq(want.iter().copied()))
+            .then_some(())
+            .ok_or("unexpected scratch playlist order")
+        };
+        check_album_and_recommendation(runtime, reader, account, id, name)?;
+        check(&[])?;
+        let (a, b, c, d) = (A, B, C, "spotify:track:0DiWol3AO6WpXZgp0goxAV");
+        let snapshot = change(ApiRequest::AddToPlaylist {
+            playlist_id: id.to_owned(),
+            playlist_name: name.into(),
+            uris: vec![a.into(), b.into(), c.into()],
+            position: None,
+        })?;
+        if snapshot.is_none() {
+            return Err("no snapshot after adding");
+        }
+        check(&[a, b, c])?;
+        change(ApiRequest::AddToPlaylist {
+            playlist_id: id.to_owned(),
+            playlist_name: name.into(),
+            uris: vec![d.into()],
+            position: Some(1),
+        })?;
+        check(&[a, d, b, c])?;
+        match runtime.block_on(handle(
+            reader,
+            Some(account),
+            &ApiRequest::CheckPlaylistDuplicates {
+                playlist_id: id.to_owned(),
+                playlist_name: name.into(),
+                items: vec![PlayableItem::Track(Track {
+                    uri: b.into(),
+                    ..Track::default()
+                })],
+                position: None,
+            },
+        )) {
+            Some(ApiResponse::PlaylistDuplicatesChecked {
+                result: Ok(found), ..
+            }) if found == [b] => {}
+            _ => return Err("scratch duplicates failed"),
+        }
+        change(ApiRequest::ReorderPlaylist {
+            playlist_id: id.to_owned(),
+            moves: vec![RangeMove {
+                start: 3,
+                length: 1,
+                before: 0,
+            }],
+            snapshot_id: None,
+        })?;
+        check(&[c, a, d, b])?;
+        change(ApiRequest::RemoveFromPlaylist {
+            playlist_id: id.to_owned(),
+            uris: vec![d.into()],
+            snapshot_id: None,
+        })?;
+        check(&[c, a, b])?;
+        runtime
+            .block_on(remove_rows(
+                reader,
+                id,
+                &[RemovedRow {
+                    uri: a.into(),
+                    position: Some(1),
+                    copy: Some(0),
+                }],
+            ))
+            .map_err(|_| "could not remove selected row")?;
+        check(&[c, b])?;
+        match runtime.block_on(handle(
+            reader,
+            Some(account),
+            &ApiRequest::UpdatePlaylist {
+                id: id.to_owned(),
+                name: Some(format!("{name} renamed")),
+                description: Some("Made by a Spotifast test.".into()),
+                public: None,
+            },
+        )) {
+            Some(ApiResponse::PlaylistUpdated { result: Ok(()), .. }) => {}
+            _ => return Err("scratch update failed"),
+        }
+        let body = runtime
+            .block_on(ask(reader, free::playlist_query(&playlist_uri(id), 0, 1)))
+            .map_err(|_| "could not read renamed playlist")?;
+        let renamed = free::playlist(&body).map_err(|_| "invalid renamed playlist")?;
+        if renamed.name != format!("{name} renamed")
+            || renamed.description.as_deref() != Some("Made by a Spotifast test.")
+        {
+            return Err("scratch name or description did not change");
+        }
+        // A plain blue square as the scratch list's cover.
+        let mut png = Vec::new();
+        image::DynamicImage::ImageRgb8(image::RgbImage::from_pixel(
+            300,
+            300,
+            image::Rgb([40, 110, 230]),
+        ))
+        .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
+        .map_err(|_| "could not encode cover")?;
+        let cover = crate::playlist_cover::prepare(&png).map_err(|_| "could not prepare cover")?;
+        match runtime.block_on(handle(
+            reader,
+            Some(account),
+            &ApiRequest::UploadPlaylistCover {
+                id: id.to_owned(),
+                request: 1,
+                previous_urls: vec![],
+                cover,
+            },
+        )) {
+            Some(ApiResponse::PlaylistCoverUploaded { result: Ok(()), .. }) => {}
+            _ => return Err("scratch cover failed"),
+        }
+        let body = runtime
+            .block_on(ask(reader, free::playlist_query(&playlist_uri(id), 0, 1)))
+            .map_err(|_| "could not read covered playlist")?;
+        let covered = free::playlist(&body).map_err(|_| "invalid covered playlist")?;
+        let first = covered.images.first().map(|i| i.url.clone());
+        // Two songs: the list showed Spotify's mosaic of their art; an
+        // uploaded cover replaces it with one image of its own.
+        if first.is_none()
+            || first == renamed.images.first().map(|i| i.url.clone())
+            || first.as_deref().is_some_and(|url| url.contains("mosaic"))
+        {
+            return Err("scratch cover did not change");
+        }
+        Ok(())
     }
 
     /// Picked rows are removed by their own uid, leaving the song's other

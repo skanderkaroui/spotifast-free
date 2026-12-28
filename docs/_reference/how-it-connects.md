@@ -619,6 +619,46 @@ removes only the unaccepted additions. Songs already accepted stay queued.
 Network failures and server errors are not retried automatically because an
 append might already have succeeded.
 
+## Playlist access on Free
+
+Opening **More** or **Shared with** on an editable or shared Free playlist
+asks the web player for `playlistPermissions` if the page has no answer yet.
+**Refresh** in **Shared with** requests a new answer. The playlist header's
+member links stay available while permissions load, but never grant edit rights.
+Only administrators can change access, and only to a level Spotify allows.
+After confirmation, the helper reads `/playlist-permission/v1/playlist/{id}/permission/base`
+and posts its revision and `BLOCKED` (private) or `VIEWER` (public) to the
+same URL. Making a list private also removes it from the profile via the
+rootlist. Making it public does not put it on the profile automatically.
+
+The same read lists members and roles. Changing a non-owner's role reads
+the member revision from `permission/members`, then posts the revision and
+new role to `permission/member/user/{username}`. Removing a member uses
+DELETE on that member instead. The client checks permissions again before
+writing and refreshes the list afterwards.
+
+Opening **More → Invite collaborators** does not create a link. Only
+**Copy collaborator invite (7 days)** asks for a permission grant.
+When Spotify allows contributor invitations the helper posts a seven-day
+grant to `permission-grant`. The link goes to the clipboard, not the cache.
+
+**Find more** uses `queryInlineCurationSearchV2` after a pause in typing.
+Artists and albums open through `queryInlineCurationSearchArtist` and
+`queryInlineCurationSearchAlbum` in pages of 100. Returning to the previous
+results needs no request. Closing the search clears the query and discards
+any late results. Only **Add** invokes the normal playlist duplicate check
+and append.
+
+**More → Add to playlist** on a Free playlist uses the same flow as adding
+all its rows together. Spotifast reads the first 25 rows with `fetchPlaylist`
+and subsequent pages of 50 with `fetchPlaylistContents`. Since those later
+pages have no revision, a final header read checks for changes. A gap,
+unsupported row (such as a local file), or changed revision stops the copy
+before any write. New playlist opens the creation dialog. For an existing
+playlist the ordinary duplicate prompt comes before the append. Reopening
+the playlist reads songs and episodes in the same order and uses Spotify's
+row attribution to recognise contributors, not to grant editing rights.
+
 ## Playlist cover uploads
 
 Since 0.9.0, **Edit details → Change cover** opens the native file

@@ -11082,6 +11082,25 @@ impl App {
                     }
                 }
             }
+            ApiResponse::CopyPlaylist {
+                id,
+                generation,
+                result,
+            } => self.receive_playlist_copy(id, generation, result),
+            ApiResponse::Curate {
+                id,
+                generation,
+                result,
+            } => {
+                if let Some(page) = self.playlist_pages.get_mut(&id) {
+                    page.curation.receive(generation, result.ok());
+                }
+            }
+            ApiResponse::PlaylistAccess {
+                id,
+                generation,
+                result,
+            } => self.receive_access(id, generation, result),
             ApiResponse::PlaylistHolds { id, uri, result } => {
                 // An edit made meanwhile knows better than this read.
                 if uri == self.song_playlists_uri && self.song_playlists.get(&id) == Some(&None) {
@@ -17036,6 +17055,30 @@ impl App {
                     });
                 }
             }
+            Action::CopyPlaylist { id, destination } => self.copy_playlist(id, destination),
+            Action::Curate(id, action) => {
+                if self.free_web_player()
+                    && (self.network_reachable
+                        || matches!(&action, crate::free_curation::Action::Edit(text) if text.is_empty()))
+                    && self
+                        .playlist_pages
+                        .get(&id)
+                        .and_then(|p| p.playlist.get())
+                        .is_some_and(|p| self.can_edit_playlist(p))
+                    && let Some(page) = self.playlist_pages.get_mut(&id)
+                {
+                    self.load_generation = self.load_generation.wrapping_add(1);
+                    let generation = self.load_generation;
+                    if let Some(query) = page.curation.start(action, generation) {
+                        self.backend.api(ApiRequest::Curate {
+                            id,
+                            generation,
+                            query,
+                        });
+                    }
+                }
+            }
+            Action::PlaylistAccess(id, change) => self.playlist_access(id, change),
             Action::ShowDialog(mut dialog) => {
                 if let Dialog::Credits { uri, .. } = &dialog {
                     if !self.free_web_player() {
@@ -17167,6 +17210,10 @@ impl App {
                 hidden,
             } => self.set_hidden_in_playlist(playlist_uri, track_uri, hidden),
             Action::RefreshQueue => self.refresh_queue(true),
+            Action::CopyInvitation(link) => {
+                ctx.copy_text(link.0);
+                self.toast(gettext(self.locale, "Link copied"));
+            }
             Action::CopyLink(uri) => {
                 if let Some(url) = util::open_spotify_url(&uri) {
                     ctx.copy_text(url);
@@ -20163,6 +20210,8 @@ fn cover_error(locale: Locale, error: &crate::api::client::ApiError) -> String {
 
 #[cfg(test)]
 mod free_matrix_tests;
+mod playlist_access;
+mod playlist_copy;
 mod radio;
 
 /// A list read before the playback session is up may come from a personal

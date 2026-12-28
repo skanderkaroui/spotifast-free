@@ -152,6 +152,15 @@ const endpoints = [...page.matchAll(/send\('([a-z_]+)'/g)].map((m) => m[1]);
 const rows = [];
 // Each sent path, split into its literal segments: each must appear in Spotify's code.
 const pathEvidence = {
+  '/playlist-permission/v1/playlist/*': [
+    '/playlist-permission/v1`',
+    /withMethod\("GET"\)\.withPath\(`\/playlist\/\$\{\w+\}\/permission\/members`\)/,
+    /withMethod\("GET"\)\.withPath\(`\$\{\w+\}\/permission\/base`\)/,
+    /withMethod\("POST"\)\.withPath\(`\$\{\w+\}\/permission\/base`\)/,
+    /withMethod\("POST"\)\.withPath\(`\/playlist\/\$\{\w+\}\/permission\/member\/user\/\$\{encodeURIComponent\(\w+\)\}`\)/,
+    /withMethod\("DELETE"\)\.withPath\(`\/playlist\/\$\{\w+\}\/permission\/member\/user\/\$\{encodeURIComponent\(\w+\)\}`\)/,
+    /withMethod\("POST"\)\.withPath\(`\$\{[^}]+\}\/permission-grant`\)/,
+  ],
   '/connect-state/v1/player/command/from/*/to/*': [/@webgate\/connect-state"/, /"player\/command"/, /\/from\/\$\{\w\}\/to\/\$\{\w\}/],
   '/connect-state/v1/connect/volume/from/*/to/*': [/@webgate\/connect-state"/, /`connect\/\$\{\w\}`/, /_sendConnectCommand\("volume"/],
   '/connect-state/v1/cluster': [/connect-state\\\/v1\\\/cluster/, /\/v1\/cluster[`?]/],

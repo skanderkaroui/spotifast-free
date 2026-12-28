@@ -1,0 +1,35 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "data": {
+  "playlistV2": {
+   "__typename": "Playlist",
+   "basePermission": "VIEWER",
+   "currentUserCapabilities": {
+    "canAdministratePermissions": true,
+    "canCancelMembership": false,
+    "canEditItems": true,
+    "canEditMetadata": true,
+    "canView": true,
+    "grantableLevel": [
+     "BLOCKED",
+     "VIEWER",
+     "CONTRIBUTOR"
+    ]
+   },
+   "members": {
+    "items": [
+     {
+      "isOwner": true,
+      "permissionLevel": "CONTRIBUTOR",
+      "user": {
+       "data": {
+        "username": "owner",
+        "name": "Owner"
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

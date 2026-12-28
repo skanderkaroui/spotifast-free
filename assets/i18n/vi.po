@@ -4547,14 +4547,6 @@ msgstr "Sản phẩm"
 msgid "Collaborators"
 msgstr "Cộng tác viên"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "Chủ sở hữu"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "Người đóng góp"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "Người theo dõi"
@@ -4610,3 +4602,63 @@ msgstr "Sách nói tương tự"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Podcast tương tự"
+
+msgid "Make private"
+msgstr "Đặt ở chế độ riêng tư"
+
+msgid "Make public"
+msgstr "Đặt ở chế độ công khai"
+
+msgid "Show on profile"
+msgstr "Hiện trên hồ sơ"
+
+msgid "Could not update playlist access."
+msgstr "Không thể cập nhật quyền truy cập danh sách phát."
+
+msgid "Private playlist"
+msgstr "Danh sách phát riêng tư"
+
+msgid "Creator"
+msgstr "Người tạo"
+
+msgid "Collaborator"
+msgstr "Cộng tác viên"
+
+msgid "Listener"
+msgstr "Người nghe"
+
+msgid "Make listener"
+msgstr "Chuyển thành người nghe"
+
+msgid "Make collaborator"
+msgstr "Chuyển thành cộng tác viên"
+
+msgid "Remove from playlist"
+msgstr "Xóa khỏi danh sách phát"
+
+msgid "Copy collaborator invite (7 days)"
+msgstr "Sao chép lời mời cộng tác (7 ngày)"
+
+msgid "Shared with"
+msgstr "Đã chia sẻ với"
+
+msgid "Invite collaborators"
+msgstr "Mời cộng tác viên"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "Chỉ những người được mời mới có quyền truy cập. Danh sách phát cũng sẽ bị gỡ khỏi hồ sơ của bạn."
+
+msgid "Anyone with the link will have access."
+msgstr "Bất kỳ ai có đường liên kết đều có quyền truy cập."
+
+msgid "Let's find something for your playlist"
+msgstr "Tìm nội dung cho danh sách phát của bạn"
+
+msgid "Add"
+msgstr "Thêm"
+
+msgid "Find more"
+msgstr "Tìm thêm"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "Không thể sao chép danh sách phát. Hãy thử lại."

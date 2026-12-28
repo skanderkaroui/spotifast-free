@@ -217,6 +217,20 @@ pub enum ApiRequest {
         generation: u64,
         skip: Vec<String>,
     },
+    CopyPlaylist {
+        id: String,
+        generation: u64,
+    },
+    Curate {
+        id: String,
+        generation: u64,
+        query: crate::free_curation::Query,
+    },
+    PlaylistAccess {
+        id: String,
+        generation: u64,
+        change: crate::free_access::Change,
+    },
     Me,
     Devices,
     PlaybackState {
@@ -542,6 +556,21 @@ pub enum ApiResponse {
         id: String,
         generation: u64,
         result: ApiResult<Vec<Track>>,
+    },
+    CopyPlaylist {
+        id: String,
+        generation: u64,
+        result: ApiResult<Vec<PlayableItem>>,
+    },
+    Curate {
+        id: String,
+        generation: u64,
+        result: ApiResult<crate::free_curation::Results>,
+    },
+    PlaylistAccess {
+        id: String,
+        generation: u64,
+        result: ApiResult<crate::free_access::Reply>,
     },
     Me(ApiResult<User>),
     Devices(ApiResult<Vec<Device>>),
@@ -6432,10 +6461,12 @@ fn operation_for(api: &ApiGateway, request: &ApiRequest) -> Operation {
         ApiRequest::PlaylistItems { id, .. }
         | ApiRequest::PlaylistSample { id, .. }
         | ApiRequest::PlaylistHolds { id, .. }
+        | ApiRequest::CopyPlaylist { id, .. }
         | ApiRequest::CheckPlaylistDuplicates {
             playlist_id: id, ..
         } => Operation::PlaylistItems(api.playlist_access(id)),
-        ApiRequest::UploadPlaylistCover { id, .. }
+        ApiRequest::PlaylistAccess { id, .. }
+        | ApiRequest::UploadPlaylistCover { id, .. }
         | ApiRequest::UpdatePlaylist { id, .. }
         | ApiRequest::FollowPlaylist { id, .. } => {
             Operation::PlaylistMutation(api.playlist_access(id))
@@ -6446,6 +6477,7 @@ fn operation_for(api: &ApiGateway, request: &ApiRequest) -> Operation {
             Operation::PlaylistMutation(api.playlist_access(playlist_id))
         }
         ApiRequest::ArtistTopTracks { .. } => Operation::ArtistTopTracks,
+        ApiRequest::Curate { .. } => Operation::Catalog,
         ApiRequest::RelatedArtists { .. } => Operation::RelatedArtists,
         ApiRequest::Recommendations { .. } => Operation::UnsupportedDevelopmentMode,
         ApiRequest::Artist { .. }
@@ -7764,6 +7796,21 @@ async fn handle(
             result: Err(ApiError::NotSignedIn),
         },
         ApiRequest::RecommendedSongs { id, generation, .. } => ApiResponse::RecommendedSongs {
+            id,
+            generation,
+            result: Err(ApiError::NotSignedIn),
+        },
+        ApiRequest::PlaylistAccess { id, generation, .. } => ApiResponse::PlaylistAccess {
+            id,
+            generation,
+            result: Err(ApiError::NotSignedIn),
+        },
+        ApiRequest::CopyPlaylist { id, generation } => ApiResponse::CopyPlaylist {
+            id,
+            generation,
+            result: Err(ApiError::NotSignedIn),
+        },
+        ApiRequest::Curate { id, generation, .. } => ApiResponse::Curate {
             id,
             generation,
             result: Err(ApiError::NotSignedIn),

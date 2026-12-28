@@ -4594,14 +4594,6 @@ msgstr "グッズ"
 msgid "Collaborators"
 msgstr "コラボレーター"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "オーナー"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "共同編集者"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "フォロワー"
@@ -4657,3 +4649,63 @@ msgstr "似ているオーディオブック"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "似ているポッドキャスト"
+
+msgid "Make private"
+msgstr "非公開にする"
+
+msgid "Make public"
+msgstr "公開する"
+
+msgid "Show on profile"
+msgstr "プロフィールに表示"
+
+msgid "Could not update playlist access."
+msgstr "プレイリストへのアクセスを更新できませんでした。"
+
+msgid "Private playlist"
+msgstr "非公開プレイリスト"
+
+msgid "Creator"
+msgstr "作成者"
+
+msgid "Collaborator"
+msgstr "コラボレーター"
+
+msgid "Listener"
+msgstr "リスナー"
+
+msgid "Make listener"
+msgstr "リスナーにする"
+
+msgid "Make collaborator"
+msgstr "コラボレーターにする"
+
+msgid "Remove from playlist"
+msgstr "プレイリストから削除"
+
+msgid "Copy collaborator invite (7 days)"
+msgstr "コラボへの招待をコピー（7日間）"
+
+msgid "Shared with"
+msgstr "共有相手"
+
+msgid "Invite collaborators"
+msgstr "共同編集者を招待"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "招待された人だけがアクセスできます。このプレイリストはプロフィールからも削除されます。"
+
+msgid "Anyone with the link will have access."
+msgstr "リンクを知っている人なら誰でもアクセスできます。"
+
+msgid "Let's find something for your playlist"
+msgstr "プレイリストに追加する曲を探そう"
+
+msgid "Add"
+msgstr "追加"
+
+msgid "Find more"
+msgstr "さらに検索"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "プレイリストをコピーできませんでした。もう一度お試しください。"

@@ -4635,14 +4635,6 @@ msgstr "Мерч"
 msgid "Collaborators"
 msgstr "Соавторы"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "Владелец"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "Соавтор"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "Подписчики"
@@ -4698,3 +4690,63 @@ msgstr "Похожие аудиокниги"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Похожие подкасты"
+
+msgid "Make private"
+msgstr "Сделать приватным"
+
+msgid "Make public"
+msgstr "Сделать общедоступным"
+
+msgid "Show on profile"
+msgstr "Показывать в профиле"
+
+msgid "Could not update playlist access."
+msgstr "Не удалось изменить доступ к плейлисту."
+
+msgid "Private playlist"
+msgstr "Приватный плейлист"
+
+msgid "Creator"
+msgstr "Создатель"
+
+msgid "Collaborator"
+msgstr "Соавтор"
+
+msgid "Listener"
+msgstr "Слушатель"
+
+msgid "Make listener"
+msgstr "Сделать слушателем"
+
+msgid "Make collaborator"
+msgstr "Сделать соавтором"
+
+msgid "Remove from playlist"
+msgstr "Удалить из плейлиста"
+
+msgid "Copy collaborator invite (7 days)"
+msgstr "Скопировать приглашение соавтору (7 дней)"
+
+msgid "Shared with"
+msgstr "У кого есть доступ"
+
+msgid "Invite collaborators"
+msgstr "Пригласить соавторов"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "Доступ будет только у приглашённых. Плейлист также исчезнет из вашего профиля."
+
+msgid "Anyone with the link will have access."
+msgstr "Доступ получат все, у кого есть ссылка."
+
+msgid "Let's find something for your playlist"
+msgstr "Найдём что-нибудь для вашего плейлиста"
+
+msgid "Add"
+msgstr "Добавить"
+
+msgid "Find more"
+msgstr "Найти ещё"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "Не удалось скопировать плейлист. Попробуйте ещё раз."

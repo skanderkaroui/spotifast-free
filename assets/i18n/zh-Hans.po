@@ -4441,14 +4441,6 @@ msgstr "周边商品"
 msgid "Collaborators"
 msgstr "协作者"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "所有者"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "贡献者"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "关注者"
@@ -4504,3 +4496,63 @@ msgstr "更多相似的有声书"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "更多相似的播客"
+
+msgid "Make private"
+msgstr "设为私密"
+
+msgid "Make public"
+msgstr "设为公开"
+
+msgid "Show on profile"
+msgstr "在个人资料中显示"
+
+msgid "Could not update playlist access."
+msgstr "无法更新歌单访问权限。"
+
+msgid "Private playlist"
+msgstr "私密歌单"
+
+msgid "Creator"
+msgstr "创建者"
+
+msgid "Collaborator"
+msgstr "协作者"
+
+msgid "Listener"
+msgstr "听众"
+
+msgid "Make listener"
+msgstr "设为听众"
+
+msgid "Make collaborator"
+msgstr "设为协作者"
+
+msgid "Remove from playlist"
+msgstr "从歌单移除"
+
+msgid "Copy collaborator invite (7 days)"
+msgstr "复制协作邀请（7 天）"
+
+msgid "Shared with"
+msgstr "共享对象"
+
+msgid "Invite collaborators"
+msgstr "邀请协作者"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "只有受邀用户才能访问。此歌单也会从你的个人资料中移除。"
+
+msgid "Anyone with the link will have access."
+msgstr "任何获得链接的人都可以访问。"
+
+msgid "Let's find something for your playlist"
+msgstr "为你的歌单找点内容吧"
+
+msgid "Add"
+msgstr "添加"
+
+msgid "Find more"
+msgstr "查找更多"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "无法复制歌单，请重试。"

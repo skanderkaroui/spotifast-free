@@ -1,0 +1,37 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "data": {
+  "albums": [
+   {
+    "__typename": "Album",
+    "name": "Sample",
+    "tracks": {
+     "items": [
+      {
+       "track": {
+        "albumOfTrack": {
+         "name": "Sample",
+         "uri": "spotify:album:album00000000000000001"
+        },
+        "artists": {
+         "items": [
+          {
+           "profile": {
+            "name": "Sample"
+           },
+           "uri": "spotify:artist:artist0000000000000001"
+          }
+         ]
+        },
+        "name": "Sample",
+        "uri": "spotify:track:track00000000000000001"
+       }
+      }
+     ],
+     "totalCount": 13
+    },
+    "uri": "spotify:album:album00000000000000001"
+   }
+  ]
+ }
+}

@@ -874,10 +874,39 @@ pub fn picked_menu(
             positions: positions.to_vec(),
         });
     }
-    add_to_playlist_menu(ui, app, songs);
+    add_to_playlist_menu(ui, app, PickerSource::Items(songs));
 }
 
-fn add_to_playlist_menu(ui: &mut MenuUi<'_>, app: &mut App, items: &[PlayableItem]) {
+#[derive(Clone, Copy)]
+pub(super) enum PickerSource<'a> {
+    Items(&'a [PlayableItem]),
+    Playlist(&'a str),
+}
+
+impl PickerSource<'_> {
+    fn pick(self, destination: Option<(&str, &str)>) -> Action {
+        match self {
+            Self::Playlist(id) => Action::CopyPlaylist {
+                id: id.into(),
+                destination: destination.map(|(id, _)| id.into()),
+            },
+            Self::Items(items) => match destination {
+                Some((id, name)) => Action::AddToPlaylist {
+                    playlist_id: id.into(),
+                    playlist_name: name.into(),
+                    items: items.to_vec(),
+                },
+                None => Action::ShowDialog(Dialog::CreatePlaylist {
+                    name: String::new(),
+                    public: false,
+                    add_uris: items.iter().map(|item| item.uri().to_string()).collect(),
+                }),
+            },
+        }
+    }
+}
+
+pub(super) fn add_to_playlist_menu(ui: &mut MenuUi<'_>, app: &mut App, source: PickerSource<'_>) {
     let query_id = ui.ui().make_persistent_id("add-to-playlist-query");
     let palette = app.palette;
     let opened = menu_submenu_with_field(
@@ -892,7 +921,7 @@ fn add_to_playlist_menu(ui: &mut MenuUi<'_>, app: &mut App, items: &[PlayableIte
                 .filter(|(last_frame, _)| frame.saturating_sub(*last_frame) <= 1);
             let fresh = previous.is_none();
             let mut query = previous.map(|(_, query)| query).unwrap_or_default();
-            let field = playlist_picker(ui, app, items, &mut query, None);
+            let field = pick_destination(ui, app, source, &mut query, None);
             if fresh {
                 field.request_focus();
             }
@@ -1027,6 +1056,16 @@ pub(crate) fn playlist_picker(
     app: &mut App,
     items: &[PlayableItem],
     query: &mut String,
+    checks: Option<&mut PlaylistChecks>,
+) -> egui::Response {
+    pick_destination(ui, app, PickerSource::Items(items), query, checks)
+}
+
+fn pick_destination(
+    ui: &mut Ui,
+    app: &mut App,
+    source: PickerSource<'_>,
+    query: &mut String,
     mut checks: Option<&mut PlaylistChecks>,
 ) -> egui::Response {
     let palette = app.palette;
@@ -1036,7 +1075,10 @@ pub(crate) fn playlist_picker(
     let width = ui.available_width();
     let field_id = ui.make_persistent_id("playlist-filter");
     let highlight_id = ui.make_persistent_id("playlist-highlight");
-    let playlists = app.editable_playlists();
+    let mut playlists = app.editable_playlists();
+    if let PickerSource::Playlist(id) = source {
+        playlists.retain(|(target, _)| target != id);
+    }
     let matching = |query: &str| {
         let needle = query.trim().to_lowercase();
         playlists
@@ -1099,11 +1141,7 @@ pub(crate) fn playlist_picker(
         Some(Icon::Plus),
         &gettext(locale, "New playlist"),
     ) {
-        app.actions.push(Action::ShowDialog(Dialog::CreatePlaylist {
-            name: String::new(),
-            public: false,
-            add_uris: items.iter().map(|item| item.uri().to_string()).collect(),
-        }));
+        app.actions.push(source.pick(None));
     }
     picker_separator(ui, &palette);
     let needle = query.trim().to_lowercase();
@@ -1117,11 +1155,7 @@ pub(crate) fn playlist_picker(
         if let Some(checks) = checks.as_deref_mut() {
             checks.toggle(id);
         } else {
-            app.actions.push(Action::AddToPlaylist {
-                playlist_id: id.clone(),
-                playlist_name: name.clone(),
-                items: items.to_vec(),
-            });
+            app.actions.push(source.pick(Some((id, name))));
             ui.close();
         }
     }
@@ -1199,11 +1233,7 @@ pub(crate) fn playlist_picker(
                         if let Some(checks) = checks.as_deref_mut() {
                             checks.toggle(id);
                         } else {
-                            app.actions.push(Action::AddToPlaylist {
-                                playlist_id: id.clone(),
-                                playlist_name: name.clone(),
-                                items: items.to_vec(),
-                            });
+                            app.actions.push(source.pick(Some((id, name))));
                         }
                     }
                 });
@@ -1382,7 +1412,7 @@ fn item_menu_at(
         if menu_item(ui, &palette, Some(icon), &text) {
             app.actions.push(Action::ToggleSaved(uri.clone()));
         }
-        add_to_playlist_menu(ui, app, std::slice::from_ref(item));
+        add_to_playlist_menu(ui, app, PickerSource::Items(std::slice::from_ref(item)));
     } else if menu_item(
         ui,
         &palette,

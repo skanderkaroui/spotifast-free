@@ -4582,14 +4582,6 @@ msgstr "Merch"
 msgid "Collaborators"
 msgstr "Medarbetare"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "Ägare"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "Medverkande"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "Följare"
@@ -4645,3 +4637,63 @@ msgstr "Liknande ljudböcker"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Liknande poddar"
+
+msgid "Make private"
+msgstr "Gör privat"
+
+msgid "Make public"
+msgstr "Gör offentlig"
+
+msgid "Show on profile"
+msgstr "Visa i profil"
+
+msgid "Could not update playlist access."
+msgstr "Det gick inte att ändra åtkomsten till spellistan."
+
+msgid "Private playlist"
+msgstr "Privat spellista"
+
+msgid "Creator"
+msgstr "Skapare"
+
+msgid "Collaborator"
+msgstr "Medarbetare"
+
+msgid "Listener"
+msgstr "Lyssnare"
+
+msgid "Make listener"
+msgstr "Gör till lyssnare"
+
+msgid "Make collaborator"
+msgstr "Gör till medarbetare"
+
+msgid "Remove from playlist"
+msgstr "Ta bort från spellista"
+
+msgid "Copy collaborator invite (7 days)"
+msgstr "Kopiera inbjudan till samarbete (7 dagar)"
+
+msgid "Shared with"
+msgstr "Delad med"
+
+msgid "Invite collaborators"
+msgstr "Bjud in medarbetare"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "Bara inbjudna personer får åtkomst. Spellistan tas också bort från din profil."
+
+msgid "Anyone with the link will have access."
+msgstr "Alla med länken får åtkomst."
+
+msgid "Let's find something for your playlist"
+msgstr "Hitta något till din spellista"
+
+msgid "Add"
+msgstr "Lägg till"
+
+msgid "Find more"
+msgstr "Hitta mer"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "Det gick inte att kopiera spellistan. Försök igen."

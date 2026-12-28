@@ -4447,14 +4447,6 @@ msgstr "周邊商品"
 msgid "Collaborators"
 msgstr "協作者"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "擁有者"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "貢獻者"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "追蹤者"
@@ -4510,3 +4502,63 @@ msgstr "更多類似的有聲書"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "更多類似的 Podcast"
+
+msgid "Make private"
+msgstr "設為私人"
+
+msgid "Make public"
+msgstr "設為公開"
+
+msgid "Show on profile"
+msgstr "在個人檔案顯示"
+
+msgid "Could not update playlist access."
+msgstr "無法更新播放清單存取權限。"
+
+msgid "Private playlist"
+msgstr "私人播放清單"
+
+msgid "Creator"
+msgstr "建立者"
+
+msgid "Collaborator"
+msgstr "協作者"
+
+msgid "Listener"
+msgstr "聽眾"
+
+msgid "Make listener"
+msgstr "設為聽眾"
+
+msgid "Make collaborator"
+msgstr "設為協作者"
+
+msgid "Remove from playlist"
+msgstr "從播放清單移除"
+
+msgid "Copy collaborator invite (7 days)"
+msgstr "複製協作邀請（7 天）"
+
+msgid "Shared with"
+msgstr "分享對象"
+
+msgid "Invite collaborators"
+msgstr "邀請協作者"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "只有受邀的使用者可以存取。此播放清單也會從你的個人檔案移除。"
+
+msgid "Anyone with the link will have access."
+msgstr "任何取得連結的人都可以存取。"
+
+msgid "Let's find something for your playlist"
+msgstr "為你的播放清單找些內容吧"
+
+msgid "Add"
+msgstr "新增"
+
+msgid "Find more"
+msgstr "尋找更多"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "無法複製播放清單，請再試一次。"

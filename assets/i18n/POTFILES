@@ -45,3 +45,6 @@ src/ui/artist_sections.rs
 src/ui/profile.rs
 src/ui/now_artist.rs
 src/ui/book.rs
+src/ui/playlist_access.rs
+src/ui/curation.rs
+src/app/playlist_copy.rs

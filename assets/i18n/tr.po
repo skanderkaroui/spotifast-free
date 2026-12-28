@@ -4606,14 +4606,6 @@ msgstr "Sanatçı ürünleri"
 msgid "Collaborators"
 msgstr "Ortak çalışanlar"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "Sahip"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "Katkıda bulunan"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "Takipçiler"
@@ -4669,3 +4661,63 @@ msgstr "Benzer sesli kitaplar"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Benzer podcast’ler"
+
+msgid "Make private"
+msgstr "Gizli yap"
+
+msgid "Make public"
+msgstr "Herkese açık yap"
+
+msgid "Show on profile"
+msgstr "Profilde göster"
+
+msgid "Could not update playlist access."
+msgstr "Çalma listesi erişimi güncellenemedi."
+
+msgid "Private playlist"
+msgstr "Gizli çalma listesi"
+
+msgid "Creator"
+msgstr "Oluşturan"
+
+msgid "Collaborator"
+msgstr "Katkıda bulunan"
+
+msgid "Listener"
+msgstr "Dinleyici"
+
+msgid "Make listener"
+msgstr "Dinleyici yap"
+
+msgid "Make collaborator"
+msgstr "Katkıda bulunan yap"
+
+msgid "Remove from playlist"
+msgstr "Çalma listesinden kaldır"
+
+msgid "Copy collaborator invite (7 days)"
+msgstr "İş birliği davetini kopyala (7 gün)"
+
+msgid "Shared with"
+msgstr "Paylaşılan kişiler"
+
+msgid "Invite collaborators"
+msgstr "Ortak çalışanları davet et"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "Yalnızca davet edilen kişiler erişebilir. Çalma listesi profilinden de kaldırılır."
+
+msgid "Anyone with the link will have access."
+msgstr "Bağlantıya sahip herkes erişebilir."
+
+msgid "Let's find something for your playlist"
+msgstr "Çalma listen için bir şeyler bulalım"
+
+msgid "Add"
+msgstr "Ekle"
+
+msgid "Find more"
+msgstr "Daha fazla bul"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "Çalma listesi kopyalanamadı. Tekrar dene."

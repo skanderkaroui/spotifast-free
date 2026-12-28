@@ -19,9 +19,11 @@ pub mod device_history;
 pub mod discovery;
 pub mod emoji;
 pub mod eq;
+pub mod free_access;
 pub mod free_artist;
 pub mod free_books;
 pub mod free_credits;
+pub mod free_curation;
 #[cfg(free_helper)]
 pub mod free_discovery;
 #[cfg(free_helper)]
@@ -30,6 +32,8 @@ pub mod free_home;
 pub mod free_library_saves;
 #[cfg(free_helper)]
 pub mod free_player;
+#[cfg(free_helper)]
+pub mod free_playlist_copy;
 #[cfg(free_helper)]
 pub mod free_playlist_edits;
 #[cfg(free_helper)]

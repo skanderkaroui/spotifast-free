@@ -4624,14 +4624,6 @@ msgstr "Artículos del artista"
 msgid "Collaborators"
 msgstr "Colaboradores"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "Propietario"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "Colaborador"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "Seguidores"
@@ -4687,3 +4679,63 @@ msgstr "Más audiolibros como este"
 #: src/ui/book.rs:74
 msgid "More podcasts like this"
 msgstr "Más pódcasts como este"
+
+msgid "Make private"
+msgstr "Hacer privada"
+
+msgid "Make public"
+msgstr "Hacer pública"
+
+msgid "Show on profile"
+msgstr "Mostrar en el perfil"
+
+msgid "Could not update playlist access."
+msgstr "No se pudo actualizar el acceso a la playlist."
+
+msgid "Private playlist"
+msgstr "Playlist privada"
+
+msgid "Creator"
+msgstr "Creador"
+
+msgid "Collaborator"
+msgstr "Colaborador"
+
+msgid "Listener"
+msgstr "Oyente"
+
+msgid "Make listener"
+msgstr "Convertir en oyente"
+
+msgid "Make collaborator"
+msgstr "Convertir en colaborador"
+
+msgid "Remove from playlist"
+msgstr "Quitar de la playlist"
+
+msgid "Copy collaborator invite (7 days)"
+msgstr "Copiar invitación para colaborar (7 días)"
+
+msgid "Shared with"
+msgstr "Compartida con"
+
+msgid "Invite collaborators"
+msgstr "Invitar a colaboradores"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "Solo tendrán acceso las personas invitadas. La lista también se eliminará de tu perfil."
+
+msgid "Anyone with the link will have access."
+msgstr "Cualquier persona con el enlace tendrá acceso."
+
+msgid "Let's find something for your playlist"
+msgstr "Busquemos algo para tu lista"
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "Find more"
+msgstr "Buscar más"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "No se pudo copiar la playlist. Inténtalo de nuevo."

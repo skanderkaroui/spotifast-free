@@ -1,0 +1,49 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "data": {
+  "artists": [
+   {
+    "__typename": "Artist",
+    "discography": {
+     "popularReleasesAlbums": {
+      "items": [
+       {
+        "name": "Sample",
+        "uri": "spotify:album:album00000000000000002"
+       }
+      ],
+      "totalCount": 20
+     },
+     "topTracks": {
+      "items": [
+       {
+        "track": {
+         "albumOfTrack": {
+          "name": "Sample",
+          "uri": "spotify:album:album00000000000000002"
+         },
+         "artists": {
+          "items": [
+           {
+            "profile": {
+             "name": "Sample"
+            },
+            "uri": "spotify:artist:artist0000000000000002"
+           }
+          ]
+         },
+         "name": "Sample",
+         "uri": "spotify:track:track00000000000000002"
+        }
+       }
+      ]
+     }
+    },
+    "profile": {
+     "name": "Sample"
+    },
+    "uri": "spotify:artist:artist0000000000000002"
+   }
+  ]
+ }
+}

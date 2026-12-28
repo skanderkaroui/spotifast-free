@@ -57,8 +57,26 @@ every song and every ad itself, with its own DRM and restrictions.
 | **Linux** | Free plays through a separate helper download (castLabs Electron, about 120 MB): unpack `spotifast-…-linux-free-helper-x86_64.tar.gz` (or `aarch64`) from the release into `~/.local/share`, so it sits at `~/.local/share/spotifast-free-helper`. Spotifast Free finds it, and its sign-in offers Spotify Free |
 | **Not yet** | Free playback on Windows. That build plays Premium only, like Spotifast |
 
-On editable Free playlists, **Recommended songs** appears below the songs.
-**Refresh** asks Spotify for another batch. **Add to playlist** adds only the chosen song.
+At the end of an editable Free playlist, choose **Find more** above
+**Recommended songs** to search for songs and episodes. Open an artist or
+album to browse its tracks. **Add** adds only the chosen item. Press **Esc**
+in the search field or select **Close** to dismiss the search. **Refresh**
+below the recommendations asks Spotify for another batch.
+
+On your playlists, choose **More → Make private** or **Make public** to
+change who can open a link. Making a playlist private also takes it off your
+profile. **Show on profile** in the details editor controls only the profile
+listing. **More → Invite collaborators** lets you copy a seven-day invite.
+
+Select **Collaborators** beside the playlist details to see **Shared with**,
+or choose **More → Shared with** if the playlist isn't shared yet. Select a
+name to open a profile. If you manage the playlist, select a member’s role
+to change it or remove them.
+
+To copy a playlist, choose **More → Add to playlist** on the playlist page.
+Select **New playlist** to name the copy or choose an existing playlist.
+The copy follows Spotify's original order, including repeated songs, not a
+temporary sort or filter. It does not copy members or access settings.
 
 The helper keeps its own Spotify sign-in, separate from your browsers. It
 starts with Spotifast Free and keeps running, so the first press plays at
