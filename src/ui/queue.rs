@@ -852,10 +852,10 @@ mod tests {
             .any(|(_, node)| node.label() == Some("Clear queue"))
     }
 
-    /// Clearing is offered for Premium's own queue, and never for Spotify
-    /// Free, whose queue only takes additions.
+    /// Clearing is offered on both plans, and hidden on Spotify Free while
+    /// Spotify holds queue edits.
     #[test]
-    fn clear_queue_is_hidden_for_free() {
+    fn clear_queue_follows_what_spotify_allows() {
         let mut app = test_app("premium");
         assert!(shows_clear(&mut app));
         app.backend.shutdown();
@@ -864,6 +864,8 @@ mod tests {
         {
             let mut app = test_app("free");
             app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+            assert!(shows_clear(&mut app));
+            app.local.restrictions.queue_edit = true;
             assert!(!app.capabilities().queue_edit);
             assert!(!shows_clear(&mut app));
             app.backend.shutdown();

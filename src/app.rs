@@ -9007,6 +9007,7 @@ impl App {
             .collect();
         indexes.sort_unstable();
         indexes.dedup();
+        let before = self.manual_queue.clone();
         let mut removed = std::collections::HashSet::new();
         // From the bottom up, so the rows still to go keep their indexes.
         for index in indexes.into_iter().rev() {
@@ -9044,7 +9045,7 @@ impl App {
             removed.extend(earlier);
         }
         self.queue_removed = Some((removed, Instant::now()));
-        self.resync_local_queue();
+        self.resync_local_queue(before);
     }
 
     /// Clears manually queued tracks while keeping the context's upcoming rows.
@@ -9087,12 +9088,19 @@ impl App {
         if !self.manual_queue.is_empty() {
             self.session_dirty = true;
         }
-        self.manual_queue.clear();
+        let before = std::mem::take(&mut self.manual_queue);
         self.pending_queue_adds.clear();
         if !cleared.is_empty() {
             self.queue_cleared = Some((cleared, Instant::now()));
         }
-        self.backend.player(PlayerCommand::ClearQueue);
+        self.backend.player(if self.free_web_player() {
+            PlayerCommand::EditQueue {
+                before,
+                after: Vec::new(),
+            }
+        } else {
+            PlayerCommand::ClearQueue
+        });
         // Refresh to remove queued tracks added by another client.
         self.queue_recheck_at = Some(Instant::now() + QUEUE_RECHECK);
         self.toast(gettext(self.locale, "Queue cleared"));
@@ -14982,11 +14990,19 @@ impl App {
     /// Replays the manually queued songs on the local engine in their
     /// current order. A move or positional insert clears the queue and
     /// re-adds every song.
-    fn resync_local_queue(&mut self) {
-        self.backend.player(PlayerCommand::ClearQueue);
-        for uri in self.manual_queue.clone() {
-            if engine_queues(&uri) {
-                self.backend.player(PlayerCommand::AddToQueue(uri));
+    fn resync_local_queue(&mut self, before: Vec<String>) {
+        if self.free_web_player() {
+            // Spotify's own queue view edits its rows in one step.
+            self.backend.player(PlayerCommand::EditQueue {
+                before,
+                after: self.manual_queue.clone(),
+            });
+        } else {
+            self.backend.player(PlayerCommand::ClearQueue);
+            for uri in self.manual_queue.clone() {
+                if engine_queues(&uri) {
+                    self.backend.player(PlayerCommand::AddToQueue(uri));
+                }
             }
         }
         // Drop any queue fetch already in flight: it was asked for before
@@ -16455,6 +16471,7 @@ impl App {
                 if from >= queued_len || to > queued_len || from == to || to == from + 1 {
                     return;
                 }
+                let before = self.manual_queue.clone();
                 if from < self.manual_queue.len() {
                     let uri = self.manual_queue.remove(from);
                     let at = (if to > from { to - 1 } else { to }).min(self.manual_queue.len());
@@ -16474,7 +16491,7 @@ impl App {
                     self.show_manual_queue_order(queued_len);
                 }
                 self.session_dirty = true;
-                self.resync_local_queue();
+                self.resync_local_queue(before);
             }
             Action::RemoveFromQueue { rows } => self.remove_from_queue(rows),
             Action::InsertInQueue { items, position } => {
@@ -16495,6 +16512,7 @@ impl App {
                     .iter()
                     .map(|item| self.queued_moments_ago(item.uri()))
                     .collect();
+                let before = self.manual_queue.clone();
                 let mut inserted = 0;
                 for (item, repeat) in items.into_iter().zip(repeats) {
                     if repeat {
@@ -16525,7 +16543,7 @@ impl App {
                 if inserted > 0 {
                     self.session_dirty = true;
                     self.queued_toast(inserted);
-                    self.resync_local_queue();
+                    self.resync_local_queue(before);
                 }
             }
             Action::SetSavedMany { uris, saved } => {
@@ -38134,14 +38152,14 @@ mod tests {
 
     #[cfg(free_helper)]
     #[test]
-    fn only_premium_edits_the_queue() {
+    fn both_plans_edit_the_queue() {
         for free in [true, false] {
             let mut app = playing_app("cap-queue-edit", free, "spotify:track:a");
             app.manual_queue = vec!["spotify:track:b".into()];
             app.queue = loaded_queue("spotify:track:a", &["spotify:track:b"]);
-            assert_eq!(app.queue_locally_reorderable(), !free);
-            assert_eq!(app.can_clear_queue(), !free);
-            assert_eq!(app.can_remove_from_queue(0), !free);
+            assert!(app.queue_locally_reorderable(), "free={free}");
+            assert!(app.can_clear_queue(), "free={free}");
+            assert!(app.can_remove_from_queue(0), "free={free}");
             app.backend.shutdown();
         }
     }

@@ -44,6 +44,8 @@ pub struct Restrictions {
     pub shuffle: bool,
     pub repeat: bool,
     pub queue: bool,
+    /// Reordering, removing and clearing queued songs.
+    pub queue_edit: bool,
 }
 
 /// What the controls may offer right now.
@@ -57,9 +59,8 @@ pub struct Capabilities {
     pub volume: bool,
     /// Add to queue and play next.
     pub queue_add: bool,
-    /// Clear, reorder and remove queued songs. Spotify's queue for the web
-    /// player only takes additions from here; Spotifast's clear-and-re-add
-    /// would duplicate songs in it.
+    /// Clear, reorder and remove queued songs. The web player's queue is
+    /// edited in place (`PlayerCommand::EditQueue`), when Spotify allows it.
     pub queue_edit: bool,
     /// Spotify's own upcoming songs are known (from its playback state)
     /// rather than fetched from the Web API.
@@ -110,7 +111,7 @@ impl Capabilities {
                 repeat: !restrictions.repeat,
                 volume: true,
                 queue_add: !restrictions.queue,
-                queue_edit: false,
+                queue_edit: !in_ad && !restrictions.queue_edit,
                 queue_from_state: true,
                 radio: true,
                 devices: false,
@@ -158,7 +159,7 @@ mod tests {
         assert!(caps.skip_next && caps.skip_prev && caps.seek);
         assert!(caps.shuffle && caps.repeat && caps.volume);
         assert!(caps.queue_add && caps.queue_from_state && caps.radio);
-        assert!(!caps.queue_edit);
+        assert!(caps.queue_edit);
         assert!(!caps.devices && !caps.sound_effects && !caps.visualizers);
         assert!(!caps.engine_settings && !caps.prerelease);
     }
@@ -166,15 +167,16 @@ mod tests {
     #[test]
     fn free_follows_spotifys_restrictions_and_ads() {
         let ad = Capabilities::new(Engine::FreeWebPlayer, Restrictions::default(), true);
-        assert!(!ad.skip_next && !ad.skip_prev && !ad.seek);
+        assert!(!ad.skip_next && !ad.skip_prev && !ad.seek && !ad.queue_edit);
         let restricted = Restrictions {
             shuffle: true,
             queue: true,
+            queue_edit: true,
             skip_prev: true,
             ..Restrictions::default()
         };
         let caps = Capabilities::new(Engine::FreeWebPlayer, restricted, false);
-        assert!(!caps.shuffle && !caps.queue_add && !caps.skip_prev);
+        assert!(!caps.shuffle && !caps.queue_add && !caps.skip_prev && !caps.queue_edit);
         assert!(caps.skip_next && caps.repeat);
     }
 

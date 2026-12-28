@@ -605,7 +605,12 @@ fn helper_lines(
         PlayerCommand::Toggle => vec![connect(if playing { "pause" } else { "resume" }, json!({}))],
         // Spotify does not let Free listeners skip or seek an ad; the bar
         // holds those controls rather than sending commands it refuses.
-        PlayerCommand::Next | PlayerCommand::Previous | PlayerCommand::Seek(_) if in_ad => {
+        PlayerCommand::Next
+        | PlayerCommand::Previous
+        | PlayerCommand::Seek(_)
+        | PlayerCommand::EditQueue { .. }
+            if in_ad =>
+        {
             return Err(Unsupported::NotOffered("skipping an ad"));
         }
         PlayerCommand::Next => vec![connect("next", json!({}))],
@@ -668,6 +673,10 @@ fn helper_lines(
         // Only the settled value is sent: each one is a Connect round trip.
         PlayerCommand::VolumePreview(_) => vec![],
         PlayerCommand::Radio(seed) => vec![connect("radio", json!({ "seed": seed }))],
+        PlayerCommand::EditQueue { before, after } => vec![connect(
+            "setQueue",
+            json!({ "before": before, "after": after }),
+        )],
         PlayerCommand::ClearQueue => return Err(Unsupported::NotOffered("clearing the queue")),
         PlayerCommand::RemoveNextTrack { .. } => {
             return Err(Unsupported::NotOffered("removing a queued track"));
@@ -710,6 +719,7 @@ fn normalized_state(event: &serde_json::Value) -> std::borrow::Cow<'_, serde_jso
     out["restrictions"] = serde_json::json!({
         "skipNext": held.skip_next, "skipPrev": held.skip_prev, "seek": held.seek,
         "shuffle": held.shuffle, "repeat": held.repeat, "queue": held.queue,
+        "queueEdit": held.queue_edit,
     });
     out["upcoming"] = player.upcoming().into();
     std::borrow::Cow::Owned(out)
@@ -840,6 +850,7 @@ fn apply_event(state: &mut LocalState, event: &serde_json::Value, now: Instant) 
                 shuffle: restricted("shuffle"),
                 repeat: restricted("repeat"),
                 queue: restricted("queue"),
+                queue_edit: restricted("queueEdit"),
             };
             if restrictions != state.restrictions {
                 state.restrictions = restrictions;
@@ -1350,6 +1361,18 @@ mod tests {
     #[test]
     fn clearing_stays_with_spotify() {
         assert!(helper_lines(&PlayerCommand::ClearQueue, true, false).is_err());
+        let edit = PlayerCommand::EditQueue {
+            before: vec!["spotify:track:a".into(), "spotify:track:b".into()],
+            after: vec!["spotify:track:b".into()],
+        };
+        let sent = one(&edit);
+        assert_eq!(sent["action"], "setQueue");
+        assert_eq!(sent["args"]["before"][0], "spotify:track:a");
+        assert_eq!(sent["args"]["after"], json!(["spotify:track:b"]));
+        assert!(
+            helper_lines(&edit, true, true).is_err(),
+            "held during an ad"
+        );
     }
 
     #[test]
@@ -1923,5 +1946,89 @@ mod live {
             lines.iter().any(|l| l.contains("\"playing\"")),
             "the page never played"
         );
+    }
+
+    /// Spotify takes a Free queue edit: queued songs are reordered, removed
+    /// and cleared in place, and the list being played stays. Plays at
+    /// volume 0, on the account's only player.
+    #[test]
+    #[ignore = "needs the helper signed in to Spotify; takes over playback, muted"]
+    fn a_free_queue_edit_reaches_spotify() {
+        use crate::player::{LoadSpec, PlayerCommand};
+        let _ = log::set_logger(&Capture);
+        log::set_max_level(log::LevelFilter::Info);
+        let mut player = super::WebPlayer::start(
+            std::sync::Arc::new(|_| {}),
+            std::sync::Arc::new(|_| {}),
+            None,
+        )
+        .unwrap();
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        runtime.block_on(player.query(&crate::free_reads::profile_query()));
+        let uri = |id: &str| format!("spotify:track:{id}");
+        let [first, next, a, b, c] = [
+            "4cOdK2wGLETKBW3PvgPWqT",
+            "0VjIjW4GlUZAMYd2vXMi3b",
+            "7qiZfU4dY1lWllzX7mPBI3",
+            "3n3Ppam7vgaVa1iaRUc9Lp",
+            "60nZcImufyMA1MKQY3dcCH",
+        ]
+        .map(uri);
+        // The songs Spotify last said come next.
+        let upcoming = || -> Vec<String> {
+            LINES
+                .lock()
+                .unwrap()
+                .iter()
+                .rev()
+                .filter_map(|line| line.split_once("web player: "))
+                .filter_map(|(_, json)| serde_json::from_str::<serde_json::Value>(json).ok())
+                .find(|event| event["event"] == "state")
+                .and_then(|event| serde_json::from_value(event["upcoming"].clone()).ok())
+                .unwrap_or_default()
+        };
+        let send = |player: &mut super::WebPlayer, command: PlayerCommand, wait: u64| {
+            assert!(player.command(&command).unwrap().is_ok(), "{command:?}");
+            std::thread::sleep(std::time::Duration::from_secs(wait));
+        };
+        send(&mut player, PlayerCommand::Volume(0), 3);
+        let load = LoadSpec {
+            uris: vec![first, next.clone()],
+            play: true,
+            ..Default::default()
+        };
+        send(&mut player, PlayerCommand::Load(load), 12);
+        for song in [&a, &b, &c] {
+            send(&mut player, PlayerCommand::AddToQueue(song.clone()), 3);
+        }
+        let mut seen = vec![upcoming()];
+        let full = vec![a.clone(), b.clone(), c.clone()];
+        let steps = [
+            (full, vec![c.clone(), a.clone(), b.clone()]),
+            (
+                vec![c.clone(), a.clone(), b.clone()],
+                vec![c.clone(), b.clone()],
+            ),
+            (vec![c.clone(), b.clone()], vec![]),
+        ];
+        for (before, after) in steps.clone() {
+            send(&mut player, PlayerCommand::EditQueue { before, after }, 6);
+            seen.push(upcoming());
+        }
+        let _ = player.command(&PlayerCommand::Toggle);
+        std::thread::sleep(std::time::Duration::from_secs(2));
+        let _ = player.command(&PlayerCommand::Volume(16_384));
+        std::thread::sleep(std::time::Duration::from_secs(2));
+        player.shutdown();
+        eprintln!("{seen:#?}");
+        assert!(seen[0].starts_with(&[a, b, c]), "the songs were queued");
+        for ((_, after), got) in steps.iter().zip(&seen[1..]) {
+            let mut want = after.clone();
+            want.push(next.clone());
+            assert!(got.starts_with(&want), "want {want:?}, got {got:?}");
+        }
     }
 }
