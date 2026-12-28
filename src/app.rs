@@ -11712,6 +11712,17 @@ impl App {
                     }
                 }
             }
+            ApiResponse::TrackCredits { uri, result } => {
+                if let Some(Dialog::Credits {
+                    uri: shown,
+                    credits,
+                    ..
+                }) = &mut self.dialog
+                    && *shown == uri
+                {
+                    *credits = Loadable::from_result(result);
+                }
+            }
             ApiResponse::RelatedArtists { id, result } => {
                 if let Some(page) = self.artist_pages.get_mut(&id) {
                     page.related = match result {
@@ -16900,6 +16911,13 @@ impl App {
                 }
             }
             Action::ShowDialog(mut dialog) => {
+                if let Dialog::Credits { uri, .. } = &dialog {
+                    if !self.free_web_player() {
+                        return;
+                    }
+                    self.backend
+                        .api(ApiRequest::TrackCredits { uri: uri.clone() });
+                }
                 if let Dialog::EditPlaylist { id, cover, .. } = &mut dialog
                     && let Some(request) = self.cover_uploads.get(id)
                 {

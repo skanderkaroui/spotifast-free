@@ -25,6 +25,12 @@ pub async fn handle(
         async move { free::answer(pending.await) }
     };
     Some(match request {
+        ApiRequest::TrackCredits { uri } => ApiResponse::TrackCredits {
+            uri: uri.clone(),
+            result: read(crate::free_credits::query(uri))
+                .await
+                .and_then(|body| crate::free_credits::parse(&body)),
+        },
         ApiRequest::RelatedArtists { id } => ApiResponse::RelatedArtists {
             id: id.clone(),
             result: read(free::artist_query(&format!("spotify:artist:{id}")))

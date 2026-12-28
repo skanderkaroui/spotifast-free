@@ -1,0 +1,89 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "data": {
+  "trackUnion": {
+   "__typename": "Track",
+   "artists": {
+    "items": [
+     {
+      "uri": "spotify:artist:artist0000000000000001"
+     }
+    ]
+   },
+   "creditsTrait": {
+    "contributors": {
+     "items": [
+      {
+       "aiAttribution": {
+        "hasAiAttribution": false
+       },
+       "name": "Contributor 1",
+       "role": "Main Artist",
+       "roleGroup": {
+        "name": "Artist"
+       },
+       "uri": "spotify:artist:artist0000000000000001",
+       "url": null
+      },
+      {
+       "aiAttribution": {
+        "hasAiAttribution": false
+       },
+       "name": "Contributor 2",
+       "role": "Composer",
+       "roleGroup": {
+        "name": "Composition and lyrics"
+       },
+       "uri": "spotify:artist:artist0000000000000002",
+       "url": null
+      },
+      {
+       "aiAttribution": {
+        "hasAiAttribution": false
+       },
+       "name": "Contributor 3",
+       "role": "Composer",
+       "roleGroup": {
+        "name": "Composition and lyrics"
+       },
+       "uri": "spotify:artist:artist0000000000000003",
+       "url": null
+      },
+      {
+       "aiAttribution": {
+        "hasAiAttribution": false
+       },
+       "name": "Contributor 2",
+       "role": "Producer",
+       "roleGroup": {
+        "name": "Production & Engineering"
+       },
+       "uri": "spotify:artist:artist0000000000000002",
+       "url": null
+      },
+      {
+       "aiAttribution": {
+        "hasAiAttribution": false
+       },
+       "name": "Contributor 4",
+       "role": "Producer",
+       "roleGroup": {
+        "name": "Production & Engineering"
+       },
+       "uri": "spotify:artist:artist0000000000000004",
+       "url": null
+      }
+     ]
+    },
+    "sources": {
+     "items": [
+      {
+       "name": "Label 1"
+      }
+     ]
+    }
+   },
+   "name": "Song 1"
+  }
+ }
+}

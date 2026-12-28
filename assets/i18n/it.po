@@ -4563,3 +4563,23 @@ msgstr "Nessuna novità dai creator che segui."
 
 msgid "No results"
 msgstr "Nessun risultato"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "Visualizza riconoscimenti"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "Riconoscimenti"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "Impossibile caricare i riconoscimenti."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "Nessun collaboratore indicato."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "Fonti"

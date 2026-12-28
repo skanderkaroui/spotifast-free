@@ -67,6 +67,44 @@ fn both(name: &str, check: impl Fn(bool, &mut App)) {
 }
 
 #[test]
+fn free_credits_belong_to_the_song_whose_menu_was_opened() {
+    both("song-credits", |free, app| {
+        let action = |uri: &str| {
+            Action::ShowDialog(Dialog::Credits {
+                uri: uri.into(),
+                title: "Song".into(),
+                credits: Loadable::Loading,
+            })
+        };
+        assert!(run(app, action(SONG)).is_empty());
+        if !free {
+            assert!(!matches!(app.dialog, Some(Dialog::Credits { .. })));
+            return;
+        }
+        let second = "spotify:track:b";
+        assert!(run(app, action(second)).is_empty());
+        app.handle_api(ApiResponse::TrackCredits {
+            uri: SONG.into(),
+            result: Err(crate::api::ApiError::NotSignedIn),
+        });
+        assert!(
+            matches!(&app.dialog, Some(Dialog::Credits {uri, credits: Loadable::Loading, ..}) if uri == second)
+        );
+        app.handle_api(ApiResponse::TrackCredits {
+            uri: second.into(),
+            result: Err(crate::api::ApiError::NotSignedIn),
+        });
+        assert!(matches!(
+            &app.dialog,
+            Some(Dialog::Credits {
+                credits: Loadable::Failed(_),
+                ..
+            })
+        ));
+    });
+}
+
+#[test]
 fn play_context_from_a_song() {
     both("play-view", |free, app| {
         let sent = run(

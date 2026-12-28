@@ -4486,3 +4486,23 @@ msgstr "Podcast và chương trình"
 
 msgid "No new releases from the creators you follow."
 msgstr "Chưa có nội dung mới từ những nhà sáng tạo bạn theo dõi."
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "Xem thông tin ghi công"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "Ghi công"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "Không thể tải thông tin ghi công."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "Không có người đóng góp nào được liệt kê."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "Nguồn"

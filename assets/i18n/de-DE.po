@@ -4584,3 +4584,23 @@ msgstr "Keine neuen Veröffentlichungen von den Creatorn, denen du folgst."
 
 msgid "No results"
 msgstr "Keine Ergebnisse"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "Mitwirkende anzeigen"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "Mitwirkende"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "Mitwirkende konnten nicht geladen werden."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "Keine Mitwirkenden aufgeführt."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "Quellen"

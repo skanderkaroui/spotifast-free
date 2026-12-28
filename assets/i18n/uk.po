@@ -4587,3 +4587,23 @@ msgstr "Немає нових релізів від авторів, за яки�
 
 msgid "No results"
 msgstr "Немає результатів"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "Переглянути авторів"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "Над треком працювали"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "Не вдалося завантажити відомості про авторів."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "Учасників не вказано."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "Джерела"

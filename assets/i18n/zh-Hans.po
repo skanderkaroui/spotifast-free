@@ -4380,3 +4380,23 @@ msgstr "你关注的创作者尚未发布新作品。"
 
 msgid "No results"
 msgstr "没有结果"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "查看制作人员"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "制作人员"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "无法加载制作人员信息。"
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "未列出贡献者。"
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "来源"

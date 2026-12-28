@@ -6,6 +6,10 @@ nav_order: 1
 
 ## Independent grants, once each
 
+On Spotify Free, **View credits** in a song’s menu (including the player bar)
+asks the signed-in web player for that song’s contributor roles and credit
+sources. Opening the dialog does not start playback or change the library.
+
 After sign-in, the one-time player setup leads with [Spotify Soloist](/soloist/)
 on supported platforms. This also appears for existing built-in listeners
 after updating. Its personal key and pairing are separate from the grants

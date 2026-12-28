@@ -4578,3 +4578,23 @@ msgstr "Brak nowych wydań od twórców, których obserwujesz."
 
 msgid "No results"
 msgstr "Brak wyników"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "Pokaż twórców"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "Twórcy"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "Nie udało się wczytać informacji o twórcach."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "Nie wymieniono współtwórców."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "Źródła"

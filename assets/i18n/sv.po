@@ -4521,3 +4521,23 @@ msgstr "Inga nya släpp från de kreatörer du följer."
 
 msgid "No results"
 msgstr "Inga resultat"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "Visa medverkande"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "Medverkande"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "Det gick inte att läsa in medverkande."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "Inga medverkande angivna."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "Källor"

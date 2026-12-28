@@ -1728,6 +1728,16 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 }));
             }
             "shortcuts" => app.dialog = Some(Dialog::Shortcuts),
+            #[cfg(free_helper)]
+            "credits" => {
+                let body = serde_json::from_str(include_str!("testdata/free/track-credits.json"))
+                    .expect("recorded credits");
+                app.dialog = Some(Dialog::Credits {
+                    uri: "spotify:track:track00000000000000001".into(),
+                    title: "Song 1".into(),
+                    credits: Loadable::from_result(crate::free_credits::parse(&body)),
+                });
+            }
             // The Go to palette. `palette=QUERY` opens it with that text
             // already typed, for captures of a filtered list; a capture
             // cannot type into the field by itself.

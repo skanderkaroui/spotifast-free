@@ -4475,3 +4475,23 @@ msgstr "팔로우하는 크리에이터의 새 작품이 없습니다."
 
 msgid "No results"
 msgstr "검색 결과 없음"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "크레딧 보기"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "크레딧"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "크레딧을 불러올 수 없습니다."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "표시된 참여자가 없습니다."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "출처"

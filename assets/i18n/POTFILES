@@ -39,3 +39,4 @@ src/util.rs
 src/window.rs
 src/discovery.rs
 src/ui/discovery.rs
+src/ui/credits.rs

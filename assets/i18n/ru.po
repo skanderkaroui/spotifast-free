@@ -4574,3 +4574,23 @@ msgstr "У авторов, на которых вы подписаны, нет �
 
 msgid "No results"
 msgstr "Нет результатов"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "Посмотреть авторов"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "Над треком работали"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "Не удалось загрузить сведения об авторах."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "Участники не указаны."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "Источники"

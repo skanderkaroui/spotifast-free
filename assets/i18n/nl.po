@@ -4559,3 +4559,23 @@ msgstr "Er zijn geen nieuwe releases van de makers die je volgt."
 
 msgid "No results"
 msgstr "Geen resultaten"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "Credits bekijken"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "Credits"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "De credits konden niet worden geladen."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "Geen bijdragers vermeld."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "Bronnen"

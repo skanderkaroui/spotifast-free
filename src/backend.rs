@@ -397,6 +397,9 @@ pub enum ApiRequest {
         groups: String,
         offset: u32,
     },
+    TrackCredits {
+        uri: String,
+    },
     RelatedArtists {
         id: String,
     },
@@ -694,6 +697,10 @@ pub enum ApiResponse {
         groups: String,
         offset: u32,
         result: ApiResult<Page<Album>>,
+    },
+    TrackCredits {
+        uri: String,
+        result: ApiResult<crate::free_credits::Credits>,
     },
     RelatedArtists {
         id: String,
@@ -6406,6 +6413,7 @@ fn operation_for(api: &ApiGateway, request: &ApiRequest) -> Operation {
         | ApiRequest::Show { .. }
         | ApiRequest::ShowEpisodes { .. }
         | ApiRequest::HomeEpisodes { .. }
+        | ApiRequest::TrackCredits { .. }
         | ApiRequest::Track { .. }
         | ApiRequest::Episode { .. } => Operation::Catalog,
     }
@@ -7693,6 +7701,10 @@ async fn handle(
             id,
             groups,
             offset,
+        },
+        ApiRequest::TrackCredits { uri } => ApiResponse::TrackCredits {
+            uri,
+            result: Err(ApiError::NotSignedIn),
         },
         ApiRequest::RelatedArtists { id } => ApiResponse::RelatedArtists {
             result: routed!(related_artists(&id)),

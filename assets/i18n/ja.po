@@ -4533,3 +4533,23 @@ msgstr "フォロー中のクリエイターの新着作品はありません。
 
 msgid "No results"
 msgstr "検索結果はありません"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "クレジットを表示"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "クレジット"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "クレジットを読み込めませんでした。"
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "参加者の記載はありません。"
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "情報源"

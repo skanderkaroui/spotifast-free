@@ -4562,3 +4562,23 @@ msgstr "Não há novos lançamentos dos criadores que segues."
 
 msgid "No results"
 msgstr "Sem resultados"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "Ver créditos"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "Créditos"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "Não foi possível carregar os créditos."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "Não há colaboradores indicados."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "Fontes"

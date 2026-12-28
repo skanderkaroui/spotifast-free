@@ -4491,3 +4491,23 @@ msgstr "Podcast & Acara"
 
 msgid "No new releases from the creators you follow."
 msgstr "Belum ada rilis baru dari kreator yang Anda ikuti."
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "Lihat kredit"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "Kredit"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "Tidak dapat memuat kredit."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "Tidak ada kontributor yang tercantum."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "Sumber"

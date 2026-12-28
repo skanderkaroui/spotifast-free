@@ -4545,3 +4545,23 @@ msgstr "Takip ettiğin içerik üreticilerinden yeni bir yayın yok."
 
 msgid "No results"
 msgstr "Sonuç bulunamadı"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "Katkıda bulunanları göster"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "Katkıda bulunanlar"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "Katkıda bulunanlar yüklenemedi."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "Katkıda bulunan kimse belirtilmemiş."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "Kaynaklar"
