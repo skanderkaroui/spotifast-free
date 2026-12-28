@@ -135,6 +135,19 @@ mod tests {
         );
     }
     #[test]
+    fn shared_playlist_roles_do_not_mistake_every_contributor_for_the_owner() {
+        let v: Value =
+            serde_json::from_str(include_str!("testdata/free/playlist-members.json")).unwrap();
+        let playlist = crate::free_reads::playlist(&v).unwrap();
+        let roles: Vec<_> = playlist
+            .web_members
+            .iter()
+            .map(|m| (m.username.as_str(), m.owner, m.contributor))
+            .collect();
+        assert_eq!(roles, [("person1", true, true), ("person2", false, true)]);
+        assert!(members(&Value::Null).is_empty());
+    }
+    #[test]
     fn profile_and_social_rows_have_distinct_destinations() {
         let v: Value =
             serde_json::from_str(include_str!("testdata/free/profile-page.json")).unwrap();

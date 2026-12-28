@@ -1729,6 +1729,23 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
             }
             "shortcuts" => app.dialog = Some(Dialog::Shortcuts),
             #[cfg(free_helper)]
+            "shared-members" => {
+                app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+                let body =
+                    serde_json::from_str(include_str!("testdata/free/playlist-members.json"))
+                        .expect("recorded members");
+                if let Some(playlist) = app
+                    .playlist_pages
+                    .get_mut("pl1")
+                    .and_then(|page| page.playlist.get_mut())
+                {
+                    let members = crate::free_reads::playlist(&body).unwrap().web_members;
+                    playlist.owner.id = Some(members[0].username.clone());
+                    playlist.owner.display_name = Some(members[0].name.clone());
+                    playlist.web_members = members;
+                }
+            }
+            #[cfg(free_helper)]
             "book-page" => {
                 app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
                 let v: serde_json::Value =
