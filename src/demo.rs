@@ -2609,6 +2609,51 @@ mod tests {
         }
     }
 
+    #[cfg(all(free_helper, feature = "demo"))]
+    #[test]
+    fn discovery_links_stay_reachable_beside_long_titles() {
+        use crate::discovery::View;
+        use egui::accesskit::{Action, Role};
+
+        for (surface, label) in [
+            ("free-discovery-browse", "Recent searches"),
+            ("free-discovery-home", "Show all"),
+        ] {
+            let (ctx, mut app) = accessible_app(surface);
+            apply_flags(&mut app, None, Some(surface));
+            let sheet = Arc::make_mut(app.discovery.sheet.as_mut().unwrap());
+            let section = sheet
+                .sections
+                .iter_mut()
+                .find(|s| !s.cards.is_empty() && !s.title.is_empty())
+                .unwrap();
+            section.title = "A very long shelf title ".repeat(30);
+            let target = section.more.clone().unwrap_or(View::RecentSearches);
+            accessible_frame(&ctx, &mut app, vec![]);
+            let tree = accessible_frame(&ctx, &mut app, vec![]);
+            let link = accessible_node(&tree, label, Role::Link);
+            let bounds = tree
+                .nodes
+                .iter()
+                .find(|(id, _)| *id == link)
+                .unwrap()
+                .1
+                .bounds()
+                .unwrap();
+            assert!(
+                bounds.x0 > 640.0 && bounds.x1 <= 1280.0,
+                "{label}: {bounds:?}"
+            );
+            accessible_frame(
+                &ctx,
+                &mut app,
+                vec![accessible_action(link, Action::Click, None)],
+            );
+            assert_eq!(app.page(), &Page::Discover(target));
+            app.backend.shutdown();
+        }
+    }
+
     #[test]
     fn accessible_navigation_and_pause_work_without_a_pointer() {
         use egui::accesskit::{Action, Role};

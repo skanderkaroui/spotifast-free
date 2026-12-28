@@ -149,6 +149,33 @@ fn card_menu(app: &mut App, ui: &mut egui::Ui, c: &Card, response: &egui::Respon
             }
         });
 }
+fn heading(app: &mut App, ui: &mut egui::Ui, title: &str, link: Option<&View>) {
+    let Some(target) = link else {
+        if !title.is_empty() {
+            theme::section_title(ui, &app.palette, title);
+        }
+        return;
+    };
+    let label = if *target == View::RecentSearches {
+        gettext(app.locale, "Recent searches")
+    } else {
+        gettext(app.locale, "Show all")
+    };
+    // Lay out the action first so even a long shelf title cannot push it offscreen.
+    ui.horizontal(|ui| {
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            if theme::link(ui, label, theme::medium(13.0), app.palette.secondary).clicked() {
+                app.actions.push(open(target.clone()));
+            }
+            if !title.is_empty() {
+                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    theme::section_title(ui, &app.palette, title);
+                });
+            }
+        });
+    });
+}
+
 pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
     let palette = app.palette;
     let locale = app.locale;
@@ -196,18 +223,15 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
         if let Some(k) = widgets::chips(ui, &palette, &opts, *kind) {
             app.actions.push(open(View::Search(term.clone(), k)));
         }
-    } else if view == View::Browse {
-        if ui
-            .button(gettext(locale, "Recent searches").as_ref())
-            .clicked()
-        {
-            app.actions.push(open(View::RecentSearches));
-        }
     } else if view == View::RecentSearches {
         theme::section_title(ui, &palette, &gettext(locale, "Recent searches"));
         if !app.settings.search_history.is_empty() {
             super::search::recent_terms(app, ui);
         }
+    }
+    let mut recent = (view == View::Browse).then_some(View::RecentSearches);
+    if view == View::Browse && app.discovery.visible(&view).is_none() {
+        heading(app, ui, "", recent.take().as_ref());
     }
     if app.discovery.view.as_ref() != Some(&view) {
         if app.network_reachable {
@@ -228,8 +252,8 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
         }
     }
     if let Some(sheet) = app.discovery.visible(&view).cloned() {
-        if !sheet.title.is_empty() {
-            theme::section_title(ui, &palette, &sheet.title);
+        if !sheet.title.is_empty() || sheet.sections.iter().all(|s| s.cards.is_empty()) {
+            heading(app, ui, &sheet.title, recent.take().as_ref());
         }
         if let View::Home(facet) = &view {
             let all = crate::i18n::pgettext(locale, "filter", "All");
@@ -261,6 +285,12 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
             {
                 continue;
             }
+            heading(
+                app,
+                ui,
+                &title,
+                recent.take().as_ref().or(section.more.as_ref()),
+            );
             let playable_search =
                 matches!(view, View::Search(..)) && section.cards.iter().any(|c| c.item.is_some());
             if !playable_search
@@ -271,32 +301,12 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
                 && !title.is_empty()
             {
                 let key = format!("discovery-shelf-{index}");
-                ui.horizontal(|ui| {
-                    theme::section_title(ui, &palette, &title);
-                    if let Some(target) = &section.more
-                        && ui
-                            .small_button(gettext(locale, "Show all").as_ref())
-                            .clicked()
-                    {
-                        app.actions.push(open(target.clone()));
-                    }
-                });
                 widgets::shelf_cards(ui, &palette, locale, &key, |ui| {
                     for c in &section.cards {
                         ui.push_id(&c.uri, |ui| show_card(app, ui, c));
                     }
                 });
                 continue;
-            }
-            if !title.is_empty() {
-                ui.horizontal(|ui| {
-                    theme::section_title(ui, &palette, &title);
-                    if let Some(v) = &section.more
-                        && ui.button(gettext(locale, "Show all").as_ref()).clicked()
-                    {
-                        app.actions.push(open(v.clone()))
-                    }
-                });
             }
             if matches!(view, View::Timeline) {
                 for (index, children) in crate::discovery::history_groups(&section.cards) {
