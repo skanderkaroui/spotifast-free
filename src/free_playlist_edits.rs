@@ -55,6 +55,22 @@ pub async fn handle(
             added: false,
             result: reorder(reader, playlist_id, moves).await,
         },
+        ApiRequest::PlaylistHolds { id, uri } => ApiResponse::PlaylistHolds {
+            id: id.clone(),
+            uri: uri.clone(),
+            result: rows(reader, id)
+                .await
+                .map(|list| list.rows.iter().any(|row| row.uri == *uri)),
+        },
+        // Both ways of asking read the playlist's own picture, which the
+        // web player has as soon as Spotify makes it.
+        ApiRequest::PlaylistCover { id, .. } => ApiResponse::PlaylistCover {
+            id: id.clone(),
+            result: ask(reader, free::playlist_query(&playlist_uri(id), 0, 1))
+                .await
+                .and_then(|body| free::playlist(&body))
+                .map(|playlist| playlist.images),
+        },
         ApiRequest::CheckPlaylistDuplicates {
             playlist_id,
             playlist_name,
@@ -915,6 +931,48 @@ mod tests {
         };
         assert_eq!(position, Some(2));
         assert_eq!(result.unwrap(), [B]);
+    }
+
+    #[test]
+    fn playlist_membership_matches_the_requested_song() {
+        for (uri, held) in [(B, true), ("spotify:track:new", false)] {
+            let (response, sent) = run(
+                &[(200, ROWS)],
+                ApiRequest::PlaylistHolds {
+                    id: ID.into(),
+                    uri: uri.into(),
+                },
+            );
+            assert_eq!(sent, [read(0, PAGE)]);
+            let Some(ApiResponse::PlaylistHolds { result, .. }) = response else {
+                panic!("{response:?}");
+            };
+            assert_eq!(result.unwrap(), held, "{uri}");
+        }
+    }
+
+    #[test]
+    fn a_new_playlist_shows_its_cover_when_ready() {
+        // The recorded playlist has no cover yet, as a new one does not.
+        let bare = include_str!("testdata/free/playlist.json");
+        let mut covered: Value = serde_json::from_str(bare).unwrap();
+        covered["data"]["playlistV2"]["images"] = json!({"items": [{"sources": [
+            {"url": "https://mosaic.scdn.co/300/cover", "width": 300, "height": 300}
+        ]}]});
+        for (body, covers) in [(bare.to_owned(), 0), (covered.to_string(), 1)] {
+            let (response, sent) = run(
+                &[(200, body.as_str())],
+                ApiRequest::PlaylistCover {
+                    id: ID.into(),
+                    from_library: true,
+                },
+            );
+            assert_eq!(sent, [read(0, 1)]);
+            let Some(ApiResponse::PlaylistCover { result, .. }) = response else {
+                panic!("{response:?}");
+            };
+            assert_eq!(result.unwrap().len(), covers);
+        }
     }
 
     /// A new playlist is made on the playlist service and put at the top

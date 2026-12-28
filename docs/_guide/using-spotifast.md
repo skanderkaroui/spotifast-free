@@ -215,6 +215,9 @@ When Spotify leaves playability unknown, a song in an owned or followed
 playlist is also dimmed if its title, artist credit or positive duration is
 missing. You can still try to play it.
 
+To narrow a playlist or Liked Songs, type in **Filter** beside the playback
+buttons. If the open queue leaves too little room, **Filter** moves below them.
+
 Sorted and filtered views omit unavailable songs and local files from playback.
 The rows stay visible, and selecting a repeated song starts that occurrence. Filtering a playlist or Liked Songs plays only the matching songs,
 including repeated entries. Play is disabled when the view has no playable

@@ -663,7 +663,7 @@ fn add_menu(app: &mut App, ui: &mut egui::Ui) {
 
 fn rem_menu(app: &mut App, ui: &mut egui::Ui, rows: &[Row]) {
     let locale = app.locale;
-    // Spotify Free's queue only takes additions from here.
+    // Spotify can hold queue edits for a Free account, as during an ad.
     if !app.capabilities().queue_edit {
         ui.add_enabled(
             false,

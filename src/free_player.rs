@@ -38,14 +38,16 @@ pub async fn handle(
         } => ApiResponse::AlbumQueueTracks {
             offset: *offset,
             request: *request,
-            result: read(free::album_query(
-                &format!("spotify:album:{id}"),
-                *offset,
-                50,
-            ))
-            .await
-            .and_then(|body| free::album(&body, *offset))
-            .map(|album| album.tracks.unwrap_or_default()),
+            result: album_page(reader, id, *offset).await,
+        },
+        ApiRequest::AlbumPlaylistTracks {
+            id,
+            offset,
+            request,
+        } => ApiResponse::AlbumPlaylistTracks {
+            offset: *offset,
+            request: *request,
+            result: album_page(reader, id, *offset).await,
         },
         ApiRequest::SearchPlaylists { query, serial } => ApiResponse::SearchPlaylists {
             query: query.clone(),
@@ -67,6 +69,18 @@ pub async fn handle(
         },
         _ => return None,
     })
+}
+
+/// One page of an album's songs, to queue it or add it to a playlist.
+async fn album_page(
+    reader: &crate::web_player::Reader,
+    id: &str,
+    offset: u32,
+) -> Result<crate::api::models::Page<crate::api::models::Track>, ApiError> {
+    let query = free::album_query(&format!("spotify:album:{id}"), offset, 50);
+    free::answer(reader.query(&query).await)
+        .and_then(|body| free::album(&body, offset))
+        .map(|album| album.tracks.unwrap_or_default())
 }
 
 /// The player requests a Free sign-in answers on the spot. Spotify takes

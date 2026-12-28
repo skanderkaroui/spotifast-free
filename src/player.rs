@@ -310,6 +310,12 @@ pub enum PlayerCommand {
     Previous,
     /// Remove manually queued tracks and keep context tracks.
     ClearQueue,
+    /// The Free web player's queue edit: the hand-queued songs as they were
+    /// and as they should be. librespot clears and re-adds instead.
+    EditQueue {
+        before: Vec<String>,
+        after: Vec<String>,
+    },
     /// Queue a track, episode or local file after the ones already queued.
     AddToQueue(String),
     /// Take one upcoming row out of the engine's own queue without playing
@@ -1180,6 +1186,7 @@ impl Engine {
             PlayerCommand::Volume(volume) => self.note_volume(volume, false)?,
             PlayerCommand::VolumePreview(volume) => self.note_volume(volume, true)?,
             // Premium keeps using the app's own radio page.
+            PlayerCommand::EditQueue { .. } => log::debug!("queue edit ignored on librespot"),
             PlayerCommand::Radio(seed) => log::debug!("radio {seed} ignored on librespot"),
             PlayerCommand::Shuffle(enabled) => spirc.shuffle(enabled)?,
             PlayerCommand::Repeat(mode) => match mode {

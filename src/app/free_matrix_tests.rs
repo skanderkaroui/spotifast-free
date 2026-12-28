@@ -323,25 +323,73 @@ fn add_to_queue() {
     });
 }
 
+/// Both plans edit the queue. librespot clears and re-adds; the Free web
+/// player gets one edit naming the songs before and after.
 #[test]
-fn queue_editing_is_premium_only() {
+fn queue_edits_reach_the_engine_that_plays() {
+    let uri = |id: &str| format!("spotify:track:{id}");
     both("queue-edit", |free, app| {
-        app.manual_queue = vec!["spotify:track:b".into()];
-        app.queue = Loadable::Loaded(Queue {
-            currently_playing: None,
-            queue: vec![PlayableItem::Track(Track {
-                uri: "spotify:track:b".into(),
-                ..Default::default()
-            })],
-        });
-        assert_eq!(app.can_clear_queue(), !free);
-        assert_eq!(app.queue_locally_reorderable(), !free);
-        assert_eq!(app.can_remove_from_queue(0), !free);
-        let sent = run(app, Action::MoveInQueue { from: 0, to: 0 });
+        let fill = |app: &mut App| {
+            app.manual_queue = vec![uri("b"), uri("c")];
+            app.queue = Loadable::Loaded(Queue {
+                currently_playing: None,
+                queue: ["b", "c", "d"]
+                    .map(|id| {
+                        PlayableItem::Track(Track {
+                            uri: uri(id),
+                            ..Default::default()
+                        })
+                    })
+                    .to_vec(),
+            });
+        };
+        let edit = |after: &[&str]| PlayerCommand::EditQueue {
+            before: vec![uri("b"), uri("c")],
+            after: after.iter().map(|id| uri(id)).collect(),
+        };
+        fill(app);
+        assert!(app.can_clear_queue() && app.queue_locally_reorderable());
+        assert!(app.can_remove_from_queue(1));
+        assert!(!app.can_remove_from_queue(2), "the playlist's own row");
+
+        let sent = run(app, Action::MoveInQueue { from: 0, to: 2 });
         if free {
-            assert!(sent.is_empty(), "{sent:?}");
+            assert_eq!(sent, [edit(&["c", "b"])]);
+        } else {
+            assert_eq!(sent[0], PlayerCommand::ClearQueue);
+            assert_eq!(sent.len(), 3, "{sent:?}");
+        }
+
+        fill(app);
+        let rows = vec![(0, uri("b"))];
+        let sent = run(app, Action::RemoveFromQueue { rows });
+        if free {
+            assert_eq!(sent, [edit(&["c"])]);
+        } else {
+            assert_eq!(sent[0], PlayerCommand::ClearQueue);
+        }
+
+        fill(app);
+        let sent = run(app, Action::ClearQueue);
+        if free {
+            assert_eq!(sent, [edit(&[])]);
+        } else {
+            assert_eq!(sent, [PlayerCommand::ClearQueue]);
         }
     });
+}
+
+/// Spotify can hold queue edits, as it does during an ad: Free then offers
+/// none and sends none.
+#[test]
+fn a_held_free_queue_is_not_edited() {
+    let mut app = app_for("queue-held", true, SONG);
+    app.local.restrictions.queue_edit = true;
+    app.manual_queue = vec!["spotify:track:b".into()];
+    assert!(!app.queue_locally_reorderable());
+    let sent = run(&mut app, Action::MoveInQueue { from: 0, to: 1 });
+    assert!(sent.is_empty(), "{sent:?}");
+    app.backend.shutdown();
 }
 
 /// Live, 2026-10-26: a Free sign-in read its Made For shelf through the web
@@ -537,7 +585,7 @@ fn capabilities_by_plan() {
         ] {
             assert!(value, "free={free} {name}");
         }
-        assert_eq!(caps.queue_edit, !free);
+        assert!(caps.queue_edit, "free={free}");
     });
 }
 

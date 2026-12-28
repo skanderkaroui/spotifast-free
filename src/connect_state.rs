@@ -221,6 +221,7 @@ impl PlayerState {
             shuffle: r.held("toggling_shuffle"),
             repeat: r.held("toggling_repeat_context") && r.held("toggling_repeat_track"),
             queue: r.held("add_to_queue"),
+            queue_edit: r.held("set_queue"),
         }
     }
 

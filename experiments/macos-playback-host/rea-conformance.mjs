@@ -95,7 +95,7 @@ for (const key of ['disallow_skipping_next_reasons', 'disallow_skipping_prev_rea
 // Connect client _register: observer id "hobs_"+id cut to 40 chars.
 check('_register observer id ("hobs_"+id).replace(er,"$1")', vendor, /\("hobs_"\+this\._localDeviceId\)\.replace\((\w+),"\$1"\)/);
 check('observer id pattern /^([a-zA-Z0-9_%:-]{1,40}).*$/', vendor, '=/^([a-zA-Z0-9_%:-]{1,40}).*$/');
-check('connect-state/v1/cluster', vendor, /connect-state\\\/v1\\\/cluster\$|\/v1\/cluster`/);
+check('connect-state/v1/cluster', vendor, /connect-state\\\/v1\\\/cluster\$|\/v1\/cluster[`?]/);
 // Track playback state reports: PUT ${endpoint}/v1/devices/${id}/state.
 check('track-playback state PUT .../v1/devices/<id>/state', vendor,
   /`\$\{this\._endpoint\}\/v1\/devices\/\$\{this\._deviceId\}\/state`;[^;]*this\._transport\.request\(\w,\{authorize:!0,method:"PUT"/);
@@ -109,6 +109,12 @@ check('_offsetPosition called with timestamp, position_as_of_timestamp, playback
   /this\._offsetPosition\(\w\.timestamp,\w\.position_as_of_timestamp,\w\.playback_speed/);
 // Queue manager: next_tracks feeds the queue.
 check('queue built from next_tracks', vendor, /next_tracks:\w\.tracks/);
+// Queue edits: the player's own rows and revision go back with set_queue,
+// unless Spotify restricts it.
+check('set_queue sends next_tracks, prev_tracks, queue_revision', vendor,
+  /\{next_tracks:\w,prev_tracks:\w\.prev_tracks,queue_revision:\w\.queue_revision\}/);
+check('restrictions.disallow_set_queue_reasons', vendor, 'disallow_set_queue_reasons');
+check('queued rows carry metadata.is_queued "true"', vendor, /\.is_queued\)!=="true"/);
 // Now-playing bar (dwp-now-playing-bar chunk).
 check('ad marker data-testid "ad-controls"', chunks, '"data-testid":"ad-controls"');
 // Top bar (web-player): the sign-in markers the helper watches.
@@ -148,7 +154,7 @@ const rows = [];
 const pathEvidence = {
   '/connect-state/v1/player/command/from/*/to/*': [/@webgate\/connect-state"/, /"player\/command"/, /\/from\/\$\{\w\}\/to\/\$\{\w\}/],
   '/connect-state/v1/connect/volume/from/*/to/*': [/@webgate\/connect-state"/, /`connect\/\$\{\w\}`/, /_sendConnectCommand\("volume"/],
-  '/connect-state/v1/cluster': [/connect-state\\\/v1\\\/cluster/, /\/v1\/cluster`/],
+  '/connect-state/v1/cluster': [/connect-state\\\/v1\\\/cluster/, /\/v1\/cluster[`?]/],
   '/melody/v1/time': ['@webgate/melody/v1/time'],
   '/user-profile-view/v3/profile/*': ['/user-profile-view/v3`', /path:`\/profile\/\$\{encodeURIComponent\(/, /playlist_limit:\w,artist_limit:\w,episode_limit:\w/],
   '/recently-played/v3/user/*/recently-played': ['/recently-played/v3`', /withPath\(`\/user\/\$\{encodeURIComponent\(\w\)\}\/recently-played`\)/],
