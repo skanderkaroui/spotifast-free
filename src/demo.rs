@@ -5949,11 +5949,18 @@ mod tests {
             );
         }
         app.demo_windows_controls = true;
-        for _ in 0..4 {
-            accessible_frame(&ctx, &mut app, vec![]);
-        }
+        // The skin list can arrive between lookup and click, inserting a
+        // grid above the switch and changing its automatic AccessKit ID.
+        ctx.data_mut(|data| {
+            data.insert_temp(
+                egui::Id::unique("settings-filter"),
+                "Show in taskbar".to_string(),
+            )
+        });
+        accessible_frame(&ctx, &mut app, vec![]);
         let tree = accessible_frame(&ctx, &mut app, vec![]);
         let control = accessible_node(&tree, "Show the mini player in taskbar", Role::CheckBox);
+        assert!(app.settings.winamp_show_taskbar);
         accessible_frame(
             &ctx,
             &mut app,
