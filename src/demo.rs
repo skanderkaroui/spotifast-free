@@ -1746,6 +1746,22 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 }
             }
             #[cfg(free_helper)]
+            "now-artist" => {
+                app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+                app.show_queue_panel = true;
+                if let Some(now) = app.now_playing() {
+                    let body =
+                        serde_json::from_str(include_str!("testdata/free/artist-sections.json"))
+                            .expect("recorded artist");
+                    app.now_artist = Some((
+                        now.uri,
+                        Loadable::Loaded(std::sync::Arc::new(
+                            crate::free_reads::artist_overview(&body).unwrap(),
+                        )),
+                    ));
+                }
+            }
+            #[cfg(free_helper)]
             "book-page" => {
                 app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
                 let v: serde_json::Value =
