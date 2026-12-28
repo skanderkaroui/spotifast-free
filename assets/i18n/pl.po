@@ -4744,3 +4744,6 @@ msgstr "Kopiuj zaproszenie do współpracy (7 dni)"
 
 msgid "Find more"
 msgstr "Znajdź więcej"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "Nie udało się skopiować playlisty. Spróbuj ponownie."

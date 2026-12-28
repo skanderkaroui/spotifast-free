@@ -644,6 +644,14 @@ Artists and albums open through `queryInlineCurationSearchArtist` and
 results needs no request. Only Add invokes the normal playlist duplicate
 check and append.
 
+**More → Add to playlist** on a Free playlist uses the same flow as adding
+all its rows together. Spotifast reads the first 25 rows with `fetchPlaylist`
+and subsequent pages of 50 with `fetchPlaylistContents`. Since those later
+pages have no revision, a final header read checks for changes. A gap,
+unsupported row (such as a local file), or changed revision stops the copy
+before any write. New playlist opens the creation dialog. For an existing
+playlist the ordinary duplicate prompt comes before the append.
+
 ## Playlist cover uploads
 
 Since 0.9.0, **Edit details → Change cover** opens the native file

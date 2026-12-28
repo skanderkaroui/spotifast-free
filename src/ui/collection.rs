@@ -513,6 +513,12 @@ pub fn actions_row(
                     );
                 }
                 if let Some((page, loading)) = &actions.reload {
+                    if let Page::Playlist(id) = page
+                        && app.free_web_player()
+                        && uri.starts_with("spotify:playlist:")
+                    {
+                        widgets::add_to_playlist_menu(ui, app, widgets::PickerSource::Playlist(id));
+                    }
                     widgets::menu_separator(ui, &palette);
                     refresh_menu_item(app, ui, page, *loading);
                 }
@@ -3282,6 +3288,9 @@ pub fn playlist(app: &mut App, ui: &mut egui::Ui, id: &str) {
             if page.items.base_offset > 0 && !page.filter.trim().is_empty() {
                 app.actions
                     .push(Action::LoadMore(Page::Playlist(id.to_string())));
+            }
+            if page.copy_pending.is_some() {
+                ui.spinner();
             }
             let editable = app
                 .can_edit_playlist(playlist)

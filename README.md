@@ -69,6 +69,11 @@ Copy a collaborator invitation there to share a link valid for seven days.
 At the end of an editable playlist, **Find more** searches for songs and
 episodes. Open an artist or album to browse its tracks, then choose **Add to playlist**.
 
+To copy a playlist, choose **More → Add to playlist** on the playlist page.
+Select **New playlist** to name the copy or choose an existing playlist.
+The copy follows Spotify's original order, including repeated songs, not a
+temporary sort or filter. It does not copy members or access settings.
+
 The helper keeps its own Spotify sign-in, separate from your browsers. It
 starts with Spotifast Free and keeps running, so the first press plays at
 once. How it works, its limits, and how it is

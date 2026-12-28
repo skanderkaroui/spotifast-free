@@ -4546,3 +4546,6 @@ msgstr "复制协作邀请（7 天）"
 
 msgid "Find more"
 msgstr "查找更多"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "无法复制歌单，请重试。"

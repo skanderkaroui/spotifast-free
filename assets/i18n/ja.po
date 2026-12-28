@@ -4699,3 +4699,6 @@ msgstr "コラボへの招待をコピー（7日間）"
 
 msgid "Find more"
 msgstr "さらに検索"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "プレイリストをコピーできませんでした。もう一度お試しください。"

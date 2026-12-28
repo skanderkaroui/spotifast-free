@@ -217,6 +217,10 @@ pub enum ApiRequest {
         generation: u64,
         skip: Vec<String>,
     },
+    CopyPlaylist {
+        id: String,
+        generation: u64,
+    },
     Curate {
         id: String,
         generation: u64,
@@ -552,6 +556,11 @@ pub enum ApiResponse {
         id: String,
         generation: u64,
         result: ApiResult<Vec<Track>>,
+    },
+    CopyPlaylist {
+        id: String,
+        generation: u64,
+        result: ApiResult<Vec<PlayableItem>>,
     },
     Curate {
         id: String,
@@ -6452,6 +6461,7 @@ fn operation_for(api: &ApiGateway, request: &ApiRequest) -> Operation {
         ApiRequest::PlaylistItems { id, .. }
         | ApiRequest::PlaylistSample { id, .. }
         | ApiRequest::PlaylistHolds { id, .. }
+        | ApiRequest::CopyPlaylist { id, .. }
         | ApiRequest::CheckPlaylistDuplicates {
             playlist_id: id, ..
         } => Operation::PlaylistItems(api.playlist_access(id)),
@@ -7791,6 +7801,11 @@ async fn handle(
             result: Err(ApiError::NotSignedIn),
         },
         ApiRequest::PlaylistAccess { id, generation, .. } => ApiResponse::PlaylistAccess {
+            id,
+            generation,
+            result: Err(ApiError::NotSignedIn),
+        },
+        ApiRequest::CopyPlaylist { id, generation } => ApiResponse::CopyPlaylist {
             id,
             generation,
             result: Err(ApiError::NotSignedIn),

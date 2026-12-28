@@ -995,6 +995,8 @@ pub struct PlaylistPage {
     pub recommendations_pending: Option<u64>,
     pub access: crate::free_access::State,
     pub curation: crate::free_curation::State,
+    /// The read serial and destination. None means the New playlist dialog.
+    pub copy_pending: Option<(u64, Option<String>)>,
     pub generation: u64,
     /// Generation that produced the rows, which may lag during refresh.
     pub items_generation: u64,
@@ -1508,6 +1510,10 @@ pub enum Action {
         to: u32,
     },
     PlaylistAccess(String, crate::free_access::Change),
+    CopyPlaylist {
+        id: String,
+        destination: Option<String>,
+    },
     Curate(String, crate::free_curation::Action),
     ShowDialog(Dialog),
     CloseDialog,

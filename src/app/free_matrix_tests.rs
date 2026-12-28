@@ -1272,3 +1272,93 @@ fn free_discovery_cover_toggles_its_playing_context_instead_of_restarting() {
     assert!(tree.nodes.iter().any(|(_, n)| n.label() == Some("Play")));
     app.backend.shutdown();
 }
+
+#[test]
+fn playlist_copy_preserves_order_and_uses_the_duplicate_prompt_only_on_free() {
+    for free in [false, true] {
+        let mut app = app_for("playlist-copy", free, SONG);
+        crate::demo::populate(&mut app);
+        if free {
+            app.local_device_id = Some(DEVICE_ID.into());
+        }
+        let selection: Vec<_> = app.playlist_pages["pl1"]
+            .items
+            .items
+            .iter()
+            .take(2)
+            .filter_map(PlaylistItem::playable)
+            .cloned()
+            .collect();
+        let ordered = vec![
+            selection[1].clone(),
+            selection[0].clone(),
+            selection[1].clone(),
+        ];
+        app.playlist_pages.insert(
+            "source".into(),
+            PlaylistPage {
+                playlist: Loadable::Loaded(Playlist {
+                    id: "source".into(),
+                    name: "Source".into(),
+                    ..Default::default()
+                }),
+                ..Default::default()
+            },
+        );
+        let ctx = egui::Context::default();
+        app.apply(
+            Action::CopyPlaylist {
+                id: "source".into(),
+                destination: None,
+            },
+            &ctx,
+        );
+        let pending = app.playlist_pages["source"]
+            .copy_pending
+            .as_ref()
+            .map(|p| p.0);
+        assert_eq!(pending.is_some(), free);
+        if let Some(generation) = pending {
+            let reply = |generation| ApiResponse::CopyPlaylist {
+                id: "source".into(),
+                generation,
+                result: Ok(ordered.clone()),
+            };
+            app.handle_api(reply(generation + 1));
+            assert!(app.dialog.is_none());
+            app.handle_api(reply(generation));
+            let Some(Dialog::CreatePlaylist {
+                name,
+                add_uris,
+                public,
+            }) = app.dialog.take()
+            else {
+                panic!()
+            };
+            assert!(!public);
+            assert_eq!(name, "Source");
+            assert_eq!(
+                add_uris,
+                ordered.iter().map(PlayableItem::uri).collect::<Vec<_>>()
+            );
+            app.apply(
+                Action::CopyPlaylist {
+                    id: "source".into(),
+                    destination: Some("pl1".into()),
+                },
+                &ctx,
+            );
+            app.handle_api(reply(
+                app.playlist_pages["source"]
+                    .copy_pending
+                    .as_ref()
+                    .unwrap()
+                    .0,
+            ));
+            assert!(
+                matches!(&app.dialog,Some(Dialog::ConfirmPlaylistDuplicates{items,..}) if items.iter().map(PlayableItem::uri).eq(ordered.iter().map(PlayableItem::uri)))
+            );
+        }
+        app.backend.shutdown();
+    }
+}

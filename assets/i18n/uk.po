@@ -4753,3 +4753,6 @@ msgstr "Копіювати запрошення до співпраці (7 дн�
 
 msgid "Find more"
 msgstr "Знайти ще"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "Не вдалося скопіювати плейліст. Спробуйте ще раз."

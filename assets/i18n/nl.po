@@ -4725,3 +4725,6 @@ msgstr "Uitnodiging voor samenwerking kopiëren (7 dagen)"
 
 msgid "Find more"
 msgstr "Meer zoeken"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "Kan de playlist niet kopiëren. Probeer het opnieuw."

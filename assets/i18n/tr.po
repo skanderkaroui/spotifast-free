@@ -4711,3 +4711,6 @@ msgstr "İş birliği davetini kopyala (7 gün)"
 
 msgid "Find more"
 msgstr "Daha fazla bul"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "Çalma listesi kopyalanamadı. Tekrar dene."

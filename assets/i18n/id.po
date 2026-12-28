@@ -4657,3 +4657,6 @@ msgstr "Salin undangan kolaborator (7 hari)"
 
 msgid "Find more"
 msgstr "Cari lainnya"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "Tidak dapat menyalin playlist. Coba lagi."

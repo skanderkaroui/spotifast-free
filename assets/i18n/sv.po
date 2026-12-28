@@ -4687,3 +4687,6 @@ msgstr "Kopiera inbjudan till samarbete (7 dagar)"
 
 msgid "Find more"
 msgstr "Hitta mer"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "Det gick inte att kopiera spellistan. Försök igen."

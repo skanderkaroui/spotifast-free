@@ -11082,6 +11082,11 @@ impl App {
                     }
                 }
             }
+            ApiResponse::CopyPlaylist {
+                id,
+                generation,
+                result,
+            } => self.receive_playlist_copy(id, generation, result),
             ApiResponse::Curate {
                 id,
                 generation,
@@ -17050,6 +17055,7 @@ impl App {
                     });
                 }
             }
+            Action::CopyPlaylist { id, destination } => self.copy_playlist(id, destination),
             Action::Curate(id, action) => {
                 if self.free_web_player()
                     && self.network_reachable
@@ -20204,6 +20210,7 @@ fn cover_error(locale: Locale, error: &crate::api::client::ApiError) -> String {
 #[cfg(test)]
 mod free_matrix_tests;
 mod playlist_access;
+mod playlist_copy;
 mod radio;
 
 /// A list read before the playback session is up may come from a personal

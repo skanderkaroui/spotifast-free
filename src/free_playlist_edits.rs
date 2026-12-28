@@ -28,6 +28,11 @@ pub async fn handle(
     request: &ApiRequest,
 ) -> Option<ApiResponse> {
     Some(match request {
+        ApiRequest::CopyPlaylist { id, generation } => ApiResponse::CopyPlaylist {
+            id: id.clone(),
+            generation: *generation,
+            result: crate::free_playlist_copy::read(reader, id).await,
+        },
         ApiRequest::Curate {
             id,
             generation,
@@ -701,6 +706,48 @@ mod tests {
         use std::sync::atomic::{AtomicU64, Ordering};
         static NEXT: AtomicU64 = AtomicU64::new(0);
         NEXT.fetch_add(1, Ordering::Relaxed)
+    }
+
+    #[test]
+    fn playlist_copy_pages_in_order_and_rechecks_revision_before_returning() {
+        let first = include_str!("testdata/free/copy-first.json");
+        let more = include_str!("testdata/free/copy-more.json");
+        let request = ApiRequest::CopyPlaylist {
+            id: "playlist00000000000001".into(),
+            generation: 3,
+        };
+        let (result, sent) = run(&[(200, first), (200, more), (200, first)], request.clone());
+        let Some(ApiResponse::CopyPlaylist {
+            result: Ok(items), ..
+        }) = result
+        else {
+            panic!()
+        };
+        assert_eq!(
+            items.iter().map(PlayableItem::uri).collect::<Vec<_>>(),
+            (1..=4)
+                .map(|i| format!("spotify:track:track{i:017}"))
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(sent.len(), 3);
+        assert_eq!(sent[0]["variables"]["limit"], 25);
+        assert_eq!(sent[1]["operationName"], "fetchPlaylistContents");
+        assert_eq!(
+            sent[1]["variables"],
+            json!({"uri":"spotify:playlist:playlist00000000000001","offset":2,"limit":50,"includeEpisodeContentRatingsV2":true})
+        );
+        assert_eq!(sent[2]["operationName"], "fetchPlaylist");
+        let changed = first.replace("r1", "r2");
+        for answers in [
+            vec![(200, first), (200, more), (200, &changed)],
+            vec![(200, first), (403, "{}")],
+        ] {
+            let (result, _) = run(&answers, request.clone());
+            assert!(matches!(
+                result,
+                Some(ApiResponse::CopyPlaylist { result: Err(_), .. })
+            ));
+        }
     }
 
     #[test]

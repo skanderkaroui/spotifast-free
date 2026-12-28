@@ -4652,3 +4652,6 @@ msgstr "Sao chép lời mời cộng tác (7 ngày)"
 
 msgid "Find more"
 msgstr "Tìm thêm"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "Không thể sao chép danh sách phát. Hãy thử lại."

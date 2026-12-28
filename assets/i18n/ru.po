@@ -4740,3 +4740,6 @@ msgstr "Скопировать приглашение соавтору (7 дне
 
 msgid "Find more"
 msgstr "Найти ещё"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "Не удалось скопировать плейлист. Попробуйте ещё раз."

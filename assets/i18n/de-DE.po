@@ -4750,3 +4750,6 @@ msgstr "Einladung zum Mitwirken kopieren (7 Tage)"
 
 msgid "Find more"
 msgstr "Mehr finden"
+
+msgid "Couldn't copy the playlist. Try again."
+msgstr "Playlist konnte nicht kopiert werden. Versuche es erneut."

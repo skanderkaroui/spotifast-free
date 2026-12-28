@@ -33,6 +33,8 @@ pub mod free_library_saves;
 #[cfg(free_helper)]
 pub mod free_player;
 #[cfg(free_helper)]
+pub mod free_playlist_copy;
+#[cfg(free_helper)]
 pub mod free_playlist_edits;
 #[cfg(free_helper)]
 pub mod free_podcasts;
