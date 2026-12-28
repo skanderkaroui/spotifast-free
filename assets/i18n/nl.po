@@ -4523,3 +4523,42 @@ msgstr ""
 
 #~ msgid "min"
 #~ msgstr "min"
+
+msgid "Listening history"
+msgstr "Luistergeschiedenis"
+
+msgid "What’s New"
+msgstr "Nieuw"
+
+msgid "Profiles"
+msgstr "Profielen"
+
+msgid "Genres & Moods"
+msgstr "Genres en stemmingen"
+
+msgid "Podcasts & Shows"
+msgstr "Podcasts en shows"
+
+msgid "Audiobooks"
+msgstr "Luisterboeken"
+
+msgid "Authors"
+msgstr "Auteurs"
+
+msgid "Music"
+msgstr "Muziek"
+
+msgid "Podcast & Shows"
+msgstr "Podcasts en shows"
+
+msgid "Show all"
+msgstr "Alles weergeven"
+
+msgid "No new releases from the creators you follow."
+msgstr "Er zijn geen nieuwe releases van de makers die je volgt."
+
+msgid "No results"
+msgstr "Geen resultaten"
+
+msgid "Browse all"
+msgstr "Alles doorbladeren"

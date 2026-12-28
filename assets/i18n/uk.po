@@ -4551,3 +4551,42 @@ msgstr ""
 
 #~ msgid "min"
 #~ msgstr "хв"
+
+msgid "Listening history"
+msgstr "Історія прослуховування"
+
+msgid "What’s New"
+msgstr "Новинки"
+
+msgid "Profiles"
+msgstr "Профілі"
+
+msgid "Genres & Moods"
+msgstr "Жанри й настрої"
+
+msgid "Podcasts & Shows"
+msgstr "Подкасти й шоу"
+
+msgid "Audiobooks"
+msgstr "Аудіокниги"
+
+msgid "Authors"
+msgstr "Автори"
+
+msgid "Music"
+msgstr "Музика"
+
+msgid "Podcast & Shows"
+msgstr "Подкасти й шоу"
+
+msgid "Show all"
+msgstr "Показати все"
+
+msgid "No new releases from the creators you follow."
+msgstr "Немає нових релізів від авторів, за якими ви стежите."
+
+msgid "No results"
+msgstr "Немає результатів"
+
+msgid "Browse all"
+msgstr "Переглянути все"

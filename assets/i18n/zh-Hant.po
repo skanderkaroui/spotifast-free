@@ -4350,3 +4350,42 @@ msgstr ""
 
 #~ msgid "min"
 #~ msgstr "分鐘"
+
+msgid "Listening history"
+msgstr "收聽紀錄"
+
+msgid "What’s New"
+msgstr "最新動態"
+
+msgid "Profiles"
+msgstr "個人檔案"
+
+msgid "Genres & Moods"
+msgstr "曲風與情境"
+
+msgid "Podcasts & Shows"
+msgstr "Podcast 與節目"
+
+msgid "Audiobooks"
+msgstr "有聲書"
+
+msgid "Authors"
+msgstr "作者"
+
+msgid "Music"
+msgstr "音樂"
+
+msgid "Podcast & Shows"
+msgstr "Podcast 與節目"
+
+msgid "Show all"
+msgstr "顯示全部"
+
+msgid "No new releases from the creators you follow."
+msgstr "你追蹤的創作者尚未推出新作品。"
+
+msgid "No results"
+msgstr "沒有結果"
+
+msgid "Browse all"
+msgstr "瀏覽全部"
