@@ -1058,3 +1058,78 @@ fn discovery_refresh_shortcuts_target_the_current_page_only_on_free() {
         }
     });
 }
+
+#[test]
+fn free_home_back_keeps_its_scroll_before_the_background_answer() {
+    use crate::api::models::User;
+    use crate::discovery::{Card, Section, Sheet, View};
+    let mut app = app_for("discovery-back-scroll", true, SONG);
+    app.backend.set_offline(true);
+    app.auth = AuthStatus::Connected {
+        username: "first".into(),
+    };
+    app.user = Some(User {
+        id: "first".into(),
+        ..Default::default()
+    });
+    app.open(Page::Home);
+    let view = View::Home(String::new());
+    let card = Card {
+        uri: "spotify:album:example".into(),
+        title: "Example".into(),
+        subtitle: String::new(),
+        image: None,
+        tile_color: None,
+        history: None,
+        kind: "Album".into(),
+        item: None,
+    };
+    let sheet = Sheet {
+        sections: (0..20)
+            .map(|n| Section {
+                title: format!("Shelf {n}"),
+                cards: vec![card.clone()],
+                more: None,
+            })
+            .collect(),
+        ..Default::default()
+    };
+    let serial = app.discovery.begin(&view, 0).unwrap();
+    app.discovery.finish(&view, serial, 0, Ok(sheet));
+    let ctx = egui::Context::default();
+    let draw = |app: &mut App| {
+        let mut output = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1000., 600.),
+                )),
+                ..Default::default()
+            },
+            |ui| crate::ui::show(app, ui),
+        );
+        output.textures_delta.clear();
+    };
+    draw(&mut app);
+    app.restore_scroll = Some((Page::Home.encode(), 420.));
+    draw(&mut app);
+    let previous = app.page_scroll.as_ref().unwrap().1;
+    assert!(previous > 300.);
+    app.open(Page::Album("example".into()));
+    draw(&mut app);
+    run(&mut app, Action::Back);
+    assert_eq!(app.page(), &Page::Home);
+    draw(&mut app);
+    assert!((app.page_scroll.as_ref().unwrap().1 - previous).abs() < 2.);
+    assert!(
+        app.actions
+            .iter()
+            .any(|a| matches!(a,Action::ReadDiscovery(v,0) if v==&view))
+    );
+    app.handle_api(ApiResponse::Me(Ok(User {
+        id: "second".into(),
+        ..Default::default()
+    })));
+    assert!(app.discovery.visible(&view).is_none());
+    app.backend.shutdown();
+}
