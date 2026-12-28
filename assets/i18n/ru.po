@@ -4749,3 +4749,12 @@ msgstr "Сначала открепите другой элемент."
 
 msgid "Spotify couldn't save this change."
 msgstr "Spotify не удалось сохранить изменение."
+
+msgid "Create folder"
+msgstr "Создать папку"
+
+msgid "Move to folder"
+msgstr "Переместить в папку"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "Все плейлисты и вложенные папки сохранятся."

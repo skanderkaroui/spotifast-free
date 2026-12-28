@@ -4661,3 +4661,12 @@ msgstr "Hãy bỏ ghim một mục khác trước."
 
 msgid "Spotify couldn't save this change."
 msgstr "Spotify không thể lưu thay đổi này."
+
+msgid "Create folder"
+msgstr "Tạo thư mục"
+
+msgid "Move to folder"
+msgstr "Di chuyển vào thư mục"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "Tất cả danh sách phát và thư mục con sẽ được giữ lại."

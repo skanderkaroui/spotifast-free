@@ -4753,3 +4753,12 @@ msgstr "Najpierw odepnij inny element."
 
 msgid "Spotify couldn't save this change."
 msgstr "Spotify nie mogło zapisać tej zmiany."
+
+msgid "Create folder"
+msgstr "Utwórz folder"
+
+msgid "Move to folder"
+msgstr "Przenieś do folderu"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "Wszystkie playlisty i podfoldery zostaną zachowane."

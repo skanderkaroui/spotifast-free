@@ -1157,3 +1157,10 @@ The Free sidebar reads pins and pin permissions from `libraryV3` through the
 signed-in helper. Pin sends `pinLibraryItem`. Confirming Unpin sends
 `unpinLibraryItem`. Refused changes restore the previous pins. Premium
 continues to use local pins.
+
+On Free, choose **Playlists → Create folder** or right-click a folder to
+rename, move or delete it. **Move to folder** also works on playlists.
+The helper checks a complete `playlist/v2/user/…/rootlist` and its revision
+before sending one delta to `rootlist/changes`, then reads back the tree.
+Deleting removes only the two folder markers by key. Playlists and nested
+folders stay in place. No playlist removal range is sent.

@@ -4561,3 +4561,12 @@ msgstr "請先取消釘選其他項目。"
 
 msgid "Spotify couldn't save this change."
 msgstr "Spotify 無法儲存此變更。"
+
+msgid "Create folder"
+msgstr "建立資料夾"
+
+msgid "Move to folder"
+msgstr "移至資料夾"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "所有播放清單和子資料夾都會保留。"

@@ -3855,6 +3855,7 @@ impl App {
                 } => self.handle_proxy_applied(request, config, result),
                 Event::Error(message) => self.toast_error(message),
                 Event::FolderNotOpened { folder, error } => self.folder_not_opened(&folder, &error),
+                Event::Rootlist { .. } if self.web_account.previous_tree.is_some() => {}
                 Event::Rootlist { result } => match result {
                     Ok(rootlist) => {
                         let account_id = self.user_id().map(str::to_owned).or_else(|| {
@@ -7323,7 +7324,7 @@ impl App {
 
     // ---- loading ---------------------------------------------------------------
 
-    fn read_rootlist(&mut self) {
+    pub(crate) fn read_rootlist(&mut self) {
         self.rootlist_wanted = false;
         self.rootlist_read_at = Some(Instant::now());
         self.backend.send(Command::Rootlist);

@@ -4772,3 +4772,12 @@ msgstr "Désépinglez d’abord un autre élément."
 
 msgid "Spotify couldn't save this change."
 msgstr "Spotify n’a pas pu enregistrer cette modification."
+
+msgid "Create folder"
+msgstr "Créer un dossier"
+
+msgid "Move to folder"
+msgstr "Déplacer vers un dossier"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "Toutes les playlists et tous les sous-dossiers seront conservés."

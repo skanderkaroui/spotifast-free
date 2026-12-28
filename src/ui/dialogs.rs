@@ -68,6 +68,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                         }
                     });
                 }
+                Dialog::Folder(edit,title) => super::free_folders::dialog(app,ui,edit,&title),
                 Dialog::Unpin(key) => {
                     theme::section_title(ui,&palette,&gettext(locale,"Unpin"));
                     buttons(ui, |ui| {

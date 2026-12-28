@@ -4759,3 +4759,12 @@ msgstr "Löse zuerst eine andere Anheftung."
 
 msgid "Spotify couldn't save this change."
 msgstr "Spotify konnte diese Änderung nicht speichern."
+
+msgid "Create folder"
+msgstr "Ordner erstellen"
+
+msgid "Move to folder"
+msgstr "In Ordner verschieben"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "Alle Playlists und Unterordner bleiben erhalten."

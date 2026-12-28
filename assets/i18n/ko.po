@@ -4650,3 +4650,12 @@ msgstr "먼저 다른 항목의 고정을 해제하세요."
 
 msgid "Spotify couldn't save this change."
 msgstr "Spotify에서 변경 사항을 저장하지 못했습니다."
+
+msgid "Create folder"
+msgstr "폴더 만들기"
+
+msgid "Move to folder"
+msgstr "폴더로 이동"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "모든 플레이리스트와 하위 폴더가 유지됩니다."

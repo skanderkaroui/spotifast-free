@@ -1212,6 +1212,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
         if filter == Filter::Playlists {
             // Translators: Library filter for playlists created by the signed-in user.
             let label = gettext(locale, "By You");
+            super::free_folders::create(app, ui);
             let by_you = app.settings.library_by_you;
             let response = theme::soft_button(ui, &palette, None, &label, by_you);
             response.widget_info(|| {
@@ -2045,7 +2046,13 @@ fn library_grid(
 }
 
 fn entry_menu(app: &mut App, response: &egui::Response, entry: &Entry, custom_order: bool) {
-    if !entry.uri.is_empty() {
+    if app.free_web_player()
+        && let Some((id, _, _)) = &entry.folder
+    {
+        fastframe_ui::Menu::new().show_context(response, |ui| {
+            super::free_folders::menu(app, ui, id, &entry.name, true)
+        });
+    } else if !entry.uri.is_empty() {
         let owned_playlist = entry
             .owned
             .then_some(entry.playlist_index)
@@ -2066,6 +2073,13 @@ fn entry_menu(app: &mut App, response: &egui::Response, entry: &Entry, custom_or
                 owned_playlist.as_ref(),
             );
             pin_menu(app, ui, entry.ordering_key());
+            if entry.uri.starts_with("spotify:playlist:")
+                && app.rootlist.iter().any(
+                    |r| matches!(r,crate::player::RootlistEntry::Playlist(uri) if uri==&entry.uri),
+                )
+            {
+                super::free_folders::menu(app, ui, &entry.uri, &entry.name, false);
+            }
             if custom_order
                 && super::widgets::menu_item(
                     ui,

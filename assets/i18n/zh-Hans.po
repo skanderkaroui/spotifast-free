@@ -4555,3 +4555,12 @@ msgstr "请先取消置顶其他项目。"
 
 msgid "Spotify couldn't save this change."
 msgstr "Spotify 无法保存此更改。"
+
+msgid "Create folder"
+msgstr "创建文件夹"
+
+msgid "Move to folder"
+msgstr "移至文件夹"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "所有歌单和子文件夹都将保留。"

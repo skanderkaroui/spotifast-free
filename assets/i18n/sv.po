@@ -4696,3 +4696,12 @@ msgstr "Lossa ett annat objekt först."
 
 msgid "Spotify couldn't save this change."
 msgstr "Spotify kunde inte spara ändringen."
+
+msgid "Create folder"
+msgstr "Skapa mapp"
+
+msgid "Move to folder"
+msgstr "Flytta till mapp"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "Alla spellistor och undermappar behålls."

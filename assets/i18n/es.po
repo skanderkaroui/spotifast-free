@@ -4738,3 +4738,12 @@ msgstr "Desfija otro elemento primero."
 
 msgid "Spotify couldn't save this change."
 msgstr "Spotify no pudo guardar este cambio."
+
+msgid "Create folder"
+msgstr "Crear carpeta"
+
+msgid "Move to folder"
+msgstr "Mover a carpeta"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "Se conservarán todas las playlists y subcarpetas."

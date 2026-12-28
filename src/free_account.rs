@@ -7,6 +7,7 @@ use std::collections::HashSet;
 pub enum Request {
     Pins,
     Pin(String, bool),
+    Folder(crate::free_folders::Edit),
 }
 
 #[derive(Debug)]
@@ -25,6 +26,7 @@ pub struct Pins {
 #[derive(Default)]
 pub struct State {
     pub pins: Pins,
+    pub previous_tree: Option<Vec<crate::player::RootlistEntry>>,
     pub requested: bool,
     pub pins_failed: bool,
     pub pin_pending: Option<Vec<String>>,
@@ -48,6 +50,15 @@ impl App {
         };
         let state = &mut self.web_account;
         match &request {
+            Request::Folder(edit) => {
+                if state.previous_tree.is_some() {
+                    return;
+                }
+                let Some(next) = edit.preview(&self.rootlist) else {
+                    return;
+                };
+                state.previous_tree = Some(std::mem::replace(&mut self.rootlist, next));
+            }
             Request::Pins => {
                 if state.pin_pending.is_some() || (state.requested && !state.pins_failed) {
                     return;
@@ -75,6 +86,15 @@ impl App {
         }
         let state = &mut self.web_account;
         match request {
+            Request::Folder(_) => {
+                if let Some(previous) = state.previous_tree.take()
+                    && result.is_err()
+                {
+                    self.rootlist = previous;
+                    self.toast_error(gettext(self.locale, "Spotify couldn't save this change."));
+                }
+                self.read_rootlist();
+            }
             Request::Pins => {
                 if let Ok(Reply::Pins(pins)) = result {
                     state.pins = pins;
@@ -129,6 +149,7 @@ mod wire {
 
     fn query(request: &Request, account: &str) -> Value {
         match request {
+            Request::Folder(_) => unreachable!("folder requests require a fresh revision"),
             Request::Pins => persisted(
                 "libraryV3",
                 "83c39c86ce0bd2f045ba068154ef1bf7a75483951fa1c7f1bf28a77b9540f38c",
@@ -162,6 +183,7 @@ mod wire {
             return Err(failed());
         }
         match request {
+            Request::Folder(_) => Err(failed()),
             Request::Pins => {
                 let mut pins = Pins::default();
                 let rows = v
@@ -207,6 +229,11 @@ mod wire {
         account: &str,
         request: &Request,
     ) -> Result<Reply, ApiError> {
+        if let Request::Folder(edit) = request {
+            return crate::free_folders::apply(reader, account, edit)
+                .await
+                .map(|()| Reply::Changed);
+        }
         let body = answer(reader.query(&query(request, account)).await)?;
         parse(request, &body)
     }

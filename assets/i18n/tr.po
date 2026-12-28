@@ -4720,3 +4720,12 @@ msgstr "Önce başka bir öğenin sabitlemesini kaldır."
 
 msgid "Spotify couldn't save this change."
 msgstr "Spotify bu değişikliği kaydedemedi."
+
+msgid "Create folder"
+msgstr "Klasör oluştur"
+
+msgid "Move to folder"
+msgstr "Klasöre taşı"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "Tüm çalma listeleri ve alt klasörler korunur."

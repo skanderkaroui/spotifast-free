@@ -4666,3 +4666,12 @@ msgstr "Lepas sematan item lain dulu."
 
 msgid "Spotify couldn't save this change."
 msgstr "Spotify tidak dapat menyimpan perubahan ini."
+
+msgid "Create folder"
+msgstr "Buat folder"
+
+msgid "Move to folder"
+msgstr "Pindahkan ke folder"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "Semua playlist dan subfolder akan dipertahankan."

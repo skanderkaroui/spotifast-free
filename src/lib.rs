@@ -27,6 +27,7 @@ pub mod free_credits;
 pub mod free_curation;
 #[cfg(free_helper)]
 pub mod free_discovery;
+pub mod free_folders;
 #[cfg(free_helper)]
 pub mod free_home;
 #[cfg(free_helper)]

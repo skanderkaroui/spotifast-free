@@ -4734,3 +4734,12 @@ msgstr "Maak eerst een ander item los."
 
 msgid "Spotify couldn't save this change."
 msgstr "Spotify kon deze wijziging niet opslaan."
+
+msgid "Create folder"
+msgstr "Map maken"
+
+msgid "Move to folder"
+msgstr "Verplaatsen naar map"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "Alle playlists en submappen blijven behouden."

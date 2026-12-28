@@ -270,7 +270,7 @@ The Web API and librespot do not provide these features:
   `your-library` service. There is no Web API for it, and librespot does not
   support its protocol. Free uses the web player's account pins instead. Premium pins are local and are stored in
   `settings.json`. See [issue #31](https://github.com/crmne/spotifast/issues/31).
-- **Editing playlist folders.** librespot can only read them.
+- **Editing playlist folders.** librespot can only read them. The Free helper uses the web player’s rootlist changes instead.
 - **Smart Shuffle, Jam, Blend, and similar Spotify features.** Spotify
   generates these for its own clients. Spotifast only has plain shuffle.
   A Blend that a Spotify app already made opens like any playlist, with

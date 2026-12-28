@@ -4722,3 +4722,12 @@ msgstr "Desafixe outro item primeiro."
 
 msgid "Spotify couldn't save this change."
 msgstr "O Spotify não conseguiu salvar essa alteração."
+
+msgid "Create folder"
+msgstr "Criar pasta"
+
+msgid "Move to folder"
+msgstr "Mover para pasta"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "Todas as playlists e subpastas serão mantidas."

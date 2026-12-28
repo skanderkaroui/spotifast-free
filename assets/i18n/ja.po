@@ -4708,3 +4708,12 @@ msgstr "先に他の項目のピン留めを解除してください。"
 
 msgid "Spotify couldn't save this change."
 msgstr "Spotifyで変更を保存できませんでした。"
+
+msgid "Create folder"
+msgstr "フォルダを作成"
+
+msgid "Move to folder"
+msgstr "フォルダに移動"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "すべてのプレイリストとサブフォルダは保持されます。"
