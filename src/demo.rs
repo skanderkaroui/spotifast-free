@@ -1377,15 +1377,19 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                     playlists: false,
                     locked: false,
                 });
-                app.web_account.library.loaded = true;
-                let v = serde_json::from_str(include_str!("testdata/free/account-library.json"))
-                    .unwrap();
-                app.web_account.library.results =
-                    crate::free_library::parse(&v, &Default::default()).unwrap();
-                app.web_account
-                    .pins
-                    .keys
-                    .push(crate::settings::LIKED_SONGS_KEY.into());
+                let pins = &mut app.web_account.pins;
+                pins.keys = vec![crate::settings::LIKED_SONGS_KEY.into()];
+                for uri in [
+                    crate::settings::LIKED_SONGS_KEY,
+                    crate::free_account::EPISODES,
+                    "spotify:playlist:pl0",
+                    "spotify:playlist:pl4",
+                    "spotify:folder:f1",
+                    "spotify:folder:f2",
+                ] {
+                    pins.pinnable
+                        .insert(uri.into(), crate::free_account::Permission::Allowed);
+                }
             }
             "library-list"
             | "library-list-narrow"
@@ -3020,6 +3024,50 @@ mod tests {
             assert_eq!(offset, 0.0, "{page:?}: Home returns to the top");
             app.backend.shutdown();
         }
+    }
+
+    #[cfg(free_helper)]
+    #[test]
+    fn free_library_uses_the_native_shelves_and_search() {
+        use egui::accesskit::{Action as AccessibleAction, Role};
+        let (ctx, mut app) = accessible_app("free-native-library");
+        apply_flags(&mut app, None, Some("free-library"));
+        accessible_frame(&ctx, &mut app, vec![]);
+        let tree = accessible_frame(&ctx, &mut app, vec![]);
+        for label in [
+            "Playlists",
+            "By You",
+            "Albums",
+            "Artists",
+            "Show as grid",
+            "Search Your Library",
+        ] {
+            accessible_node(&tree, label, Role::Button);
+        }
+        assert!(
+            !tree
+                .nodes
+                .iter()
+                .any(|(_, node)| node.role() == Role::Button && node.label() == Some("Spotify"))
+        );
+        let podcasts = accessible_node(&tree, "Podcasts", Role::Button);
+        accessible_frame(
+            &ctx,
+            &mut app,
+            vec![accessible_action(podcasts, AccessibleAction::Click, None)],
+        );
+        let tree = accessible_frame(&ctx, &mut app, vec![]);
+        accessible_node(&tree, "Episodes", Role::Button);
+        app.library.filter = "rework".into();
+        let tree = accessible_frame(&ctx, &mut app, vec![]);
+        accessible_node(&tree, "Rework", Role::Button);
+        assert!(
+            !tree
+                .nodes
+                .iter()
+                .any(|(_, node)| node.role() == Role::Button && node.label() == Some("Episodes"))
+        );
+        app.backend.shutdown();
     }
 
     /// Drive By You through accessible button actions, verify owned rows remain

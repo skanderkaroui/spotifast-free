@@ -1,14 +1,16 @@
 //! Free account operations. The backend only runs these with the web player
 //! that owns the request. No account data is copied into local settings.
 use crate::{app::App, backend::ApiRequest, i18n::gettext};
-use std::collections::HashSet;
+use std::collections::HashMap;
+
+pub const EPISODES: &str = "spotify:collection:your-episodes";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Request {
     Pins,
+    PinPermission { uri: String, name: String },
     Privacy(Option<crate::free_privacy::Change>),
     Control(crate::free_controls::Key, Option<bool>),
-    Library(crate::free_library::Query),
     Pin(String, bool),
     Folder(crate::free_folders::Edit),
 }
@@ -18,7 +20,6 @@ pub enum Reply {
     Pins(Pins),
     Privacy(crate::free_privacy::Values),
     Control(crate::free_controls::Status),
-    Library(Box<crate::free_library::Results>),
     Changed,
     PinLimit,
 }
@@ -26,7 +27,29 @@ pub enum Reply {
 #[derive(Default, Debug)]
 pub struct Pins {
     pub keys: Vec<String>,
-    pub allowed: HashSet<String>,
+    pub pinnable: HashMap<String, Permission>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Permission {
+    Checking,
+    Allowed,
+    Denied,
+    Failed,
+}
+
+impl Pins {
+    pub fn allows(&self, uri: &str) -> bool {
+        self.pinnable.get(uri) == Some(&Permission::Allowed)
+    }
+
+    fn check(&mut self, uri: &str) -> bool {
+        if !matches!(self.pinnable.get(uri), None | Some(Permission::Failed)) {
+            return false;
+        }
+        self.pinnable.insert(uri.into(), Permission::Checking);
+        true
+    }
 }
 
 #[derive(Default)]
@@ -34,7 +57,6 @@ pub struct State {
     pub pins: Pins,
     pub privacy: crate::free_privacy::State,
     pub controls: crate::free_controls::Controls,
-    pub library: crate::free_library::Browser,
     pub previous_tree: Option<Vec<crate::player::RootlistEntry>>,
     pub requested: bool,
     pub pins_failed: bool,
@@ -61,7 +83,7 @@ impl App {
         let started = match &request {
             Request::Privacy(change) => state.privacy.begin(*change),
             Request::Control(key, target) => state.controls.begin(key, *target),
-            Request::Library(q) => state.library.begin(q),
+            Request::PinPermission { uri, .. } => state.pins.check(uri),
             Request::Pin(key, pinned) => state.begin_pin(key, *pinned),
             Request::Folder(edit) => {
                 if state.previous_tree.is_some() {
@@ -119,27 +141,7 @@ impl App {
                     self.toast_error(gettext(self.locale, "Spotify couldn't save this change."));
                 }
             }
-            Request::Library(q) => {
-                let page = if let Ok(Reply::Library(page)) = result {
-                    Some(*page)
-                } else {
-                    None
-                };
-                if q == state.library.query
-                    && let Some(page) = &page
-                {
-                    for r in &page.rows {
-                        if r.pinnable {
-                            state.pins.allowed.insert(r.uri.clone());
-                        } else {
-                            state.pins.allowed.remove(&r.uri);
-                        }
-                    }
-                }
-                state.library.finish(&q, page);
-            }
             Request::Folder(_) => {
-                state.library.loaded = false;
                 if let Some(previous) = state.previous_tree.take()
                     && result.is_err()
                 {
@@ -155,13 +157,26 @@ impl App {
                     state.pins_failed = true;
                 }
             }
+            Request::PinPermission { uri, .. } => {
+                if state.pins.pinnable.get(&uri) == Some(&Permission::Checking) {
+                    let permission = match result {
+                        Ok(Reply::Pins(page)) => page
+                            .pinnable
+                            .get(&uri)
+                            .copied()
+                            .unwrap_or(Permission::Denied),
+                        _ => Permission::Failed,
+                    };
+                    state.pins.pinnable.insert(uri, permission);
+                }
+            }
             Request::Pin(..) => {
                 let Some(previous) = state.pin_pending.take() else {
                     return;
                 };
                 if let Ok(Reply::Pins(pins)) = result {
                     state.pins.keys = pins.keys;
-                    state.pins.allowed.extend(pins.allowed);
+                    state.pins.pinnable.extend(pins.pinnable);
                 } else {
                     state.pins.keys = previous;
                     let message = if matches!(result, Ok(Reply::PinLimit)) {
@@ -180,7 +195,7 @@ impl State {
     fn begin_pin(&mut self, key: &str, pinned: bool) -> bool {
         if self.pin_pending.is_some()
             || self.pins.keys.iter().any(|v| v == key) == pinned
-            || (pinned && !self.pins.allowed.contains(key))
+            || (pinned && !self.pins.allows(key))
         {
             return false;
         }
@@ -204,13 +219,26 @@ mod wire {
     };
     use serde_json::{Value, json};
 
+    fn library(text: &str) -> Value {
+        persisted(
+            "libraryV3",
+            "83c39c86ce0bd2f045ba068154ef1bf7a75483951fa1c7f1bf28a77b9540f38c",
+            json!({
+                "filters": [], "order": null, "textFilter": text,
+                "features": ["LIKED_SONGS", "YOUR_EPISODES_V2", "PRERELEASES", "PRERELEASES_V2", "CLIPS", "EVENTS"],
+                "limit": 50, "offset": 0, "flatten": !text.is_empty(), "expandedFolders": [],
+                "folderUri": null, "includeFoldersWhenFlattening": true,
+            }),
+        )
+    }
+
     fn query(request: &Request, account: &str) -> Value {
         match request {
             Request::Privacy(_) | Request::Control(..) | Request::Folder(_) => {
                 unreachable!("handled separately")
             }
-            Request::Pins => crate::free_library::query(&Default::default()),
-            Request::Library(q) => crate::free_library::query(q),
+            Request::Pins => library(""),
+            Request::PinPermission { name, .. } => library(name),
             Request::Pin(key, pin) => {
                 let uri = if key == LIKED_SONGS_KEY {
                     crate::link::liked_songs_uri(account)
@@ -236,11 +264,8 @@ mod wire {
             return Err(failed());
         }
         match request {
-            Request::Library(q) => crate::free_library::parse(v, q)
-                .map(Box::new)
-                .map(Reply::Library),
             Request::Privacy(_) | Request::Control(..) | Request::Folder(_) => Err(failed()),
-            Request::Pins => {
+            Request::Pins | Request::PinPermission { .. } => {
                 let mut pins = Pins::default();
                 let rows = v
                     .pointer("/data/me/libraryV3/items")
@@ -258,9 +283,14 @@ mod wire {
                     if row["pinned"] == true {
                         pins.keys.push(key.to_owned());
                     }
-                    if row["pinnable"] == true {
-                        pins.allowed.insert(key.to_owned());
-                    }
+                    pins.pinnable.insert(
+                        key.to_owned(),
+                        if row["pinnable"] == true {
+                            Permission::Allowed
+                        } else {
+                            Permission::Denied
+                        },
+                    );
                 }
                 Ok(Reply::Pins(pins))
             }
@@ -332,6 +362,32 @@ mod wire {
     #[cfg(test)]
     mod tests {
         use super::*;
+        #[test]
+        fn pin_permissions_use_the_item_name_but_match_the_exact_uri() {
+            let request = Request::PinPermission {
+                name: "Playlist 2".into(),
+                uri: "spotify:playlist:playlist00000000000002".into(),
+            };
+            let mut initial = query(&Request::Pins, "person");
+            assert_eq!(initial["operationName"], "libraryV3");
+            assert_eq!(initial["variables"]["flatten"], false);
+            assert_eq!(initial["variables"]["textFilter"], "");
+            initial["variables"]["flatten"] = json!(true);
+            initial["variables"]["textFilter"] = json!("Playlist 2");
+            assert_eq!(query(&request, "person"), initial);
+            let mut body: Value =
+                serde_json::from_str(include_str!("testdata/free/account-library.json")).unwrap();
+            let rows = &mut body["data"]["me"]["libraryV3"]["items"];
+            rows[1]["item"]["data"]["name"] = json!("Playlist 2");
+            rows[1]["pinnable"] = json!(false);
+            let Reply::Pins(pins) = parse(&request, &body).unwrap() else {
+                panic!()
+            };
+            assert!(pins.allows("spotify:playlist:playlist00000000000002"));
+            assert!(!pins.allows("spotify:playlist:playlist00000000000001"));
+            assert!(parse(&request, &json!({"errors":[{}]})).is_err());
+        }
+
         #[test]
         fn library_pins_are_account_scoped_and_only_pinnable_rows_can_change() {
             let v =

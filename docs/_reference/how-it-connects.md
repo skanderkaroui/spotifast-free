@@ -1154,7 +1154,11 @@ song already exists, it sends no write.
 ## Free account library
 
 The Free sidebar reads pins and pin permissions from `libraryV3` through the
-signed-in helper. Pin sends `pinLibraryItem`. Confirming Unpin sends
+signed-in helper. Opening the menu for an item outside the first 50 rows
+looks up its name in the library and checks the permission for its exact URI.
+Search and sorting use the usual sidebar shelves. Typing in the sidebar
+does not send the search text to Spotify. **Podcasts** includes **Episodes**
+when Spotify lists that collection. Pin sends `pinLibraryItem`. Confirming Unpin sends
 `unpinLibraryItem`. Both read back the pin block and its order. Refused
 changes restore the previous pins. Premium
 continues to use local pins.
@@ -1165,11 +1169,6 @@ The helper checks a complete `playlist/v2/user/…/rootlist` and its revision
 before sending one delta to `rootlist/changes`, then reads back the tree.
 Deleting removes only the two folder markers by key. Playlists and nested
 folders stay in place. No playlist removal range is sent.
-
-The sidebar's **Spotify** shelf sends the selected filters, sort, search text
-and current folder to `libraryV3`. Its chips and sort choices come from the
-answer. **Load more** continues at the raw offset, in pages of 50. The
-ordinary shelves retain their local sorting, list and grid choices.
 
 On Free, public profiles check `accountAttributes` for social age restrictions
 and `isFollowingUsers` for the displayed user. Only the follow button sends
