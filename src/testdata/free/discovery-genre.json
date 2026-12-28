@@ -1,0 +1,591 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "genre": {
+  "data": {
+   "browse": {
+    "__typename": "BrowseSectionContainer",
+    "header": {
+     "backgroundImage": null,
+     "color": {
+      "hex": "#118855"
+     },
+     "subtitle": null,
+     "title": {
+      "transformedLabel": "Example"
+     }
+    },
+    "sections": {
+     "items": [
+      {
+       "__typename": "BrowseSection",
+       "data": {
+        "__typename": "BrowseGenericSectionData",
+        "subtitle": null,
+        "title": {
+         "transformedLabel": "Example"
+        }
+       },
+       "sectionItems": {
+        "items": [
+         {
+          "content": {
+           "__typename": "PlaylistResponseWrapper",
+           "data": {
+            "__typename": "Playlist",
+            "attributes": [
+             {
+              "key": "Example",
+              "value": "Example"
+             },
+             {
+              "key": "Example",
+              "value": "Example"
+             },
+             {
+              "key": "Example",
+              "value": "Example"
+             }
+            ],
+            "format": "Example",
+            "images": {
+             "items": [
+              {
+               "sources": [
+                {
+                 "height": null,
+                 "url": "https://i.scdn.co/image/example",
+                 "width": null
+                }
+               ]
+              }
+             ]
+            },
+            "name": "Example",
+            "ownerV2": {
+             "data": {
+              "__typename": "User",
+              "name": "Example"
+             }
+            },
+            "uri": "spotify:playlist:playlist00000000000001"
+           }
+          },
+          "uri": "spotify:playlist:playlist00000000000001"
+         },
+         {
+          "content": {
+           "__typename": "PlaylistResponseWrapper",
+           "data": {
+            "__typename": "Playlist",
+            "attributes": [
+             {
+              "key": "Example",
+              "value": "Example"
+             },
+             {
+              "key": "Example",
+              "value": "Example"
+             },
+             {
+              "key": "Example",
+              "value": "Example"
+             }
+            ],
+            "format": "Example",
+            "images": {
+             "items": [
+              {
+               "sources": [
+                {
+                 "height": null,
+                 "url": "https://i.scdn.co/image/example",
+                 "width": null
+                }
+               ]
+              }
+             ]
+            },
+            "name": "Example",
+            "ownerV2": {
+             "data": {
+              "__typename": "User",
+              "name": "Example"
+             }
+            },
+            "uri": "spotify:playlist:playlist00000000000001"
+           }
+          },
+          "uri": "spotify:playlist:playlist00000000000001"
+         },
+         {
+          "content": {
+           "__typename": "PlaylistResponseWrapper",
+           "data": {
+            "__typename": "Playlist",
+            "attributes": [
+             {
+              "key": "Example",
+              "value": "Example"
+             },
+             {
+              "key": "Example",
+              "value": "Example"
+             },
+             {
+              "key": "Example",
+              "value": "Example"
+             }
+            ],
+            "format": "Example",
+            "images": {
+             "items": [
+              {
+               "sources": [
+                {
+                 "height": null,
+                 "url": "https://i.scdn.co/image/example",
+                 "width": null
+                }
+               ]
+              }
+             ]
+            },
+            "name": "Example",
+            "ownerV2": {
+             "data": {
+              "__typename": "User",
+              "name": "Example"
+             }
+            },
+            "uri": "spotify:playlist:playlist00000000000001"
+           }
+          },
+          "uri": "spotify:playlist:playlist00000000000001"
+         }
+        ],
+        "totalCount": 3
+       },
+       "targetLocation": "Example",
+       "uri": "spotify:section:example000000000000001"
+      },
+      {
+       "__typename": "BrowseSection",
+       "data": {
+        "__typename": "BrowseGenericSectionData",
+        "subtitle": null,
+        "title": {
+         "transformedLabel": "Example"
+        }
+       },
+       "sectionItems": {
+        "items": [
+         {
+          "content": {
+           "__typename": "PlaylistResponseWrapper",
+           "data": {
+            "__typename": "Playlist",
+            "attributes": [
+             {
+              "key": "Example",
+              "value": "Example"
+             },
+             {
+              "key": "Example",
+              "value": "Example"
+             },
+             {
+              "key": "Example",
+              "value": "Example"
+             }
+            ],
+            "format": "Example",
+            "images": {
+             "items": [
+              {
+               "sources": [
+                {
+                 "height": null,
+                 "url": "https://i.scdn.co/image/example",
+                 "width": null
+                }
+               ]
+              }
+             ]
+            },
+            "name": "Example",
+            "ownerV2": {
+             "data": {
+              "__typename": "User",
+              "name": "Example"
+             }
+            },
+            "uri": "spotify:playlist:playlist00000000000001"
+           }
+          },
+          "uri": "spotify:playlist:playlist00000000000001"
+         },
+         {
+          "content": {
+           "__typename": "PlaylistResponseWrapper",
+           "data": {
+            "__typename": "Playlist",
+            "attributes": [
+             {
+              "key": "Example",
+              "value": "Example"
+             },
+             {
+              "key": "Example",
+              "value": "Example"
+             },
+             {
+              "key": "Example",
+              "value": "Example"
+             }
+            ],
+            "format": "Example",
+            "images": {
+             "items": [
+              {
+               "sources": [
+                {
+                 "height": null,
+                 "url": "https://i.scdn.co/image/example",
+                 "width": null
+                }
+               ]
+              }
+             ]
+            },
+            "name": "Example",
+            "ownerV2": {
+             "data": {
+              "__typename": "User",
+              "name": "Example"
+             }
+            },
+            "uri": "spotify:playlist:playlist00000000000001"
+           }
+          },
+          "uri": "spotify:playlist:playlist00000000000001"
+         },
+         {
+          "content": {
+           "__typename": "PlaylistResponseWrapper",
+           "data": {
+            "__typename": "Playlist",
+            "attributes": [
+             {
+              "key": "Example",
+              "value": "Example"
+             },
+             {
+              "key": "Example",
+              "value": "Example"
+             },
+             {
+              "key": "Example",
+              "value": "Example"
+             }
+            ],
+            "format": "Example",
+            "images": {
+             "items": [
+              {
+               "sources": [
+                {
+                 "height": null,
+                 "url": "https://i.scdn.co/image/example",
+                 "width": null
+                }
+               ]
+              }
+             ]
+            },
+            "name": "Example",
+            "ownerV2": {
+             "data": {
+              "__typename": "User",
+              "name": "Example"
+             }
+            },
+            "uri": "spotify:playlist:playlist00000000000001"
+           }
+          },
+          "uri": "spotify:playlist:playlist00000000000001"
+         }
+        ],
+        "totalCount": 52
+       },
+       "targetLocation": "Example",
+       "uri": "spotify:section:example000000000000001"
+      },
+      {
+       "__typename": "BrowseSection",
+       "data": {
+        "__typename": "BrowseGridSectionData",
+        "subtitle": null,
+        "title": {
+         "transformedLabel": "Example"
+        }
+       },
+       "sectionItems": {
+        "items": [
+         {
+          "content": {
+           "__typename": "BrowseSectionContainerWrapper",
+           "data": {
+            "__typename": "BrowseSectionContainer",
+            "data": {
+             "cardRepresentation": {
+              "artwork": {
+               "sources": [
+                {
+                 "height": 300,
+                 "url": "https://i.scdn.co/image/example",
+                 "width": 300
+                }
+               ]
+              },
+              "backgroundColor": {
+               "hex": "#118855"
+              },
+              "title": {
+               "transformedLabel": "Example"
+              }
+             }
+            }
+           }
+          },
+          "uri": "spotify:page:example000000000000001"
+         },
+         {
+          "content": {
+           "__typename": "BrowseSectionContainerWrapper",
+           "data": {
+            "__typename": "BrowseSectionContainer",
+            "data": {
+             "cardRepresentation": {
+              "artwork": {
+               "sources": [
+                {
+                 "height": 300,
+                 "url": "https://i.scdn.co/image/example",
+                 "width": 300
+                }
+               ]
+              },
+              "backgroundColor": {
+               "hex": "#118855"
+              },
+              "title": {
+               "transformedLabel": "Example"
+              }
+             }
+            }
+           }
+          },
+          "uri": "spotify:page:example000000000000001"
+         },
+         {
+          "content": {
+           "__typename": "BrowseSectionContainerWrapper",
+           "data": {
+            "__typename": "BrowseSectionContainer",
+            "data": {
+             "cardRepresentation": {
+              "artwork": {
+               "sources": [
+                {
+                 "height": 300,
+                 "url": "https://i.scdn.co/image/example",
+                 "width": 300
+                }
+               ]
+              },
+              "backgroundColor": {
+               "hex": "#118855"
+              },
+              "title": {
+               "transformedLabel": "Example"
+              }
+             }
+            }
+           }
+          },
+          "uri": "spotify:page:example000000000000001"
+         }
+        ],
+        "totalCount": 63
+       },
+       "targetLocation": "Example",
+       "uri": "spotify:section:example000000000000001"
+      }
+     ],
+     "pagingInfo": {
+      "nextOffset": 10
+     },
+     "totalCount": 11
+    },
+    "uri": "spotify:page:example000000000000001"
+   }
+  }
+ },
+ "section": {
+  "data": {
+   "browseSection": {
+    "__typename": "BrowseSection",
+    "data": {
+     "__typename": "BrowseGenericSectionData",
+     "subtitle": null,
+     "title": {
+      "transformedLabel": "Example"
+     }
+    },
+    "sectionItems": {
+     "items": [
+      {
+       "content": {
+        "__typename": "PlaylistResponseWrapper",
+        "data": {
+         "__typename": "Playlist",
+         "attributes": [
+          {
+           "key": "Example",
+           "value": "Example"
+          },
+          {
+           "key": "Example",
+           "value": "Example"
+          },
+          {
+           "key": "Example",
+           "value": "Example"
+          }
+         ],
+         "format": "Example",
+         "images": {
+          "items": [
+           {
+            "sources": [
+             {
+              "height": null,
+              "url": "https://i.scdn.co/image/example",
+              "width": null
+             }
+            ]
+           }
+          ]
+         },
+         "name": "Example",
+         "ownerV2": {
+          "data": {
+           "__typename": "User",
+           "name": "Example"
+          }
+         },
+         "uri": "spotify:playlist:playlist00000000000001"
+        }
+       },
+       "uri": "spotify:playlist:playlist00000000000001"
+      },
+      {
+       "content": {
+        "__typename": "PlaylistResponseWrapper",
+        "data": {
+         "__typename": "Playlist",
+         "attributes": [
+          {
+           "key": "Example",
+           "value": "Example"
+          },
+          {
+           "key": "Example",
+           "value": "Example"
+          },
+          {
+           "key": "Example",
+           "value": "Example"
+          }
+         ],
+         "format": "Example",
+         "images": {
+          "items": [
+           {
+            "sources": [
+             {
+              "height": null,
+              "url": "https://i.scdn.co/image/example",
+              "width": null
+             }
+            ]
+           }
+          ]
+         },
+         "name": "Example",
+         "ownerV2": {
+          "data": {
+           "__typename": "User",
+           "name": "Example"
+          }
+         },
+         "uri": "spotify:playlist:playlist00000000000001"
+        }
+       },
+       "uri": "spotify:playlist:playlist00000000000001"
+      },
+      {
+       "content": {
+        "__typename": "PlaylistResponseWrapper",
+        "data": {
+         "__typename": "Playlist",
+         "attributes": [
+          {
+           "key": "Example",
+           "value": "Example"
+          },
+          {
+           "key": "Example",
+           "value": "Example"
+          },
+          {
+           "key": "Example",
+           "value": "Example"
+          }
+         ],
+         "format": "Example",
+         "images": {
+          "items": [
+           {
+            "sources": [
+             {
+              "height": null,
+              "url": "https://i.scdn.co/image/example",
+              "width": null
+             }
+            ]
+           }
+          ]
+         },
+         "name": "Example",
+         "ownerV2": {
+          "data": {
+           "__typename": "User",
+           "name": "Example"
+          }
+         },
+         "uri": "spotify:playlist:playlist00000000000001"
+        }
+       },
+       "uri": "spotify:playlist:playlist00000000000001"
+      }
+     ],
+     "pagingInfo": {
+      "nextOffset": 20
+     },
+     "totalCount": 52
+    }
+   }
+  }
+ }
+}

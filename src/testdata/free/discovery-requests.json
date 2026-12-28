@@ -1,0 +1,223 @@
+{
+ "searchTopResultsList": {
+  "operationName": "searchTopResultsList",
+  "variables": {
+   "query": "example",
+   "limit": 50,
+   "offset": 0,
+   "numberOfTopResults": 50,
+   "includeArtistHasConcertsField": false,
+   "includeAudiobooks": true,
+   "includeAuthors": true,
+   "includePreReleases": true,
+   "includeAlbumPreReleases": false,
+   "includeEpisodeContentRatingsV2": true,
+   "sectionFilters": [
+    "GENERIC",
+    "VIDEO_CONTENT"
+   ],
+   "isPrefix": null
+  },
+  "extensions": {
+   "persistedQuery": {
+    "version": 1,
+    "sha256Hash": "9b9c72708a3011ad2d446250be050e7bb195e92feb7dd31a33852b4ecfdeebbd"
+   }
+  }
+ },
+ "searchTracks": {
+  "operationName": "searchTracks",
+  "variables": {
+   "includePreReleases": false,
+   "includeAlbumPreReleases": false,
+   "numberOfTopResults": 20,
+   "searchTerm": "example",
+   "offset": 0,
+   "limit": 20,
+   "includeAudiobooks": true,
+   "includeAuthors": true,
+   "includeEpisodeContentRatingsV2": true
+  },
+  "extensions": {
+   "persistedQuery": {
+    "version": 1,
+    "sha256Hash": "b02683192a98dde7966b5e6655a79eeb62713eab703eda9902c932818dd52751"
+   }
+  }
+ },
+ "searchGenres": {
+  "operationName": "searchGenres",
+  "variables": {
+   "includePreReleases": false,
+   "includeAlbumPreReleases": false,
+   "numberOfTopResults": 20,
+   "searchTerm": "example",
+   "offset": 0,
+   "limit": 30,
+   "includeAudiobooks": true,
+   "includeAuthors": true,
+   "includeEpisodeContentRatingsV2": true
+  },
+  "extensions": {
+   "persistedQuery": {
+    "version": 1,
+    "sha256Hash": "9e1c0e056c46239dd1956ea915b988913c87c04ce3dadccdb537774490266f46"
+   }
+  }
+ },
+ "searchPlaylists": {
+  "operationName": "searchPlaylists",
+  "variables": {
+   "includePreReleases": false,
+   "includeAlbumPreReleases": false,
+   "numberOfTopResults": 20,
+   "searchTerm": "example",
+   "offset": 0,
+   "limit": 30,
+   "includeAudiobooks": true,
+   "includeAuthors": true,
+   "includeEpisodeContentRatingsV2": true
+  },
+  "extensions": {
+   "persistedQuery": {
+    "version": 1,
+    "sha256Hash": "d520014e748f9ea44f7707d8df1819867ac1205e8b7f3e28f22fe5fc858921b1"
+   }
+  }
+ },
+ "searchAlbums": {
+  "operationName": "searchAlbums",
+  "variables": {
+   "includePreReleases": false,
+   "includeAlbumPreReleases": false,
+   "numberOfTopResults": 20,
+   "searchTerm": "example",
+   "offset": 0,
+   "limit": 30,
+   "includeAudiobooks": true,
+   "includeAuthors": true,
+   "includeEpisodeContentRatingsV2": true
+  },
+  "extensions": {
+   "persistedQuery": {
+    "version": 1,
+    "sha256Hash": "202cb3305e31e5a0767ba7925f28bd728cf8f8b0217e6da43909056071cd70e9"
+   }
+  }
+ },
+ "searchArtists": {
+  "operationName": "searchArtists",
+  "variables": {
+   "includePreReleases": false,
+   "includeAlbumPreReleases": false,
+   "numberOfTopResults": 20,
+   "searchTerm": "example",
+   "offset": 0,
+   "limit": 30,
+   "includeAudiobooks": true,
+   "includeAuthors": true,
+   "includeEpisodeContentRatingsV2": true
+  },
+  "extensions": {
+   "persistedQuery": {
+    "version": 1,
+    "sha256Hash": "7bf95d754fdbe32c8b161fbbe54d1ae50974900df4dce4c8f1afcbcad153224d"
+   }
+  }
+ },
+ "searchUsers": {
+  "operationName": "searchUsers",
+  "variables": {
+   "includePreReleases": false,
+   "includeAlbumPreReleases": false,
+   "numberOfTopResults": 20,
+   "searchTerm": "example",
+   "offset": 0,
+   "limit": 30,
+   "includeAudiobooks": true,
+   "includeAuthors": true,
+   "includeEpisodeContentRatingsV2": true
+  },
+  "extensions": {
+   "persistedQuery": {
+    "version": 1,
+    "sha256Hash": "8f358dd82e62f61dd4ceaa9f8cd0889e644c9b707f1b724fbfb356a757cb7e5a"
+   }
+  }
+ },
+ "searchAudiobooks": {
+  "operationName": "searchAudiobooks",
+  "variables": {
+   "includePreReleases": true,
+   "includeAlbumPreReleases": false,
+   "numberOfTopResults": 20,
+   "searchTerm": "example",
+   "offset": 0,
+   "limit": 30,
+   "includeAudiobooks": true,
+   "includeAuthors": true,
+   "includeEpisodeContentRatingsV2": true
+  },
+  "extensions": {
+   "persistedQuery": {
+    "version": 1,
+    "sha256Hash": "746e53ae535715e82f62e7c9d45a40b7eba3f42e458d9b50b839c5b177e079af"
+   }
+  }
+ },
+ "searchAuthors": {
+  "operationName": "searchAuthors",
+  "variables": {
+   "includePreReleases": false,
+   "includeAlbumPreReleases": false,
+   "numberOfTopResults": 20,
+   "searchTerm": "example",
+   "offset": 0,
+   "limit": 30,
+   "includeAudiobooks": true,
+   "includeAuthors": true,
+   "includeEpisodeContentRatingsV2": true
+  },
+  "extensions": {
+   "persistedQuery": {
+    "version": 1,
+    "sha256Hash": "4a9d403a7cbc7e19da5520d619a865472b35382b043bfa458154e73a5c6f46bd"
+   }
+  }
+ },
+ "searchPodcasts": {
+  "operationName": "searchPodcasts",
+  "variables": {
+   "includePreReleases": false,
+   "includeAlbumPreReleases": false,
+   "numberOfTopResults": 20,
+   "searchTerm": "example",
+   "offset": 0,
+   "limit": 30,
+   "includeAudiobooks": true,
+   "includeAuthors": true,
+   "includeEpisodeContentRatingsV2": true
+  },
+  "extensions": {
+   "persistedQuery": {
+    "version": 1,
+    "sha256Hash": "0195d9f61b43606d490bca64c3456e3593528cea6cc05c7e822c7c42beed0f4e"
+   }
+  }
+ },
+ "searchFullEpisodes": {
+  "operationName": "searchFullEpisodes",
+  "variables": {
+   "searchTerm": "example",
+   "offset": 0,
+   "limit": 30,
+   "includeEpisodeContentRatingsV2": true
+  },
+  "extensions": {
+   "persistedQuery": {
+    "version": 1,
+    "sha256Hash": "397a4e93a21d140d088cfd26641133c5146a2f5f08e420654868153e720f5571"
+   }
+  }
+ }
+}

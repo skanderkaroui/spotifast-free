@@ -4344,3 +4344,39 @@ msgstr ""
 
 #~ msgid "min"
 #~ msgstr "分钟"
+
+msgid "Listening history"
+msgstr "收听历史"
+
+msgid "What’s New"
+msgstr "最新动态"
+
+msgid "Profiles"
+msgstr "个人资料"
+
+msgid "Genres & Moods"
+msgstr "曲风和心情"
+
+msgid "Podcasts & Shows"
+msgstr "播客和节目"
+
+msgid "Audiobooks"
+msgstr "有声书"
+
+msgid "Authors"
+msgstr "作者"
+
+msgid "Music"
+msgstr "音乐"
+
+msgid "Podcast & Shows"
+msgstr "播客和节目"
+
+msgid "Show all"
+msgstr "显示全部"
+
+msgid "No new releases from the creators you follow."
+msgstr "你关注的创作者尚未发布新作品。"
+
+msgid "No results"
+msgstr "没有结果"

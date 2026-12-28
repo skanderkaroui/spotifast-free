@@ -949,6 +949,7 @@ pub struct App {
     pub recents_generation: u64,
     pub queue_tab: QueueTab,
     pub search: SearchState,
+    pub discovery: crate::discovery::State,
     pub playlist_pages: HashMap<String, PlaylistPage>,
     /// One checkpoint snapshot at a time, including pages evicted while it writes.
     playlist_cache_write_in_flight: bool,
@@ -1847,6 +1848,7 @@ impl App {
                 .and_then(QueueTab::decode)
                 .unwrap_or_default(),
             search: SearchState::default(),
+            discovery: Default::default(),
             playlist_pages: HashMap::new(),
             playlist_cache_write_in_flight: false,
             load_generation: 0,
@@ -4538,6 +4540,9 @@ impl App {
         }
         self.retry_playlists_over_session();
         let page = self.page().clone();
+        if let Some(view) = self.discovery_page(&page) {
+            self.read_discovery(view, 0);
+        }
         match page {
             Page::Home => {
                 // A failed answer may have left cached shelves showing.
@@ -4559,7 +4564,7 @@ impl App {
                     self.load_new_release_page(true);
                 }
             }
-            Page::Search => {}
+            Page::Search | Page::Discover(_) => {}
             Page::LikedSongs => {
                 if !self.liked_songs.cache_checked {
                     self.ensure_liked_songs();
@@ -4802,6 +4807,7 @@ impl App {
         self.devices_failed_at = None;
         self.search.results = Loadable::NotLoaded;
         self.search.committed.clear();
+        self.discovery.clear_account();
         self.search.committed_run = None;
         self.search.typed_entry = None;
         self.search.playlists = None;
@@ -7709,7 +7715,7 @@ impl App {
                     self.load_new_release_page(false);
                 }
             }
-            Page::Search => {}
+            Page::Search | Page::Discover(_) => {}
             Page::LikedSongs => {
                 self.ensure_liked_songs();
                 // An artist's page may have left a sorted list half loaded.
@@ -8663,7 +8669,36 @@ impl App {
         });
     }
 
+    pub(crate) fn discovery_page(&self, page: &Page) -> Option<crate::discovery::View> {
+        use crate::discovery::{FeedFilter, Kind, View};
+        if !self.free_web_player() {
+            return None;
+        }
+        Some(match page {
+            Page::Home => View::Home(String::new()),
+            Page::Search if self.search.committed.is_empty() => View::Browse,
+            Page::Search => View::Search(self.search.committed.clone(), Kind::All),
+            Page::NewReleases => View::Feed(FeedFilter::All),
+            Page::Discover(v) => v.clone(),
+            _ => return None,
+        })
+    }
+    fn read_discovery(&mut self, view: crate::discovery::View, offset: u32) {
+        if self.free_web_player()
+            && self.network_reachable
+            && let Some(serial) = self.discovery.begin(&view, offset)
+        {
+            self.backend.api(ApiRequest::Discovery {
+                view,
+                offset,
+                serial,
+            });
+        }
+    }
     fn reload(&mut self, page: Page) {
+        if let Some(view) = self.discovery_page(&page) {
+            self.read_discovery(view, 0);
+        }
         match &page {
             Page::Home => self.load_home(true),
             Page::TopSongs => self.load_top_songs(true),
@@ -9319,6 +9354,10 @@ impl App {
         } else {
             Loadable::Loading
         };
+        if self.free_web_player() {
+            self.search.catalogue_pending = false;
+            return;
+        }
         // An empty query also cancels requests waiting on Spotify's quota.
         self.backend.api(ApiRequest::Search {
             query,
@@ -9915,6 +9954,50 @@ impl App {
             _ => {}
         }
         match response {
+            ApiResponse::Discovery {
+                view,
+                serial,
+                offset,
+                result,
+            } => {
+                if !self.discovery.awaits(&view, serial, offset) {
+                    return;
+                }
+                if let Ok(sheet) = &result {
+                    let mut uris = Vec::new();
+                    let mut episodes = Vec::new();
+                    for item in sheet
+                        .sections
+                        .iter()
+                        .flat_map(|s| &s.cards)
+                        .filter_map(|c| c.item.as_deref())
+                    {
+                        uris.push(item.uri().to_owned());
+                        if let PlayableItem::Episode(e) = item {
+                            self.learn_episode_access(std::slice::from_ref(e));
+                            episodes.push(e.uri.clone());
+                        }
+                    }
+                    self.request_contains(uris);
+                    self.request_episode_access(episodes);
+                }
+                if let crate::discovery::View::Search(term, crate::discovery::Kind::All) = &view
+                    && offset == 0
+                    && self.search.committed == *term
+                {
+                    if result
+                        .as_ref()
+                        .is_ok_and(|sheet| sheet.sections.iter().any(|s| !s.cards.is_empty()))
+                    {
+                        self.remember_search(term);
+                    }
+                    self.search.results = match &result {
+                        Ok(_) => Loadable::Loaded(Default::default()),
+                        Err(e) => Loadable::Failed(e.to_string()),
+                    };
+                }
+                self.discovery.finish(&view, serial, offset, result);
+            }
             ApiResponse::Me(result) => match result {
                 Ok(user) => {
                     // Spotify only takes playback commands from Premium
@@ -9932,6 +10015,7 @@ impl App {
                     let due = std::mem::take(&mut self.account_caches_due);
                     let changed = self.user_id() != Some(user.id.as_str());
                     if changed {
+                        self.discovery.clear_account();
                         self.rootlist = self
                             .rootlist_cache
                             .as_ref()
@@ -12089,6 +12173,7 @@ impl App {
             self.retain_table_rows(&page);
             return;
         }
+        self.discovery.leave();
         self.history.truncate(self.history_index + 1);
         self.history.push(page.clone());
         if self.history.len() > 60 {
@@ -16138,6 +16223,7 @@ impl App {
                     self.pending_link = None;
                     self.linked_song = None;
                     self.prerelease_request = None;
+                    self.discovery.leave();
                     self.history_index -= 1;
                     let page = self.page().clone();
                     self.touch_page(&page);
@@ -16151,6 +16237,7 @@ impl App {
                     self.pending_link = None;
                     self.linked_song = None;
                     self.prerelease_request = None;
+                    self.discovery.leave();
                     self.history_index += 1;
                     let page = self.page().clone();
                     self.touch_page(&page);
@@ -17001,6 +17088,7 @@ impl App {
                 self.settings.search_history.retain(|entry| entry != &query);
                 self.settings_dirty = true;
             }
+            Action::ReadDiscovery(view, offset) => self.read_discovery(view, offset),
             Action::SetSearchFilter(filter) => self.search.filter = filter,
             Action::SetTopPeriod(period) => self.set_top_period(period),
             Action::FocusSearch => {

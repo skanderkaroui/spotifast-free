@@ -4538,3 +4538,39 @@ msgstr ""
 
 #~ msgid "min"
 #~ msgstr "мин"
+
+msgid "Listening history"
+msgstr "История прослушивания"
+
+msgid "What’s New"
+msgstr "Новинки"
+
+msgid "Profiles"
+msgstr "Профили"
+
+msgid "Genres & Moods"
+msgstr "Жанры и настроения"
+
+msgid "Podcasts & Shows"
+msgstr "Подкасты и шоу"
+
+msgid "Audiobooks"
+msgstr "Аудиокниги"
+
+msgid "Authors"
+msgstr "Авторы"
+
+msgid "Music"
+msgstr "Музыка"
+
+msgid "Podcast & Shows"
+msgstr "Подкасты и шоу"
+
+msgid "Show all"
+msgstr "Показать все"
+
+msgid "No new releases from the creators you follow."
+msgstr "У авторов, на которых вы подписаны, нет новых релизов."
+
+msgid "No results"
+msgstr "Нет результатов"

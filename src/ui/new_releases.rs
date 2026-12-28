@@ -14,6 +14,10 @@ use super::collection::{Table, remember_table_items, songs_and_duration, table, 
 use super::widgets;
 
 pub fn page(app: &mut App, ui: &mut egui::Ui) {
+    if let Some(view) = app.discovery_page(&Page::NewReleases) {
+        super::discovery::show(app, ui, view);
+        return;
+    }
     let palette = app.palette;
     let locale = app.locale;
     if app.home.new_release_tracks.get().is_none() && !app.home.new_release_tracks.is_loading() {

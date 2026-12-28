@@ -835,3 +835,373 @@ fn only_premium_can_arm_a_sleep_timer() {
         }
     });
 }
+
+fn discovery_history() -> crate::api::models::PlayHistory {
+    use crate::api::models::{Context, PlayHistory, Track};
+    PlayHistory {
+        track: Track {
+            uri: SONG.into(),
+            ..Default::default()
+        },
+        context: Some(Context {
+            uri: "spotify:playlist:p".into(),
+            kind: "playlist".into(),
+        }),
+        played_at: Some("2026-01-01T12:00:00Z".into()),
+    }
+}
+
+#[test]
+fn search_song_uses_its_own_web_context_not_the_displayed_result_list() {
+    both("discovery-search-song", |free, app| {
+        let context = crate::ui::search::song_row_context(SONG);
+        let sent = run(
+            app,
+            Action::PlayFromRow {
+                context,
+                uri: SONG.into(),
+                index: 7,
+            },
+        );
+        let Some(PlayerCommand::Load(spec)) = sent.last() else {
+            panic!("expected load, got {sent:?}")
+        };
+        assert_eq!(spec.context_uri.as_deref(), Some(SONG), "free={free}");
+        assert!(spec.uris.is_empty() && spec.offset_uri.is_none() && spec.offset_index.is_none());
+    });
+}
+
+#[test]
+fn free_home_updates_sidebar_quick_access_and_offline_snapshot() {
+    use crate::api::models::{Album, CursorPage, User};
+    let mut app = app_for("discovery-shared-home", true, SONG);
+    app.backend.set_offline(true);
+    app.user = Some(User {
+        id: "example".into(),
+        ..Default::default()
+    });
+    app.load_home(false);
+    assert!(app.home.recently_played.is_loading());
+    app.handle_api(ApiResponse::RecentlyPlayed {
+        who: RecentsFor::Home,
+        generation: app.home.generation,
+        limit: HOME_RECENTS,
+        result: Ok(CursorPage {
+            items: vec![discovery_history()],
+            ..Default::default()
+        }),
+    });
+    assert!(
+        app.recent_contexts
+            .iter()
+            .any(|u| u == "spotify:playlist:p")
+    );
+    assert_eq!(
+        app.home.recently_played.get().unwrap(),
+        &[discovery_history()]
+    );
+    let release = Album {
+        uri: "spotify:album:r".into(),
+        ..Default::default()
+    };
+    app.handle_api(ApiResponse::NewReleases {
+        generation: app.home.new_releases_generation,
+        result: Ok(vec![release.clone()]),
+    });
+    let stored = app.backend.take_home_cache_stores().pop().unwrap();
+    assert_eq!(stored.account_id, "example");
+    let mut restarted = app_for("discovery-shared-restart", true, SONG);
+    restarted.restore_home(stored.data);
+    assert_eq!(
+        restarted.home.recently_played.get().unwrap(),
+        &[discovery_history()]
+    );
+    assert_eq!(restarted.home.new_releases.get().unwrap(), &[release]);
+    restarted.backend.shutdown();
+    app.backend.shutdown();
+}
+
+#[test]
+fn free_discovery_timeline_does_not_replace_queue_recents() {
+    use crate::discovery::View;
+    let mut app = app_for("discovery-panel", true, SONG);
+    app.backend.set_offline(true);
+    app.handle_api(ApiResponse::RecentlyPlayed {
+        who: RecentsFor::Panel,
+        generation: app.recents_generation,
+        limit: 50,
+        result: Ok(crate::api::models::CursorPage {
+            items: vec![discovery_history()],
+            ..Default::default()
+        }),
+    });
+    assert!(app.recents_view.iter().any(|p| p.track.uri == SONG));
+    let old = app.recents_view.clone();
+    let serial = app.discovery.begin(&View::Timeline, 0).unwrap();
+    app.handle_api(ApiResponse::Discovery {
+        view: View::Timeline,
+        serial,
+        offset: 0,
+        result: Ok(Default::default()),
+    });
+    assert_eq!(app.recents_view, old);
+    app.backend.shutdown();
+}
+
+#[test]
+fn free_refresh_revalidates_the_visible_discovery_sheet() {
+    use crate::discovery::{FeedFilter, Kind, Sheet, View};
+    let mut app = app_for("discovery-refresh", true, SONG);
+    app.backend.set_offline(true);
+    app.network_reachable = true;
+    app.search.committed = "example".into();
+    for (page, view) in [
+        (Page::Home, View::Home(String::new())),
+        (Page::Search, View::Search("example".into(), Kind::All)),
+        (Page::NewReleases, View::Feed(FeedFilter::All)),
+        (Page::Discover(View::Timeline), View::Timeline),
+        (
+            Page::Discover(View::Genre("g".into())),
+            View::Genre("g".into()),
+        ),
+    ] {
+        let serial = app.discovery.begin(&view, 0).unwrap();
+        app.discovery.finish(
+            &view,
+            serial,
+            0,
+            Ok(Sheet {
+                title: "existing".into(),
+                ..Default::default()
+            }),
+        );
+        run(&mut app, Action::Reload(page));
+        assert_eq!(app.discovery.pending, Some(0));
+        assert_eq!(app.discovery.visible(&view).unwrap().title, "existing");
+    }
+    app.backend.shutdown();
+}
+
+#[test]
+fn premium_keeps_its_original_home_search_and_new_release_pages() {
+    use crate::discovery::{FeedFilter, Kind, View};
+    both("discovery-route-renderers", |free, app| {
+        app.backend.set_offline(true);
+        app.network_reachable = true;
+        app.run_search("example".into());
+        assert_eq!(app.search.catalogue_pending, !free);
+        for (page, view) in [
+            (Page::Home, View::Home(String::new())),
+            (Page::Search, View::Search("example".into(), Kind::All)),
+            (Page::NewReleases, View::Feed(FeedFilter::All)),
+        ] {
+            app.actions.clear();
+            let ctx = egui::Context::default();
+            let mut output = ctx.run_ui(Default::default(), |ui| match page {
+                Page::Home => crate::ui::home::show(app, ui),
+                Page::Search => crate::ui::search::show(app, ui),
+                Page::NewReleases => crate::ui::new_releases::page(app, ui),
+                _ => unreachable!(),
+            });
+            output.textures_delta.clear();
+            assert_eq!(
+                app.actions
+                    .iter()
+                    .any(|a| matches!(a,Action::ReadDiscovery(v,0) if *v == view)),
+                free,
+                "{page:?}"
+            );
+        }
+        app.run_search(String::new());
+        assert_eq!(
+            app.discovery_page(&Page::Search),
+            free.then_some(View::Browse)
+        );
+    });
+}
+
+#[test]
+fn discovery_refresh_shortcuts_target_the_current_page_only_on_free() {
+    both("discovery-refresh-keys", |free, app| {
+        app.backend.set_offline(true);
+        app.open(Page::Home);
+        for (key, modifiers) in [
+            (
+                egui::Key::R,
+                egui::Modifiers::MAC_CMD | egui::Modifiers::COMMAND,
+            ),
+            (egui::Key::F5, egui::Modifiers::NONE),
+        ] {
+            app.actions.clear();
+            let key = egui::Event::Key {
+                key,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers,
+            };
+            let ctx = egui::Context::default();
+            let mut output = ctx.run_ui(
+                egui::RawInput {
+                    events: vec![key],
+                    ..Default::default()
+                },
+                |ui| crate::ui::show(app, ui),
+            );
+            output.textures_delta.clear();
+            assert_eq!(
+                app.actions
+                    .iter()
+                    .any(|a| matches!(a, Action::Reload(Page::Home))),
+                free
+            );
+        }
+    });
+}
+
+fn discovery_test_home(app: &mut App, shelf_count: usize) -> crate::discovery::View {
+    use crate::discovery::{Card, Section, Sheet, View};
+    let view = View::Home(String::new());
+    let card = Card {
+        uri: "spotify:album:example".into(),
+        title: "Example".into(),
+        subtitle: String::new(),
+        image: None,
+        tile_color: None,
+        history: None,
+        kind: "Album".into(),
+        item: None,
+    };
+    let sheet = Sheet {
+        sections: (0..shelf_count)
+            .map(|n| Section {
+                title: format!("Shelf {n}"),
+                cards: vec![card.clone()],
+                more: None,
+            })
+            .collect(),
+        ..Default::default()
+    };
+    let serial = app.discovery.begin(&view, 0).unwrap();
+    app.discovery.finish(&view, serial, 0, Ok(sheet));
+    view
+}
+
+#[test]
+fn free_home_back_keeps_its_scroll_before_the_background_answer() {
+    use crate::api::models::User;
+    let mut app = app_for("discovery-back-scroll", true, SONG);
+    app.backend.set_offline(true);
+    app.auth = AuthStatus::Connected {
+        username: "first".into(),
+    };
+    app.user = Some(User {
+        id: "first".into(),
+        ..Default::default()
+    });
+    app.open(Page::Home);
+    let view = discovery_test_home(&mut app, 20);
+    let ctx = egui::Context::default();
+    let draw = |app: &mut App| {
+        let mut output = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1000., 600.),
+                )),
+                ..Default::default()
+            },
+            |ui| crate::ui::show(app, ui),
+        );
+        output.textures_delta.clear();
+    };
+    draw(&mut app);
+    app.restore_scroll = Some((Page::Home.encode(), 420.));
+    draw(&mut app);
+    let previous = app.page_scroll.as_ref().unwrap().1;
+    assert!(previous > 300.);
+    app.open(Page::Album("example".into()));
+    draw(&mut app);
+    run(&mut app, Action::Back);
+    assert_eq!(app.page(), &Page::Home);
+    draw(&mut app);
+    assert!((app.page_scroll.as_ref().unwrap().1 - previous).abs() < 2.);
+    assert!(
+        app.actions
+            .iter()
+            .any(|a| matches!(a,Action::ReadDiscovery(v,0) if v==&view))
+    );
+    app.handle_api(ApiResponse::Me(Ok(User {
+        id: "second".into(),
+        ..Default::default()
+    })));
+    assert!(app.discovery.visible(&view).is_none());
+    app.backend.shutdown();
+}
+
+#[test]
+fn free_discovery_cover_toggles_its_playing_context_instead_of_restarting() {
+    let mut app = app_for("discovery-cover", true, SONG);
+    app.backend.set_offline(true);
+    let _ = discovery_test_home(&mut app, 1);
+    app.assumed_context = Some(AssumedContext {
+        uri: "spotify:album:example".into(),
+        shuffle: None,
+        at: Instant::now(),
+    });
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let frame = |app: &mut App, events| {
+        let mut output = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1000., 600.),
+                )),
+                events,
+                ..Default::default()
+            },
+            |ui| crate::ui::home::show(app, ui),
+        );
+        output.textures_delta.clear();
+        output.platform_output.accesskit_update.unwrap()
+    };
+    let tree = frame(&mut app, vec![]);
+    let rect = tree
+        .nodes
+        .iter()
+        .find(|(_, n)| n.label() == Some("Example, "))
+        .unwrap()
+        .1
+        .bounds()
+        .unwrap();
+    let hover = egui::pos2(rect.x0 as f32 + 25., rect.y0 as f32 + 25.);
+    let tree = frame(&mut app, vec![egui::Event::PointerMoved(hover)]);
+    let target = tree
+        .nodes
+        .iter()
+        .find(|(_, n)| n.label() == Some("Pause"))
+        .expect("playing album offers Pause")
+        .0;
+    frame(
+        &mut app,
+        vec![egui::Event::AccessKitActionRequest(
+            egui::accesskit::ActionRequest {
+                target_tree: egui::accesskit::TreeId::ROOT,
+                target_node: target,
+                action: egui::accesskit::Action::Click,
+                data: None,
+            },
+        )],
+    );
+    assert!(app.actions.iter().any(|a| matches!(a, Action::TogglePlay)));
+    assert!(
+        !app.actions
+            .iter()
+            .any(|a| matches!(a, Action::PlayContext { .. }))
+    );
+    app.assumed_context = None;
+    let tree = frame(&mut app, vec![egui::Event::PointerMoved(hover)]);
+    assert!(tree.nodes.iter().any(|(_, n)| n.label() == Some("Play")));
+    app.backend.shutdown();
+}

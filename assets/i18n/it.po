@@ -4527,3 +4527,39 @@ msgstr ""
 
 #~ msgid "min"
 #~ msgstr "min"
+
+msgid "Listening history"
+msgstr "Cronologia degli ascolti"
+
+msgid "What’s New"
+msgstr "Novità"
+
+msgid "Profiles"
+msgstr "Profili"
+
+msgid "Genres & Moods"
+msgstr "Generi e mood"
+
+msgid "Podcasts & Shows"
+msgstr "Podcast e programmi"
+
+msgid "Audiobooks"
+msgstr "Audiolibri"
+
+msgid "Authors"
+msgstr "Autori"
+
+msgid "Music"
+msgstr "Musica"
+
+msgid "Podcast & Shows"
+msgstr "Podcast e programmi"
+
+msgid "Show all"
+msgstr "Mostra tutto"
+
+msgid "No new releases from the creators you follow."
+msgstr "Nessuna novità dai creator che segui."
+
+msgid "No results"
+msgstr "Nessun risultato"

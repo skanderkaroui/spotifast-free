@@ -4497,3 +4497,39 @@ msgstr ""
 
 #~ msgid "min"
 #~ msgstr "分"
+
+msgid "Listening history"
+msgstr "再生履歴"
+
+msgid "What’s New"
+msgstr "新着情報"
+
+msgid "Profiles"
+msgstr "プロフィール"
+
+msgid "Genres & Moods"
+msgstr "ジャンル＆ムード"
+
+msgid "Podcasts & Shows"
+msgstr "ポッドキャスト＆番組"
+
+msgid "Audiobooks"
+msgstr "オーディオブック"
+
+msgid "Authors"
+msgstr "著者"
+
+msgid "Music"
+msgstr "音楽"
+
+msgid "Podcast & Shows"
+msgstr "ポッドキャスト＆番組"
+
+msgid "Show all"
+msgstr "すべて表示"
+
+msgid "No new releases from the creators you follow."
+msgstr "フォロー中のクリエイターの新着作品はありません。"
+
+msgid "No results"
+msgstr "検索結果はありません"

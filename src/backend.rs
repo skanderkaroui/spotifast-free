@@ -195,6 +195,11 @@ pub enum RecentsFor {
 
 #[derive(Clone, Debug)]
 pub enum ApiRequest {
+    Discovery {
+        view: crate::discovery::View,
+        serial: u64,
+        offset: u32,
+    },
     Me,
     Devices,
     PlaybackState {
@@ -490,6 +495,12 @@ impl ApiRequest {
 
 #[derive(Debug)]
 pub enum ApiResponse {
+    Discovery {
+        view: crate::discovery::View,
+        serial: u64,
+        offset: u32,
+        result: ApiResult<crate::discovery::Sheet>,
+    },
     Me(ApiResult<User>),
     Devices(ApiResult<Vec<Device>>),
     PlaybackState {
@@ -6316,6 +6327,7 @@ fn is_terminal_credential_error(error: Option<&str>) -> bool {
 /// Classify a request by the coverage and playlist permissions its source must provide.
 fn operation_for(api: &ApiGateway, request: &ApiRequest) -> Operation {
     match request {
+        ApiRequest::Discovery { .. } => Operation::UserData,
         ApiRequest::Me => Operation::CanonicalAccount,
         ApiRequest::Devices
         | ApiRequest::PlaybackState { .. }
@@ -6823,6 +6835,16 @@ async fn handle_free(
     };
     let playlist_uri = |id: &str| format!("spotify:playlist:{id}");
     Some(match request {
+        ApiRequest::Discovery {
+            view,
+            serial,
+            offset,
+        } => ApiResponse::Discovery {
+            view: view.clone(),
+            serial: *serial,
+            offset: *offset,
+            result: crate::free_discovery::read(reader, view, *offset).await,
+        },
         ApiRequest::Me => {
             let (profile, account) =
                 tokio::join!(read(free::profile_query()), read(free::account_query()));
@@ -7348,6 +7370,16 @@ async fn handle(
     // another app is steering, say), and then refuses its player commands.
     let retry = command_device(&request).map(|_| request.clone());
     let response = match request {
+        ApiRequest::Discovery {
+            view,
+            serial,
+            offset,
+        } => ApiResponse::Discovery {
+            view,
+            serial,
+            offset,
+            result: Err(ApiError::NotSignedIn),
+        },
         ApiRequest::Me => ApiResponse::Me(routed!(me())),
         ApiRequest::Devices => ApiResponse::Devices(routed!(devices())),
         ApiRequest::PlaybackState { seq } => ApiResponse::PlaybackState {

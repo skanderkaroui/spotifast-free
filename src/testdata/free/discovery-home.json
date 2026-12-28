@@ -1,0 +1,797 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "all": {
+  "data": {
+   "home": {
+    "__typename": "HomeResponsePayload",
+    "greeting": {
+     "transformedLabel": "Example",
+     "translatedBaseText": "Example"
+    },
+    "sectionContainer": {
+     "sections": {
+      "items": [
+       {
+        "data": {
+         "__typename": "HomeShortsSectionData"
+        },
+        "sectionItems": {
+         "items": [
+          {
+           "content": {
+            "__typename": "PlaylistResponseWrapper",
+            "data": {
+             "__typename": "Playlist",
+             "attributes": [
+              {
+               "key": "Example",
+               "value": "Example"
+              },
+              {
+               "key": "Example",
+               "value": "Example"
+              }
+             ],
+             "content": {
+              "__typename": "PlaylistItemsPage",
+              "totalCount": 50
+             },
+             "format": "Example",
+             "images": {
+              "items": [
+               {
+                "extractedColors": {
+                 "colorDark": {
+                  "hex": null,
+                  "isFallback": null
+                 }
+                },
+                "sources": [
+                 {
+                  "height": null,
+                  "url": null,
+                  "width": null
+                 }
+                ]
+               }
+              ]
+             },
+             "name": "Example",
+             "ownerV2": {
+              "data": {
+               "__typename": "User",
+               "name": "Example",
+               "uri": "spotify:user:example000000000000001"
+              }
+             },
+             "uri": "spotify:playlist:playlist00000000000001"
+            }
+           },
+           "data": null,
+           "uri": "spotify:playlist:playlist00000000000001"
+          },
+          {
+           "content": {
+            "__typename": "AlbumResponseWrapper",
+            "data": {
+             "__typename": "Album",
+             "artists": {
+              "items": [
+               {
+                "profile": {
+                 "name": "Example"
+                },
+                "uri": "spotify:artist:artist0000000000000001"
+               }
+              ]
+             },
+             "coverArt": {
+              "extractedColors": {
+               "colorDark": {
+                "hex": "#118855",
+                "isFallback": false
+               }
+              },
+              "sources": [
+               {
+                "height": 300,
+                "url": "https://i.scdn.co/image/example",
+                "width": 300
+               },
+               {
+                "height": 64,
+                "url": "https://i.scdn.co/image/example",
+                "width": 64
+               },
+               {
+                "height": 640,
+                "url": "https://i.scdn.co/image/example",
+                "width": 640
+               }
+              ]
+             },
+             "isPreRelease": false,
+             "name": "Example",
+             "playability": {
+              "playable": true,
+              "reason": "Example"
+             },
+             "preReleaseEndDateTime": {
+              "isoString": "Example"
+             },
+             "albumType": "Example",
+             "uri": "spotify:album:album00000000000000001"
+            }
+           },
+           "data": null,
+           "uri": "spotify:album:album00000000000000001"
+          },
+          {
+           "content": {
+            "__typename": "UnknownType",
+            "uri": "spotify:user:example000000000000001"
+           },
+           "data": null,
+           "uri": "spotify:user:example000000000000001"
+          }
+         ],
+         "pagingInfo": {
+          "nextOffset": 10
+         },
+         "totalCount": 37
+        },
+        "uri": "spotify:section:example000000000000001"
+       },
+       {
+        "data": {
+         "__typename": "HomeGenericSectionData",
+         "headerEntity": {
+          "__typename": "UnknownType"
+         },
+         "subtitle": {
+          "transformedLabel": "Example",
+          "translatedBaseText": null
+         },
+         "title": {
+          "transformedLabel": "Example",
+          "translatedBaseText": "Example"
+         }
+        },
+        "sectionItems": {
+         "items": [
+          {
+           "content": {
+            "__typename": "AlbumResponseWrapper",
+            "data": {
+             "__typename": "Album",
+             "artists": {
+              "items": [
+               {
+                "profile": {
+                 "name": "Example"
+                },
+                "uri": "spotify:artist:artist0000000000000001"
+               }
+              ]
+             },
+             "coverArt": {
+              "extractedColors": {
+               "colorDark": {
+                "hex": "#118855",
+                "isFallback": false
+               }
+              },
+              "sources": [
+               {
+                "height": 300,
+                "url": "https://i.scdn.co/image/example",
+                "width": 300
+               },
+               {
+                "height": 64,
+                "url": "https://i.scdn.co/image/example",
+                "width": 64
+               },
+               {
+                "height": 640,
+                "url": "https://i.scdn.co/image/example",
+                "width": 640
+               }
+              ]
+             },
+             "isPreRelease": false,
+             "name": "Example",
+             "playability": {
+              "playable": true,
+              "reason": "Example"
+             },
+             "preReleaseEndDateTime": null,
+             "albumType": "Example",
+             "uri": "spotify:album:album00000000000000001"
+            }
+           },
+           "data": null,
+           "uri": "spotify:album:album00000000000000001"
+          },
+          {
+           "content": {
+            "__typename": "PlaylistResponseWrapper",
+            "data": {
+             "__typename": "Playlist",
+             "attributes": [
+              {
+               "key": "Example",
+               "value": "Example"
+              },
+              {
+               "key": "Example",
+               "value": "Example"
+              },
+              {
+               "key": "Example",
+               "value": "Example"
+              }
+             ],
+             "content": {
+              "__typename": "PlaylistItemsPage",
+              "totalCount": 245
+             },
+             "format": "Example",
+             "images": {
+              "items": [
+               {
+                "extractedColors": {
+                 "colorDark": {
+                  "hex": null,
+                  "isFallback": null
+                 }
+                },
+                "sources": [
+                 {
+                  "height": null,
+                  "url": null,
+                  "width": null
+                 }
+                ]
+               }
+              ]
+             },
+             "name": "Example",
+             "ownerV2": {
+              "data": {
+               "__typename": "User",
+               "name": "Example",
+               "uri": "spotify:user:example000000000000001"
+              }
+             },
+             "uri": "spotify:playlist:playlist00000000000001"
+            }
+           },
+           "data": {
+            "__typename": "HomeRecsItemData"
+           },
+           "uri": "spotify:playlist:playlist00000000000001"
+          },
+          {
+           "content": {
+            "__typename": "PlaylistResponseWrapper",
+            "data": {
+             "__typename": "Playlist",
+             "attributes": [
+              {
+               "key": "Example",
+               "value": "Example"
+              },
+              {
+               "key": "Example",
+               "value": "Example"
+              },
+              {
+               "key": "Example",
+               "value": "Example"
+              }
+             ],
+             "content": {
+              "__typename": "PlaylistItemsPage",
+              "totalCount": 50
+             },
+             "format": "Example",
+             "images": {
+              "items": [
+               {
+                "extractedColors": {
+                 "colorDark": {
+                  "hex": null,
+                  "isFallback": null
+                 }
+                },
+                "sources": [
+                 {
+                  "height": null,
+                  "url": null,
+                  "width": null
+                 }
+                ]
+               }
+              ]
+             },
+             "name": "Example",
+             "ownerV2": {
+              "data": {
+               "__typename": "User",
+               "name": "Example",
+               "uri": "spotify:user:example000000000000001"
+              }
+             },
+             "uri": "spotify:playlist:playlist00000000000001"
+            }
+           },
+           "data": {
+            "__typename": "HomeRecsItemData"
+           },
+           "uri": "spotify:playlist:playlist00000000000001"
+          }
+         ],
+         "pagingInfo": {
+          "nextOffset": 10
+         },
+         "totalCount": 14
+        },
+        "uri": "spotify:section:example000000000000001"
+       },
+       {
+        "data": {
+         "__typename": "HomeGenericSectionData",
+         "headerEntity": {
+          "__typename": "UnknownType"
+         },
+         "subtitle": {
+          "transformedLabel": "Example",
+          "translatedBaseText": null
+         },
+         "title": {
+          "transformedLabel": "Example",
+          "translatedBaseText": "Example"
+         }
+        },
+        "sectionItems": {
+         "items": [
+          {
+           "content": {
+            "__typename": "PlaylistResponseWrapper",
+            "data": {
+             "__typename": "Playlist",
+             "attributes": [
+              {
+               "key": "Example",
+               "value": "Example"
+              },
+              {
+               "key": "Example",
+               "value": "Example"
+              },
+              {
+               "key": "Example",
+               "value": "Example"
+              }
+             ],
+             "content": {
+              "__typename": "PlaylistItemsPage",
+              "totalCount": 50
+             },
+             "format": "Example",
+             "images": {
+              "items": [
+               {
+                "extractedColors": {
+                 "colorDark": {
+                  "hex": null,
+                  "isFallback": null
+                 }
+                },
+                "sources": [
+                 {
+                  "height": null,
+                  "url": null,
+                  "width": null
+                 }
+                ]
+               }
+              ]
+             },
+             "name": "Example",
+             "ownerV2": {
+              "data": {
+               "__typename": "User",
+               "name": "Example",
+               "uri": "spotify:user:example000000000000001"
+              }
+             },
+             "uri": "spotify:playlist:playlist00000000000001"
+            }
+           },
+           "data": null,
+           "uri": "spotify:playlist:playlist00000000000001"
+          },
+          {
+           "content": {
+            "__typename": "PlaylistResponseWrapper",
+            "data": {
+             "__typename": "Playlist",
+             "attributes": [
+              {
+               "key": "Example",
+               "value": "Example"
+              },
+              {
+               "key": "Example",
+               "value": "Example"
+              },
+              {
+               "key": "Example",
+               "value": "Example"
+              }
+             ],
+             "content": {
+              "__typename": "PlaylistItemsPage",
+              "totalCount": 50
+             },
+             "format": "Example",
+             "images": {
+              "items": [
+               {
+                "extractedColors": {
+                 "colorDark": {
+                  "hex": null,
+                  "isFallback": null
+                 }
+                },
+                "sources": [
+                 {
+                  "height": null,
+                  "url": null,
+                  "width": null
+                 }
+                ]
+               }
+              ]
+             },
+             "name": "Example",
+             "ownerV2": {
+              "data": {
+               "__typename": "User",
+               "name": "Example",
+               "uri": "spotify:user:example000000000000001"
+              }
+             },
+             "uri": "spotify:playlist:playlist00000000000001"
+            }
+           },
+           "data": null,
+           "uri": "spotify:playlist:playlist00000000000001"
+          },
+          {
+           "content": {
+            "__typename": "PlaylistResponseWrapper",
+            "data": {
+             "__typename": "Playlist",
+             "attributes": [
+              {
+               "key": "Example",
+               "value": "Example"
+              },
+              {
+               "key": "Example",
+               "value": "Example"
+              },
+              {
+               "key": "Example",
+               "value": "Example"
+              }
+             ],
+             "content": {
+              "__typename": "PlaylistItemsPage",
+              "totalCount": 50
+             },
+             "format": "Example",
+             "images": {
+              "items": [
+               {
+                "extractedColors": {
+                 "colorDark": {
+                  "hex": null,
+                  "isFallback": null
+                 }
+                },
+                "sources": [
+                 {
+                  "height": null,
+                  "url": null,
+                  "width": null
+                 }
+                ]
+               }
+              ]
+             },
+             "name": "Example",
+             "ownerV2": {
+              "data": {
+               "__typename": "User",
+               "name": "Example",
+               "uri": "spotify:user:example000000000000001"
+              }
+             },
+             "uri": "spotify:playlist:playlist00000000000001"
+            }
+           },
+           "data": null,
+           "uri": "spotify:playlist:playlist00000000000001"
+          }
+         ],
+         "pagingInfo": {
+          "nextOffset": 10
+         },
+         "totalCount": 13
+        },
+        "uri": "spotify:section:example000000000000001"
+       }
+      ],
+      "totalCount": 31
+     },
+     "uri": "spotify:page:example000000000000001"
+    },
+    "homeChips": [
+     {
+      "highlightColor": null,
+      "highlightScheme": null,
+      "id": "Example",
+      "label": {
+       "transformedLabel": "Example",
+       "translatedBaseText": "Example"
+      },
+      "subChips": [
+       {
+        "id": "Example",
+        "label": {
+         "transformedLabel": "Example",
+         "translatedBaseText": "Example"
+        }
+       }
+      ]
+     },
+     {
+      "highlightColor": null,
+      "highlightScheme": null,
+      "id": "Example",
+      "label": {
+       "transformedLabel": "Example",
+       "translatedBaseText": "Example"
+      },
+      "subChips": [
+       {
+        "id": "Example",
+        "label": {
+         "transformedLabel": "Example",
+         "translatedBaseText": "Example"
+        }
+       }
+      ]
+     },
+     {
+      "highlightColor": null,
+      "highlightScheme": null,
+      "id": "Example",
+      "label": {
+       "transformedLabel": "Example",
+       "translatedBaseText": "Example"
+      },
+      "subChips": []
+     }
+    ]
+   }
+  }
+ },
+ "section": {
+  "data": {
+   "homeSections": {
+    "__typename": "HomeSectionCollection",
+    "sections": [
+     {
+      "__typename": "HomeSection",
+      "data": {
+       "__typename": "HomeGenericSectionData",
+       "headerEntity": {
+        "__typename": "UnknownType"
+       },
+       "subtitle": {
+        "transformedLabel": "Example",
+        "translatedBaseText": null
+       },
+       "title": {
+        "transformedLabel": "Example",
+        "translatedBaseText": "Example"
+       }
+      },
+      "sectionItems": {
+       "items": [
+        {
+         "content": {
+          "__typename": "PlaylistResponseWrapper",
+          "data": {
+           "__typename": "Playlist",
+           "attributes": [
+            {
+             "key": "Example",
+             "value": "Example"
+            },
+            {
+             "key": "Example",
+             "value": "Example"
+            },
+            {
+             "key": "Example",
+             "value": "Example"
+            }
+           ],
+           "content": {
+            "__typename": "PlaylistItemsPage",
+            "totalCount": 50
+           },
+           "format": "Example",
+           "images": {
+            "items": [
+             {
+              "extractedColors": {
+               "colorDark": {
+                "hex": "#118855",
+                "isFallback": false
+               }
+              },
+              "sources": [
+               {
+                "height": null,
+                "url": "https://i.scdn.co/image/example",
+                "width": null
+               }
+              ]
+             }
+            ]
+           },
+           "name": "Example",
+           "ownerV2": {
+            "data": {
+             "__typename": "User",
+             "name": "Example",
+             "uri": "spotify:user:example000000000000001"
+            }
+           },
+           "uri": "spotify:playlist:playlist00000000000001"
+          }
+         },
+         "data": null,
+         "uri": "spotify:playlist:playlist00000000000001"
+        },
+        {
+         "content": {
+          "__typename": "AlbumResponseWrapper",
+          "data": {
+           "__typename": "Album",
+           "artists": {
+            "items": [
+             {
+              "profile": {
+               "name": "Example"
+              },
+              "uri": "spotify:artist:artist0000000000000001"
+             }
+            ]
+           },
+           "coverArt": {
+            "extractedColors": {
+             "colorDark": {
+              "hex": "#118855",
+              "isFallback": false
+             }
+            },
+            "sources": [
+             {
+              "height": 300,
+              "url": "https://i.scdn.co/image/example",
+              "width": 300
+             },
+             {
+              "height": 64,
+              "url": "https://i.scdn.co/image/example",
+              "width": 64
+             },
+             {
+              "height": 640,
+              "url": "https://i.scdn.co/image/example",
+              "width": 640
+             }
+            ]
+           },
+           "isPreRelease": false,
+           "name": "Example",
+           "playability": {
+            "playable": true,
+            "reason": "Example"
+           },
+           "preReleaseEndDateTime": null,
+           "albumType": "Example",
+           "uri": "spotify:album:album00000000000000001"
+          }
+         },
+         "data": null,
+         "uri": "spotify:album:album00000000000000001"
+        },
+        {
+         "content": {
+          "__typename": "PlaylistResponseWrapper",
+          "data": {
+           "__typename": "Playlist",
+           "attributes": [
+            {
+             "key": "Example",
+             "value": "Example"
+            },
+            {
+             "key": "Example",
+             "value": "Example"
+            },
+            {
+             "key": "Example",
+             "value": "Example"
+            }
+           ],
+           "content": {
+            "__typename": "PlaylistItemsPage",
+            "totalCount": 50
+           },
+           "format": "Example",
+           "images": {
+            "items": [
+             {
+              "extractedColors": {
+               "colorDark": {
+                "hex": "#118855",
+                "isFallback": false
+               }
+              },
+              "sources": [
+               {
+                "height": null,
+                "url": "https://i.scdn.co/image/example",
+                "width": null
+               }
+              ]
+             }
+            ]
+           },
+           "name": "Example",
+           "ownerV2": {
+            "data": {
+             "__typename": "User",
+             "name": "Example",
+             "uri": "spotify:user:example000000000000001"
+            }
+           },
+           "uri": "spotify:playlist:playlist00000000000001"
+          }
+         },
+         "data": null,
+         "uri": "spotify:playlist:playlist00000000000001"
+        }
+       ],
+       "pagingInfo": {
+        "nextOffset": null
+       },
+       "totalCount": 14
+      },
+      "uri": "spotify:section:example000000000000001"
+     }
+    ]
+   }
+  }
+ }
+}

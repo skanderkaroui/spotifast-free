@@ -123,6 +123,7 @@ pub enum Page {
     /// The songs of the latest releases from followed artists.
     NewReleases,
     Search,
+    Discover(crate::discovery::View),
     LikedSongs,
     Albums,
     Artists,
@@ -147,6 +148,10 @@ impl Page {
             Page::TopSongs => "top-songs".into(),
             Page::NewReleases => "new-releases".into(),
             Page::Search => "search".into(),
+            Page::Discover(view) => format!(
+                "discovery:{}",
+                serde_json::to_string(view).unwrap_or_default()
+            ),
             Page::LikedSongs => "liked".into(),
             Page::Albums => "albums".into(),
             Page::Artists => "artists".into(),
@@ -179,6 +184,7 @@ impl Page {
             other => {
                 let (kind, id) = other.split_once(':')?;
                 match kind {
+                    "discovery" => Page::Discover(serde_json::from_str(id).ok()?),
                     "playlist" => Page::Playlist(id.into()),
                     "album" => Page::Album(id.into()),
                     "artist" => Page::Artist(id.into()),
@@ -1541,6 +1547,7 @@ pub enum Action {
     EndSearchRun,
     ForgetSearch(String),
     SetSearchFilter(SearchFilter),
+    ReadDiscovery(crate::discovery::View, u32),
     SetTopPeriod(TopPeriod),
     FocusSearch,
     LoadMore(Page),

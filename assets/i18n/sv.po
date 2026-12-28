@@ -4485,3 +4485,39 @@ msgstr ""
 
 #~ msgid "min"
 #~ msgstr "min"
+
+msgid "Listening history"
+msgstr "Lyssningshistorik"
+
+msgid "What’s New"
+msgstr "Nyheter"
+
+msgid "Profiles"
+msgstr "Profiler"
+
+msgid "Genres & Moods"
+msgstr "Genrer och stämningar"
+
+msgid "Podcasts & Shows"
+msgstr "Poddar och program"
+
+msgid "Audiobooks"
+msgstr "Ljudböcker"
+
+msgid "Authors"
+msgstr "Författare"
+
+msgid "Music"
+msgstr "Musik"
+
+msgid "Podcast & Shows"
+msgstr "Poddar och program"
+
+msgid "Show all"
+msgstr "Visa alla"
+
+msgid "No new releases from the creators you follow."
+msgstr "Inga nya släpp från de kreatörer du följer."
+
+msgid "No results"
+msgstr "Inga resultat"

@@ -13,6 +13,36 @@ use crate::theme::{self, Icon};
 use super::widgets::{self, TrackRow};
 
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
+    if let Some(view) = app.discovery_page(&Page::Home) {
+        if ui
+            .button(gettext(app.locale, "What’s New").as_ref())
+            .clicked()
+        {
+            app.actions.push(Action::Open(Page::NewReleases));
+        }
+        if ui
+            .button(gettext(app.locale, "Listening history").as_ref())
+            .clicked()
+        {
+            app.actions.push(Action::Open(Page::Discover(
+                crate::discovery::View::Timeline,
+            )));
+        }
+        super::discovery::show(app, ui, view.clone());
+        if !app.network_reachable && app.discovery.visible(&view).is_none() {
+            if app.home.recently_played.get().is_some() {
+                quick_access(app, ui);
+                recently_played(app, ui);
+            }
+            if app.home.new_releases.get().is_some() {
+                new_releases(app, ui);
+            }
+            if app.home.made_for_you.get().is_some() {
+                made_for_you(app, ui);
+            }
+        }
+        return;
+    }
     let palette = app.palette;
     if !app.network_reachable {
         let space = ((ui.available_height() - 160.0) / 2.0).max(48.0);
@@ -190,8 +220,53 @@ fn quick_access_tiles(app: &App) -> Vec<Tile> {
 }
 
 fn quick_access(app: &mut App, ui: &mut egui::Ui) {
-    let palette = app.palette;
     let tiles = quick_access_tiles(app);
+    draw_quick_access(app, ui, &tiles);
+}
+
+/// The Free Home response supplies its own ordering. Fall back to ordinary cards for unknown entity types.
+pub(super) fn web_quick_access(
+    app: &mut App,
+    ui: &mut egui::Ui,
+    cards: &[crate::discovery::Card],
+) -> bool {
+    let tiles: Option<Vec<_>> = cards
+        .iter()
+        .map(|c| {
+            if !matches!(
+                c.kind.as_str(),
+                "Track" | "Artist" | "Album" | "Playlist" | "Podcast"
+            ) {
+                return None;
+            }
+            let song = match c.item.as_deref() {
+                Some(PlayableItem::Track(t)) => Some(t.clone()),
+                _ => None,
+            };
+            let page = Page::from_uri(&c.uri).or_else(|| {
+                song.as_ref()?
+                    .album
+                    .as_ref()
+                    .map(|a| Page::Album(a.id.clone()))
+            })?;
+            Some(Tile {
+                image: c.image.clone(),
+                name: c.title.clone(),
+                page,
+                uri: Some(c.uri.clone()),
+                liked: false,
+                owned_playlist: None,
+                song,
+            })
+        })
+        .collect();
+    let Some(tiles) = tiles else { return false };
+    draw_quick_access(app, ui, &tiles);
+    true
+}
+
+fn draw_quick_access(app: &mut App, ui: &mut egui::Ui, tiles: &[Tile]) {
+    let palette = app.palette;
     let available = ui.available_width();
     let columns = ((available / 300.0).floor() as usize).clamp(2, 4);
     let gap = 10.0;

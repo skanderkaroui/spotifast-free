@@ -16,8 +16,11 @@ pub mod credentials;
 #[cfg(any(test, feature = "demo"))]
 pub mod demo;
 pub mod device_history;
+pub mod discovery;
 pub mod emoji;
 pub mod eq;
+#[cfg(free_helper)]
+pub mod free_discovery;
 #[cfg(free_helper)]
 pub mod free_home;
 #[cfg(free_helper)]

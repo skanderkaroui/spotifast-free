@@ -1,0 +1,14 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "data": {
+  "whatsNewFeedItems": {
+   "items": [],
+   "pagingInfo": {
+    "limit": 0,
+    "nextOffset": null,
+    "offset": 0
+   },
+   "totalCount": 0
+  }
+ }
+}

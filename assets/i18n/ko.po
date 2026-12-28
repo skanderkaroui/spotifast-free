@@ -4439,3 +4439,39 @@ msgstr ""
 
 #~ msgid "min"
 #~ msgstr "분"
+
+msgid "Listening history"
+msgstr "청취 기록"
+
+msgid "What’s New"
+msgstr "새로운 소식"
+
+msgid "Profiles"
+msgstr "프로필"
+
+msgid "Genres & Moods"
+msgstr "장르 및 분위기"
+
+msgid "Podcasts & Shows"
+msgstr "팟캐스트 및 프로그램"
+
+msgid "Audiobooks"
+msgstr "오디오북"
+
+msgid "Authors"
+msgstr "저자"
+
+msgid "Music"
+msgstr "음악"
+
+msgid "Podcast & Shows"
+msgstr "팟캐스트 및 프로그램"
+
+msgid "Show all"
+msgstr "모두 보기"
+
+msgid "No new releases from the creators you follow."
+msgstr "팔로우하는 크리에이터의 새 작품이 없습니다."
+
+msgid "No results"
+msgstr "검색 결과 없음"

@@ -1429,6 +1429,13 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 app.demo_hold_play();
             }
             // The sign-in card and the card while the session connects.
+            #[cfg(free_helper)]
+            "free-discovery-search"
+            | "free-discovery-browse"
+            | "free-discovery-genre"
+            | "free-discovery-home"
+            | "free-discovery-recents"
+            | "free-discovery-feed" => crate::free_discovery::demo_page(app, surface),
             "signed-out" => {
                 app.auth = AuthStatus::SignedOut;
                 app.user = None;
@@ -2599,6 +2606,95 @@ mod tests {
             pressed: true,
             repeat: false,
             modifiers,
+        }
+    }
+
+    #[cfg(all(free_helper, feature = "demo"))]
+    #[test]
+    fn browse_categories_wrap_inside_the_window_with_the_sidebar_open() {
+        use egui::accesskit::Role;
+        let (ctx, mut app) = accessible_app("browse-tiles");
+        apply_flags(
+            &mut app,
+            None,
+            Some("free-discovery-browse,library-list-narrow"),
+        );
+        for width in [860.0, 1240.0] {
+            let mut frame = || {
+                let mut out = ctx.run_ui(
+                    egui::RawInput {
+                        screen_rect: Some(egui::Rect::from_min_size(
+                            egui::Pos2::ZERO,
+                            egui::vec2(width, 640.0),
+                        )),
+                        ..Default::default()
+                    },
+                    |ui| app.frame_ui(ui),
+                );
+                out.textures_delta.clear();
+                out.platform_output.accesskit_update.unwrap()
+            };
+            frame();
+            let tree = frame();
+            let tile = |label| {
+                let id = accessible_node(&tree, label, Role::Button);
+                tree.nodes
+                    .iter()
+                    .find(|(key, _)| *key == id)
+                    .unwrap()
+                    .1
+                    .bounds()
+                    .unwrap()
+            };
+            let last = tile("Live Events");
+            assert!(last.x1 <= f64::from(width), "{last:?}");
+            assert_eq!(last.y0 > tile("Music").y0, width == 860.0);
+        }
+        app.backend.shutdown();
+    }
+
+    #[cfg(all(free_helper, feature = "demo"))]
+    #[test]
+    fn discovery_links_stay_reachable_beside_long_titles() {
+        use crate::discovery::View;
+        use egui::accesskit::{Action, Role};
+
+        for (surface, label) in [
+            ("free-discovery-browse", "Recent searches"),
+            ("free-discovery-home", "Show all"),
+        ] {
+            let (ctx, mut app) = accessible_app(surface);
+            apply_flags(&mut app, None, Some(surface));
+            let sheet = Arc::make_mut(app.discovery.sheet.as_mut().unwrap());
+            let section = sheet
+                .sections
+                .iter_mut()
+                .find(|s| !s.cards.is_empty() && !s.title.is_empty())
+                .unwrap();
+            section.title = "A very long shelf title ".repeat(30);
+            let target = section.more.clone().unwrap_or(View::RecentSearches);
+            accessible_frame(&ctx, &mut app, vec![]);
+            let tree = accessible_frame(&ctx, &mut app, vec![]);
+            let link = accessible_node(&tree, label, Role::Link);
+            let bounds = tree
+                .nodes
+                .iter()
+                .find(|(id, _)| *id == link)
+                .unwrap()
+                .1
+                .bounds()
+                .unwrap();
+            assert!(
+                bounds.x0 > 640.0 && bounds.x1 <= 1280.0,
+                "{label}: {bounds:?}"
+            );
+            accessible_frame(
+                &ctx,
+                &mut app,
+                vec![accessible_action(link, Action::Click, None)],
+            );
+            assert_eq!(app.page(), &Page::Discover(target));
+            app.backend.shutdown();
         }
     }
 
@@ -5622,11 +5718,18 @@ mod tests {
             );
         }
         app.demo_windows_controls = true;
-        for _ in 0..4 {
-            accessible_frame(&ctx, &mut app, vec![]);
-        }
+        // The skin list can arrive between lookup and click, inserting a
+        // grid above the switch and changing its automatic AccessKit ID.
+        ctx.data_mut(|data| {
+            data.insert_temp(
+                egui::Id::unique("settings-filter"),
+                "Show in taskbar".to_string(),
+            )
+        });
+        accessible_frame(&ctx, &mut app, vec![]);
         let tree = accessible_frame(&ctx, &mut app, vec![]);
         let control = accessible_node(&tree, "Show the mini player in taskbar", Role::CheckBox);
+        assert!(app.settings.winamp_show_taskbar);
         accessible_frame(
             &ctx,
             &mut app,

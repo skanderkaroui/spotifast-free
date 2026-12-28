@@ -36,6 +36,10 @@ The interface includes complete
 
 ![Spotifast Free's Home with the playlist library, recommendations, queue, and player visible](docs/screenshot.png)
 
+On Free, open **Search** before typing to browse genres and moods or revisit recent searches from Spotify. Search results follow the web player’s order and filters, including profiles, audiobooks and authors. Podcasts and episodes have separate **Show all** lists.
+
+**Home** has the web player’s Music, Podcasts and Audiobooks filters. Open **Show all** on a Home or genre shelf to see more. **Listening history** groups plays by day and lets you expand listening sessions. **What’s New** lists new music and podcast episodes from creators you follow. Refresh the current discovery page with `Cmd+R` on macOS or `F5`.
+
 ## Spotify Free
 
 On a Free account, Spotifast Free starts a helper that loads

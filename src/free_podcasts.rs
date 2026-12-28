@@ -126,7 +126,7 @@ pub fn subscriber_only(data: &Value) -> Option<bool> {
 
 /// An episode as the web player describes it. Its place is Spotify's own
 /// (`playedState`): started, finished, or not begun.
-fn episode_data(data: &Value) -> Option<Episode> {
+pub(crate) fn episode_data(data: &Value) -> Option<Episode> {
     let uri = str_at(data, "/uri")?.to_owned();
     if !uri.starts_with("spotify:episode:") {
         return None;

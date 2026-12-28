@@ -4509,3 +4509,39 @@ msgstr ""
 
 #~ msgid "min"
 #~ msgstr "dk"
+
+msgid "Listening history"
+msgstr "Dinleme geçmişi"
+
+msgid "What’s New"
+msgstr "Yenilikler"
+
+msgid "Profiles"
+msgstr "Profiller"
+
+msgid "Genres & Moods"
+msgstr "Türler ve ruh hâlleri"
+
+msgid "Podcasts & Shows"
+msgstr "Podcast’ler ve programlar"
+
+msgid "Audiobooks"
+msgstr "Sesli kitaplar"
+
+msgid "Authors"
+msgstr "Yazarlar"
+
+msgid "Music"
+msgstr "Müzik"
+
+msgid "Podcast & Shows"
+msgstr "Podcast’ler ve programlar"
+
+msgid "Show all"
+msgstr "Tümünü göster"
+
+msgid "No new releases from the creators you follow."
+msgstr "Takip ettiğin içerik üreticilerinden yeni bir yayın yok."
+
+msgid "No results"
+msgstr "Sonuç bulunamadı"
