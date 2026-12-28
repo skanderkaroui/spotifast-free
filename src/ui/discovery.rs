@@ -71,6 +71,32 @@ fn browse_tile(app: &mut App, ui: &mut egui::Ui, c: &Card) {
         );
     }
 }
+fn entity_row(app: &mut App, ui: &mut egui::Ui, c: &Card) {
+    ui.horizontal(|ui| {
+        let (cover, _) = ui.allocate_exact_size(egui::Vec2::splat(36.), egui::Sense::hover());
+        widgets::paint_cover(
+            ui,
+            &app.palette,
+            c.image.as_deref(),
+            cover,
+            4.,
+            theme::Icon::Music,
+            Some(app.backend.art()),
+        );
+        ui.vertical(|ui| {
+            let row = ui.link(&c.title);
+            if row.clicked()
+                && let Some(action) = card_action(c)
+            {
+                app.actions.push(action);
+            }
+            card_menu(app, ui, c, &row);
+            if !c.subtitle.is_empty() {
+                ui.small(&c.subtitle);
+            }
+        });
+    });
+}
 fn show_card(app: &mut App, ui: &mut egui::Ui, c: &Card) {
     let playable = matches!(
         c.kind.as_str(),
@@ -100,12 +126,15 @@ fn show_card(app: &mut App, ui: &mut egui::Ui, c: &Card) {
     {
         app.actions.push(a)
     }
+    card_menu(app, ui, c, &r.response);
+}
+fn card_menu(app: &mut App, ui: &mut egui::Ui, c: &Card, response: &egui::Response) {
     fastframe_ui::Menu::new()
         .id(ui.make_persistent_id(("discovery-card", &c.uri)))
-        .show_context(&r.response, |ui| {
+        .show_context(response, |ui| {
             if let Some(item) = c.item.as_deref() {
                 widgets::item_menu(ui, app, item, None, None)
-            } else if playable {
+            } else if matches!(c.kind.as_str(), "Album" | "Playlist" | "Artist" | "Podcast") {
                 widgets::context_menu_items(ui, app, &c.uri, &c.title, None)
             } else if widgets::menu_item(ui, &app.palette, None, &gettext(app.locale, "Copy link"))
             {
@@ -214,7 +243,11 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
             } else {
                 section.title.clone()
             };
-            if matches!(view, View::Home(_) | View::Genre(_)) && !title.is_empty() {
+            if matches!(
+                view,
+                View::Home(_) | View::Genre(_) | View::Search(_, Kind::All)
+            ) && !title.is_empty()
+            {
                 let key = format!("discovery-shelf-{index}");
                 ui.horizontal(|ui| {
                     theme::section_title(ui, &palette, &title);
@@ -268,6 +301,12 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
                             ui.small(&c.subtitle);
                         }
                     });
+                }
+                continue;
+            }
+            if matches!(view, View::Search(_, Kind::All | Kind::Songs)) {
+                for (i, c) in section.cards.iter().enumerate() {
+                    ui.push_id((index, i), |ui| entity_row(app, ui, c));
                 }
                 continue;
             }
