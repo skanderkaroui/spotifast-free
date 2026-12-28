@@ -1164,3 +1164,8 @@ The helper checks a complete `playlist/v2/user/…/rootlist` and its revision
 before sending one delta to `rootlist/changes`, then reads back the tree.
 Deleting removes only the two folder markers by key. Playlists and nested
 folders stay in place. No playlist removal range is sent.
+
+The sidebar's **Spotify** shelf sends the selected filters, sort, search text
+and current folder to `libraryV3`. Its chips and sort choices come from the
+answer. **Load more** continues at the raw offset, in pages of 50. The
+ordinary shelves retain their local sorting, list and grid choices.

@@ -17528,6 +17528,10 @@ impl App {
                     self.mark_settings_dirty();
                 }
             }
+            Action::SetLibraryCompact(compact) => {
+                self.settings.sidebar_compact = compact;
+                self.mark_settings_dirty();
+            }
             Action::SetLibraryGrid(grid) => {
                 self.settings.sidebar_grid = grid;
                 self.mark_settings_dirty();

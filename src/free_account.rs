@@ -6,6 +6,7 @@ use std::collections::HashSet;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Request {
     Pins,
+    Library(crate::free_library::Query),
     Pin(String, bool),
     Folder(crate::free_folders::Edit),
 }
@@ -13,6 +14,7 @@ pub enum Request {
 #[derive(Debug)]
 pub enum Reply {
     Pins(Pins),
+    Library(Box<crate::free_library::Results>),
     Changed,
     PinLimit,
 }
@@ -26,6 +28,7 @@ pub struct Pins {
 #[derive(Default)]
 pub struct State {
     pub pins: Pins,
+    pub library: crate::free_library::Browser,
     pub previous_tree: Option<Vec<crate::player::RootlistEntry>>,
     pub requested: bool,
     pub pins_failed: bool,
@@ -50,6 +53,11 @@ impl App {
         };
         let state = &mut self.web_account;
         match &request {
+            Request::Library(q) => {
+                if !state.library.begin(q) {
+                    return;
+                }
+            }
             Request::Folder(edit) => {
                 if state.previous_tree.is_some() {
                     return;
@@ -86,7 +94,27 @@ impl App {
         }
         let state = &mut self.web_account;
         match request {
+            Request::Library(q) => {
+                let page = if let Ok(Reply::Library(page)) = result {
+                    Some(*page)
+                } else {
+                    None
+                };
+                if q == state.library.query
+                    && let Some(page) = &page
+                {
+                    for r in &page.rows {
+                        if r.pinnable {
+                            state.pins.allowed.insert(r.uri.clone());
+                        } else {
+                            state.pins.allowed.remove(&r.uri);
+                        }
+                    }
+                }
+                state.library.finish(&q, page);
+            }
             Request::Folder(_) => {
+                state.library.loaded = false;
                 if let Some(previous) = state.previous_tree.take()
                     && result.is_err()
                 {
@@ -150,14 +178,8 @@ mod wire {
     fn query(request: &Request, account: &str) -> Value {
         match request {
             Request::Folder(_) => unreachable!("folder requests require a fresh revision"),
-            Request::Pins => persisted(
-                "libraryV3",
-                "83c39c86ce0bd2f045ba068154ef1bf7a75483951fa1c7f1bf28a77b9540f38c",
-                json!({
-                    "filters":[],"order":null,"textFilter":"","features":["LIKED_SONGS","YOUR_EPISODES_V2","PRERELEASES","PRERELEASES_V2","CLIPS","EVENTS"],
-                    "limit":50,"offset":0,"flatten":false,"expandedFolders":[],"folderUri":null,"includeFoldersWhenFlattening":true
-                }),
-            ),
+            Request::Pins => crate::free_library::query(&Default::default()),
+            Request::Library(q) => crate::free_library::query(q),
             Request::Pin(key, pin) => {
                 let uri = if key == LIKED_SONGS_KEY {
                     crate::link::liked_songs_uri(account)
@@ -183,6 +205,9 @@ mod wire {
             return Err(failed());
         }
         match request {
+            Request::Library(q) => crate::free_library::parse(v, q)
+                .map(Box::new)
+                .map(Reply::Library),
             Request::Folder(_) => Err(failed()),
             Request::Pins => {
                 let mut pins = Pins::default();

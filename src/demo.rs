@@ -1363,6 +1363,25 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                     }
                 }
             }
+            #[cfg(free_helper)]
+            "free-library" => {
+                if let Some(user) = &mut app.user {
+                    user.product = Some("free".into());
+                }
+                app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+                app.settings.sidebar_width = 380.0;
+                app.settings.art_expanded = false;
+                app.web_account.requested = true;
+                app.web_account.library.loaded = true;
+                let v = serde_json::from_str(include_str!("testdata/free/account-library.json"))
+                    .unwrap();
+                app.web_account.library.results =
+                    crate::free_library::parse(&v, &Default::default()).unwrap();
+                app.web_account
+                    .pins
+                    .keys
+                    .push(crate::settings::LIKED_SONGS_KEY.into());
+            }
             "library-list"
             | "library-list-narrow"
             | "library-list-wide"
