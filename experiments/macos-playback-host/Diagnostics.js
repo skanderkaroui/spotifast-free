@@ -378,11 +378,15 @@
     return response.ok ? response.json() : null;
   };
   let lastState = '';
+  // A slow poll must not replace a newer snapshot or a confirmed handoff.
+  let nextRead = 0;
+  let appliedRead = 0;
   const readState = async () => {
     if (!connect.auth || !connect.prefix) return;
-    const response = await pageFetch(`${base()}/cluster`, { headers: headers() });
-    if (!response.ok) return;
-    const cluster = await response.json();
+    const read = ++nextRead;
+    const cluster = await readCluster();
+    if (!cluster || read <= appliedRead) return;
+    appliedRead = read;
     connect.device = connect.device
       ?? Object.keys(cluster.devices ?? {}).find((id) => id.startsWith(connect.prefix)) ?? null;
     if (!connect.device) return;
@@ -448,6 +452,7 @@
     const durationMs = Number(player.duration);
     const at = Number(player.position_as_of_timestamp);
     const elapsed = player.is_paused ? 0 : (await serverNow()) - Number(player.timestamp);
+    if (read !== appliedRead) return;
     if (durationMs > 0 && Number.isFinite(at)) {
       const positionMs = Math.max(0, Math.min(durationMs, at + (Number.isFinite(elapsed) ? elapsed * (player.playback_speed || 1) : 0)));
       post('progress', { positionMs: Math.round(positionMs), durationMs });
@@ -565,6 +570,7 @@
         // answers 200 and never takes the song.
         if (!moved) throw Object.assign(new Error('not taken'), { notTaken: true, status: 504 });
       }
+      appliedRead = ++nextRead;
       connect.target = wanted === connect.device ? null : wanted;
       lastState = '';
       return 200;
