@@ -102,14 +102,21 @@ fn show_card(app: &mut App, ui: &mut egui::Ui, c: &Card) {
         c.kind.as_str(),
         "Track" | "Album" | "Artist" | "Playlist" | "Podcast"
     );
+    let current = if c.kind == "Track" {
+        app.now_playing().is_some_and(|now| now.uri == c.uri)
+    } else {
+        playable && app.playing_context_uri().as_deref() == Some(c.uri.as_str())
+    };
     let cover = widgets::CardCover {
         circular: matches!(c.kind.as_str(), "Artist" | "User" | "AuthorV2"),
         playable,
-        playing: false,
+        playing: current && app.believed_playing(),
     };
     let r = widgets::card(ui, app, c.image.as_deref(), &c.title, &c.subtitle, cover);
     if r.play {
-        if c.kind == "Track" {
+        if current {
+            app.actions.push(Action::TogglePlay);
+        } else if c.kind == "Track" {
             app.actions.push(Action::PlayUris {
                 uris: vec![c.uri.clone()],
                 index: 0,
