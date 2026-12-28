@@ -2712,7 +2712,7 @@ impl App {
         {
             return Some(intent.uri.clone());
         }
-        self.now_playing().map(|now| now.uri)
+        self.now_playing_ref().map(|now| now.uri.clone())
     }
 
     /// Whether a row holding `uri` may show as the current song. A song
@@ -2911,7 +2911,7 @@ impl App {
         {
             return playing;
         }
-        self.now_playing().is_some_and(|now| now.playing)
+        self.now_playing_ref().is_some_and(|now| now.playing)
     }
 
     pub fn playing_context_shuffle(&self) -> bool {
@@ -2975,6 +2975,15 @@ impl App {
         self.requested_track_preview()
             .or_else(|| self.now_playing_live())
             .or_else(|| self.resume_preview())
+    }
+
+    /// [`now_playing`](Self::now_playing) without a copy while a frame is
+    /// drawn. Rows ask on every frame.
+    fn now_playing_ref(&self) -> Option<Cow<'_, NowPlaying>> {
+        match &self.frame_now {
+            Some(now) => Some(Cow::Borrowed(now)),
+            None => self.now_playing().map(Cow::Owned),
+        }
     }
 
     fn refresh_frame_now(&mut self) {
