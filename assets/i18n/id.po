@@ -4667,3 +4667,33 @@ msgstr "Cari lainnya"
 
 msgid "Couldn't copy the playlist. Try again."
 msgstr "Tidak dapat menyalin playlist. Coba lagi."
+
+msgid "Unpin another item first."
+msgstr "Lepas sematan item lain dulu."
+
+msgid "Spotify couldn't save this change."
+msgstr "Spotify tidak dapat menyimpan perubahan ini."
+
+msgid "Create folder"
+msgstr "Buat folder"
+
+msgid "Move to folder"
+msgstr "Pindahkan ke folder"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "Semua playlist dan subfolder akan dipertahankan."
+
+msgid "Profile privacy"
+msgstr "Privasi profil"
+
+msgid "Show followers and following on my profile"
+msgstr "Tampilkan pengikut dan yang diikuti di profil saya"
+
+msgid "Show published playlists on my profile"
+msgstr "Tampilkan playlist yang dipublikasikan di profil saya"
+
+msgid "Exclude from your taste profile"
+msgstr "Kecualikan dari profil seleramu"
+
+msgid "Include in your taste profile"
+msgstr "Sertakan dalam profil seleramu"

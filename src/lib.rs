@@ -20,12 +20,15 @@ pub mod discovery;
 pub mod emoji;
 pub mod eq;
 pub mod free_access;
+pub mod free_account;
 pub mod free_artist;
 pub mod free_books;
+pub mod free_controls;
 pub mod free_credits;
 pub mod free_curation;
 #[cfg(free_helper)]
 pub mod free_discovery;
+pub mod free_folders;
 #[cfg(free_helper)]
 pub mod free_home;
 #[cfg(free_helper)]
@@ -38,6 +41,7 @@ pub mod free_playlist_copy;
 pub mod free_playlist_edits;
 #[cfg(free_helper)]
 pub mod free_podcasts;
+pub mod free_privacy;
 pub mod free_profiles;
 #[cfg(free_helper)]
 pub mod free_reads;
@@ -45,6 +49,7 @@ pub mod free_reads;
 mod free_recommendations;
 #[cfg(free_helper)]
 mod free_releases;
+pub mod free_taste;
 pub mod history;
 pub mod http;
 #[cfg(target_os = "linux")]

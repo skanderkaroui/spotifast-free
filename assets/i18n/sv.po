@@ -4697,3 +4697,33 @@ msgstr "Hitta mer"
 
 msgid "Couldn't copy the playlist. Try again."
 msgstr "Det gick inte att kopiera spellistan. Försök igen."
+
+msgid "Unpin another item first."
+msgstr "Lossa ett annat objekt först."
+
+msgid "Spotify couldn't save this change."
+msgstr "Spotify kunde inte spara ändringen."
+
+msgid "Create folder"
+msgstr "Skapa mapp"
+
+msgid "Move to folder"
+msgstr "Flytta till mapp"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "Alla spellistor och undermappar behålls."
+
+msgid "Profile privacy"
+msgstr "Profilsekretess"
+
+msgid "Show followers and following on my profile"
+msgstr "Visa följare och vilka jag följer i min profil"
+
+msgid "Show published playlists on my profile"
+msgstr "Visa publicerade spellistor i min profil"
+
+msgid "Exclude from your taste profile"
+msgstr "Uteslut från din smakprofil"
+
+msgid "Include in your taste profile"
+msgstr "Inkludera i din smakprofil"

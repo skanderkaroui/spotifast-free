@@ -4556,3 +4556,33 @@ msgstr "查找更多"
 
 msgid "Couldn't copy the playlist. Try again."
 msgstr "无法复制歌单，请重试。"
+
+msgid "Unpin another item first."
+msgstr "请先取消置顶其他项目。"
+
+msgid "Spotify couldn't save this change."
+msgstr "Spotify 无法保存此更改。"
+
+msgid "Create folder"
+msgstr "创建文件夹"
+
+msgid "Move to folder"
+msgstr "移至文件夹"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "所有歌单和子文件夹都将保留。"
+
+msgid "Profile privacy"
+msgstr "个人资料隐私"
+
+msgid "Show followers and following on my profile"
+msgstr "在个人资料中显示粉丝和关注列表"
+
+msgid "Show published playlists on my profile"
+msgstr "在个人资料中显示已发布的歌单"
+
+msgid "Exclude from your taste profile"
+msgstr "从品味档案中排除"
+
+msgid "Include in your taste profile"
+msgstr "包含在品味档案中"

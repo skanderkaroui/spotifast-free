@@ -1155,3 +1155,38 @@ selected URIs absent from that answer, in selection order at the requested
 position. Before adding, it also excludes songs now known to be present,
 including songs added while this confirmation was waiting. If every selected
 song already exists, it sends no write.
+
+## Free account library
+
+The Free sidebar reads pins and pin permissions from `libraryV3` through the
+signed-in helper. Opening the menu for an item outside the first 50 rows
+looks up its name in the library and checks the permission for its exact URI.
+Search and sorting use the usual sidebar shelves. Typing in the sidebar
+does not send the search text to Spotify. **Podcasts** includes **Episodes**
+when Spotify lists that collection. Pin sends `pinLibraryItem`. Confirming Unpin sends
+`unpinLibraryItem`. Both read back the pin block and its order. Refused
+changes restore the previous pins. Premium
+continues to use local pins.
+
+On Free, choose **+ → Create folder** in the Library header. **Spotify custom
+order** and **Name** show folders under **Playlists**. Right-click a folder to
+rename, move or delete it. On a playlist or folder, choose a destination
+under **Move to folder**. **Library** moves it out of its current folder.
+The helper checks a complete `playlist/v2/user/…/rootlist` and its revision
+before sending one delta to `rootlist/changes`, then reads back the tree.
+Deleting removes only the two folder markers by key. Playlists and nested
+folders stay in place. No playlist removal range is sent.
+
+On Free, public profiles check `accountAttributes` for social age restrictions
+and `isFollowingUsers` for the displayed user. Only the follow button sends
+`followUsers` or `unfollowUsers`. This does not save artists or playlists.
+
+**Settings → Profile privacy** reads Free visibility switches from
+`profile-privacy/v2/read-settings`. A switch sends only its own field mask to
+`store-settings`, then checks the result. Locked settings cannot be changed.
+The playlist switch affects the profile, not an individual playlist's access.
+
+Opening a song or playlist menu on Free checks that one URI in the
+`ignoreinrecs` set through `collection/v2/contains`. Only choosing **Exclude
+from your taste profile** or **Include in your taste profile** sends a
+single-item `collection/v2/write`, followed by a membership check.

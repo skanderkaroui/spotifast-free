@@ -55,7 +55,7 @@ fn entry_play_uri(app: &App, entry: &Entry) -> Option<String> {
         app.user
             .as_ref()
             .map(|user| crate::link::liked_songs_uri(&user.id))
-    } else if entry.uri.is_empty() {
+    } else if entry.uri.is_empty() || entry.folder.is_some() || entry.page == Page::Episodes {
         None
     } else {
         Some(entry.uri.clone())
@@ -245,7 +245,10 @@ fn finish_entry_interaction(
     {
         app.actions.push(Action::PrepareTint(image.clone()));
     }
-    if !entry.ordering_key().is_empty() && response.drag_started_by(egui::PointerButton::Primary) {
+    if entry.folder.is_none()
+        && !entry.ordering_key().is_empty()
+        && response.drag_started_by(egui::PointerButton::Primary)
+    {
         egui::DragAndDrop::set_payload(
             ui.ctx(),
             DragEntry {
@@ -525,7 +528,28 @@ fn order_entries(app: &App, shelf: Filter, sort: LibrarySort, entries: &mut [Ent
         LibrarySort::Spotify => entries.sort_by_key(|entry| entry.liked),
         LibrarySort::Library => {}
     }
-    let pins = app.settings.library_pins();
+    let pins = app.library_pins();
+    if shelf == Filter::Playlists
+        && app.free_web_player()
+        && pins.iter().any(|key| key.starts_with("spotify:folder:"))
+    {
+        // Move a pinned folder and its expanded contents as one block.
+        for key in pins.iter().rev() {
+            let Some(start) = entries.iter().position(|row| row.ordering_key() == key) else {
+                continue;
+            };
+            let depth = entries[start].depth;
+            let children = entries[start + 1..]
+                .iter()
+                .take_while(|row| row.depth > depth)
+                .count();
+            for row in &mut entries[start..=start + children] {
+                row.depth -= depth;
+            }
+            entries[..=start + children].rotate_right(children + 1);
+        }
+        return;
+    }
     let ranks = first_ranks(pins.iter().map(String::as_str));
     entries.sort_by_cached_key(|entry| {
         ranks
@@ -535,7 +559,7 @@ fn order_entries(app: &App, shelf: Filter, sort: LibrarySort, entries: &mut [Ent
     });
     if shelf == Filter::Playlists {
         for entry in entries {
-            if app.settings.pinned_contexts.contains(&entry.uri) {
+            if pins.contains(&entry.uri) {
                 entry.depth = 0;
             }
         }
@@ -795,6 +819,7 @@ fn folder_rows(app: &App, user_id: &str, entries: &mut Vec<Entry>) {
     let mut depth = 0u8;
     // Rows inside a rolled-up folder stay off the list; the stack knows
     // how deep the rolled-up one sits.
+    let pins = app.library_pins();
     let mut hidden_from: Option<u8> = None;
     // Folders emptied by the ownership filter are skipped with their whole
     // subtree; the depth below remembers where the skipped folder started.
@@ -829,7 +854,11 @@ fn folder_rows(app: &App, user_id: &str, entries: &mut Vec<Entry>) {
                     subtitle: app.locale.folder_playlist_count(count as u32),
                     grid_subtitle: app.locale.playlist_count(count as u32),
                     page: Page::Home,
-                    uri: String::new(),
+                    uri: if app.free_web_player() {
+                        format!("spotify:folder:{id}")
+                    } else {
+                        String::new()
+                    },
                     round: false,
                     liked: false,
                     owned: false,
@@ -866,7 +895,7 @@ fn folder_rows(app: &App, user_id: &str, entries: &mut Vec<Entry>) {
                 if !seen.insert(uri.as_str()) {
                     continue;
                 }
-                if hidden_from.is_some() && !app.settings.pinned_contexts.contains(uri) {
+                if hidden_from.is_some() && !pins.contains(uri) {
                     continue;
                 }
                 entries.push(playlist_entry(
@@ -1086,6 +1115,14 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
     );
     ui.add_space(10.0);
 
+    if app.free_web_player()
+        && app.user.is_some()
+        && (!app.web_account.requested
+            || (app.web_account.pins_failed && ui.button(gettext(locale, "Retry")).clicked()))
+    {
+        app.actions
+            .push(Action::FreeAccount(crate::free_account::Request::Pins));
+    }
     let filter_id = egui::Id::unique("sidebar-filter");
     let mut filter = ui
         .data(|data| data.get_temp::<Filter>(filter_id))
@@ -1128,23 +1165,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
             {
                 app.actions.push(Action::SetLibraryGrid(!grid));
             }
-            // One item never deserved a menu: the plus creates directly.
-            if theme::icon_button(
-                ui,
-                Icon::Plus,
-                16.0,
-                palette.secondary,
-                palette.text,
-                &gettext(locale, "Create a playlist"),
-            )
-            .clicked()
-            {
-                app.actions.push(Action::ShowDialog(Dialog::CreatePlaylist {
-                    name: String::new(),
-                    public: false,
-                    add_uris: Vec::new(),
-                }));
-            }
+            create_button(app, ui);
             if theme::icon_button(
                 ui,
                 Icon::Search,
@@ -1351,6 +1372,30 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
             }
         }
         Filter::Podcasts => {
+            let episodes = crate::free_account::EPISODES;
+            let name = gettext(locale, "Episodes");
+            if app.free_web_player()
+                && app.web_account.pins.pinnable.contains_key(episodes)
+                && name.to_lowercase().contains(&needle)
+            {
+                entries.push(Entry {
+                    name: name.into_owned(),
+                    page: Page::Episodes,
+                    uri: episodes.into(),
+                    subtitle: gettext(locale, "Podcasts").into_owned(),
+                    grid_subtitle: String::new(),
+                    image: None,
+                    grid_image: None,
+                    round: false,
+                    liked: false,
+                    owned: false,
+                    editable: false,
+                    playlist_index: None,
+                    folder: None,
+                    depth: 0,
+                    added_at: None,
+                });
+            }
             for saved in &app.library.shows.items {
                 let show = &saved.show;
                 // Audiobooks arrive as shows, but librespot can't play them.
@@ -1390,7 +1435,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
 
     order_entries(app, filter, sort, &mut entries);
     let custom_order = filter == Filter::Playlists && sort == LibrarySort::Local;
-    let pins = app.settings.library_pins();
+    let pins = app.library_pins();
     let pinned_rows = entries
         .iter()
         .take_while(|entry| pins.iter().any(|key| key == entry.ordering_key()))
@@ -1578,7 +1623,8 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
                             ),
                         );
                         let text_left = left + 46.0;
-                        let text_right = rect.right() - LIBRARY_ITEM_PADDING;
+                        let text_right =
+                            rect.right() - if pinned { 28.0 } else { LIBRARY_ITEM_PADDING };
                         let painter = ui.painter().with_clip_rect(Rect::from_min_max(
                             pos2(text_left, rect.top()),
                             pos2(text_right, rect.bottom()),
@@ -1819,7 +1865,7 @@ fn library_grid(
         return;
     }
     let palette = app.palette;
-    let pins = app.settings.library_pins();
+    let pins = app.library_pins();
     let playing_context = app.playing_context_uri();
     let context_playing = app.believed_playing();
     let current_page = app.page().clone();
@@ -2036,8 +2082,68 @@ fn library_grid(
     }
 }
 
+fn create_button(app: &mut App, ui: &mut egui::Ui) {
+    let palette = app.palette;
+    let playlist = gettext(app.locale, "Create a playlist");
+    let label = if app.free_web_player() {
+        gettext(app.locale, "Create")
+    } else {
+        playlist.clone()
+    };
+    let plus = theme::icon_button(
+        ui,
+        Icon::Plus,
+        16.0,
+        palette.secondary,
+        palette.text,
+        &label,
+    );
+    let create = || {
+        Action::ShowDialog(Dialog::CreatePlaylist {
+            name: String::new(),
+            public: false,
+            add_uris: Vec::new(),
+        })
+    };
+    if app.free_web_player() {
+        let menu = fastframe_ui::Menu::new();
+        #[cfg(feature = "demo")]
+        let menu = menu.default_open(app.web_account.demo_create_menu);
+        menu.show(&plus, |ui| {
+            if super::widgets::menu_item(ui, &palette, Some(Icon::ListPlus), &playlist) {
+                app.actions.push(create());
+            }
+            if super::widgets::menu_item_enabled(
+                ui,
+                &palette,
+                Some(Icon::Library),
+                &gettext(app.locale, "Create folder"),
+                app.web_account.previous_tree.is_none(),
+            ) {
+                app.actions.push(Action::ShowDialog(Dialog::Folder {
+                    id: None,
+                    name: String::new(),
+                }));
+            }
+        });
+    } else if plus.clicked() {
+        app.actions.push(create());
+    }
+}
+
 fn entry_menu(app: &mut App, response: &egui::Response, entry: &Entry, custom_order: bool) {
-    if !entry.uri.is_empty() {
+    if app.free_web_player()
+        && let Some((id, _, _)) = &entry.folder
+    {
+        fastframe_ui::Menu::new().show_context(response, |ui| {
+            super::free_folders::menu(app, ui, id, &entry.name, true);
+            pin_menu(app, ui, entry);
+        });
+    } else if app.free_web_player() && entry.page == Page::Episodes {
+        fastframe_ui::Menu::new().show_context(response, |ui| {
+            pin_menu(app, ui, entry);
+        });
+    } else if !entry.uri.is_empty() {
         let owned_playlist = entry
             .owned
             .then_some(entry.playlist_index)
@@ -2057,7 +2163,10 @@ fn entry_menu(app: &mut App, response: &egui::Response, entry: &Entry, custom_or
                 &entry.name,
                 owned_playlist.as_ref(),
             );
-            pin_menu(app, ui, entry.ordering_key());
+            if app.free_web_player() && entry.playlist_index.is_some() {
+                super::free_folders::menu(app, ui, &entry.uri, &entry.name, false);
+            }
+            pin_menu(app, ui, entry);
             if custom_order
                 && super::widgets::menu_item(
                     ui,
@@ -2091,14 +2200,42 @@ fn entry_menu(app: &mut App, response: &egui::Response, entry: &Entry, custom_or
                     offset_index: None,
                 });
             }
-            pin_menu(app, ui, entry.ordering_key());
+            pin_menu(app, ui, entry);
         });
     }
 }
 
-fn pin_menu(app: &mut App, ui: &mut fastframe_ui::MenuUi<'_>, key: &str) {
-    let mut pins = app.settings.library_pins();
+fn pin_menu(app: &mut App, ui: &mut fastframe_ui::MenuUi<'_>, entry: &Entry) {
+    let key = entry.ordering_key();
+    let mut pins = app.library_pins();
     let pinned = pins.iter().any(|held| held == key);
+    if app.free_web_player() {
+        if app.web_account.pin_pending.is_some() {
+            return;
+        }
+        let account = &app.web_account.pins;
+        if !pinned && !account.allows(key) {
+            let check = match account.pinnable.get(key) {
+                None => !entry.liked,
+                Some(crate::free_account::Permission::Failed) => super::widgets::menu_item(
+                    ui,
+                    &app.palette,
+                    Some(Icon::Pin),
+                    &gettext(app.locale, "Retry"),
+                ),
+                _ => false,
+            };
+            if check {
+                app.actions.push(Action::FreeAccount(
+                    crate::free_account::Request::PinPermission {
+                        uri: key.into(),
+                        name: entry.name.clone(),
+                    },
+                ));
+            }
+            return;
+        }
+    }
     let label = if pinned {
         gettext(app.locale, "Unpin")
     } else {
@@ -2110,6 +2247,14 @@ fn pin_menu(app: &mut App, ui: &mut fastframe_ui::MenuUi<'_>, key: &str) {
         Some(if pinned { Icon::PinOff } else { Icon::Pin }),
         &label,
     ) {
+        if app.free_web_player() {
+            app.actions.push(if pinned {
+                Action::ShowDialog(Dialog::Unpin(key.into()))
+            } else {
+                Action::FreeAccount(crate::free_account::Request::Pin(key.into(), true))
+            });
+            return;
+        }
         if pinned {
             pins.retain(|held| held != key);
         } else {
@@ -2134,12 +2279,17 @@ fn drop_playlist_row(app: &mut App, entries: &[Entry], pinned_rows: usize, slot:
     {
         return;
     }
-    let was_pinned = app.settings.library_pins().iter().any(|held| held == key);
+    let was_pinned = app.library_pins().iter().any(|held| held == key);
+    if app.free_web_player() && was_pinned && slot > pinned_rows {
+        app.actions
+            .push(Action::ShowDialog(Dialog::Unpin(key.into())));
+        return;
+    }
     if slot < pinned_rows || (was_pinned && slot == pinned_rows) {
         drop_row(app, entries, pinned_rows, slot, key);
         return;
     }
-    let mut pins = app.settings.library_pins();
+    let mut pins = app.library_pins();
     pins.retain(|held| held != key);
     let mut order = full_playlist_order(app);
     let anchor = entries
@@ -2200,7 +2350,7 @@ fn full_playlist_order(app: &App) -> Vec<String> {
         selected_sort(app, Filter::Playlists),
         &mut entries,
     );
-    let pins = app.settings.library_pins();
+    let pins = app.library_pins();
     entries
         .iter()
         .map(|entry| entry.ordering_key().to_string())
@@ -2210,7 +2360,21 @@ fn full_playlist_order(app: &App) -> Vec<String> {
 
 /// Reorders the pin block without disturbing pins on another shelf.
 fn drop_row(app: &mut App, entries: &[Entry], pinned_rows: usize, slot: usize, key: &str) {
-    let mut pins = app.settings.library_pins();
+    let mut pins = app.library_pins();
+    if app.free_web_player() {
+        let pinned = pins.iter().any(|held| held == key);
+        if pinned && slot > pinned_rows {
+            app.actions
+                .push(Action::ShowDialog(Dialog::Unpin(key.into())));
+        } else if !pinned && slot <= pinned_rows && app.web_account.pins.allows(key) {
+            app.actions
+                .push(Action::FreeAccount(crate::free_account::Request::Pin(
+                    key.into(),
+                    true,
+                )));
+        }
+        return;
+    }
     pins.retain(|held| held != key);
     if slot <= pinned_rows {
         let anchor = entries[..pinned_rows]
@@ -2291,6 +2455,75 @@ mod ordering_tests {
     use crate::settings::Settings;
 
     const TEST_ART: EntryArt = EntryArt { row: 64, grid: 300 };
+
+    #[cfg(free_helper)]
+    #[test]
+    fn free_folder_pins_move_the_entire_native_folder() {
+        use crate::player::RootlistEntry::{FolderEnd, FolderStart, Playlist};
+        let mut app = app("free-folder-pin");
+        app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+        app.web_account.pins.keys = vec!["spotify:folder:f".into(), uri("d")];
+        app.rootlist = vec![
+            Playlist(uri("a")),
+            FolderStart {
+                id: "f".into(),
+                name: "Focus".into(),
+            },
+            Playlist(uri("b")),
+            Playlist(uri("c")),
+            FolderEnd,
+            Playlist(uri("d")),
+        ];
+        for sort in [LibrarySort::Spotify, LibrarySort::Name] {
+            app.settings.library_sort.insert(Filter::Playlists, sort);
+            let expanded = projected(&app, "");
+            assert_eq!(&ids(&expanded)[..4], &["f", "b", "c", "d"]);
+            assert_eq!(expanded[1].depth, 1);
+            assert_eq!(entry_play_uri(&app, &expanded[0]), None);
+            app.collapsed_folders.push("f".into());
+            assert_eq!(&ids(&projected(&app, ""))[..2], &["f", "d"]);
+            app.collapsed_folders.clear();
+        }
+        app.backend.shutdown();
+    }
+
+    #[cfg(free_helper)]
+    #[test]
+    fn pin_permission_is_retryable_and_scoped_to_the_free_account() {
+        use crate::free_account::{Permission, Pins, Reply, Request};
+        let mut app = app("pin-permission");
+        let account = app.user_id().unwrap().to_owned();
+        let key = uri("a");
+        let op = Request::PinPermission {
+            uri: key.clone(),
+            name: "Zebra".into(),
+        };
+        app.account_request(op.clone());
+        assert!(app.web_account.pins.pinnable.is_empty());
+        app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+        app.account_request(op.clone());
+        app.account_reply(
+            "other".into(),
+            op.clone(),
+            Err(crate::api::ApiError::NotSignedIn),
+        );
+        assert_eq!(app.web_account.pins.pinnable[&key], Permission::Checking);
+        app.account_reply(
+            account.clone(),
+            op.clone(),
+            Err(crate::api::ApiError::NotSignedIn),
+        );
+        assert_eq!(app.web_account.pins.pinnable[&key], Permission::Failed);
+        app.account_request(op.clone());
+        assert_eq!(app.web_account.pins.pinnable[&key], Permission::Checking);
+        let mut page = Pins::default();
+        page.keys.push(uri("b"));
+        page.pinnable.insert(key.clone(), Permission::Allowed);
+        app.account_reply(account, op, Ok(Reply::Pins(page)));
+        assert!(app.web_account.pins.allows(&key));
+        assert!(app.library_pins().is_empty());
+        app.backend.shutdown();
+    }
 
     /// Create an isolated demo application with deliberately nonalphabetical rows
     /// and known recent plays so ordering tests can distinguish each sort mode.

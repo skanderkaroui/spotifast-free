@@ -1,0 +1,26 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "following": {
+  "data": {
+   "users": [
+    {
+     "__typename": "User",
+     "following": false,
+     "uri": "spotify:user:person"
+    }
+   ]
+  }
+ },
+ "access": {
+  "data": {
+   "me": {
+    "account": {
+     "attributes": {
+      "shouldAssureAgeSocial": false,
+      "lockProfileActivityVisibilityDisabled": null
+     }
+    }
+   }
+  }
+ }
+}

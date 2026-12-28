@@ -549,6 +549,16 @@ for (const name of fixtureNames) {
   let refuse = true;
   const fetchFake = async (input, init = {}) => {
     const url = typeof input === 'string' ? input : input.url;
+    if (url.includes('/collection/v2/')) {
+      assert.equal(init.method, 'POST');
+      asked.push({ url, body: JSON.parse(init.body) });
+      return { ok: true, status: 200, text: async () => '{"found":[false]}' };
+    }
+    if (url.includes('/profile-privacy/')) {
+      assert.equal(init.method, 'POST');
+      asked.push({ url, bytes: Array.from(init.body) });
+      return { ok: true, status: 200, arrayBuffer: async () => Uint8Array.of(32, 1, 40, 1).buffer };
+    }
     if (url.includes('/pathfinder/')) {
       asked.push({ url, headers: init.headers, body: JSON.parse(init.body) });
       if (refuse) {
@@ -583,6 +593,29 @@ for (const name of fixtureNames) {
   assert.equal(answers[0].status, 200);
   assert.equal(JSON.parse(answers[0].body).data.me.profile.username, 'u');
   assert.ok(!JSON.stringify(answers).includes('Bearer'), 'the sign-in never leaves the page');
+  for (const kind of ['playlist', 'track']) {
+    const uri = `spotify:${kind}:${'a'.repeat(22)}`;
+    for (const exclude of [undefined, true, false, 0, 1]) {
+      await page.window.__spotifastQuery(11, { taste: { username: 'abc', uri, exclude } });
+      assert.equal(asked.at(-1).url, `https://spclient.wg.spotify.com/collection/v2/${exclude === undefined ? 'contains' : 'write'}`);
+      assert.deepEqual(asked.at(-1).body, { username: 'abc', set: 'ignoreinrecs', items: [exclude === false || exclude === 0 ? { uri, is_removed: true } : { uri }] });
+    }
+  }
+  await page.window.__spotifastQuery(12, { taste: { username: 'abc', uri: 'spotify:artist:a', exclude: true } });
+  assert.equal(out.at(-1).status, 400);
+  await page.window.__spotifastQuery(8, { profilePrivacy: { username: 'abc' } });
+  assert.equal(asked.at(-1).url, 'https://spclient.wg.spotify.com/profile-privacy/v2/read-settings');
+  assert.deepEqual(asked.at(-1).bytes, [10, 3, 97, 98, 99]);
+  assert.deepEqual(JSON.parse(out.at(-1).body), { bytes: [32, 1, 40, 1] });
+  for (const [field, tag, enabled] of [['show_follows', 40, false], ['show_published_playlists', 48, 1]]) {
+    await page.window.__spotifastQuery(9, { profilePrivacy: { username: 'abc', field, enabled } });
+    assert.equal(asked.at(-1).url, 'https://spclient.wg.spotify.com/profile-privacy/v2/store-settings');
+    assert.deepEqual(asked.at(-1).bytes, [10, 3, 97, 98, 99, 26, field.length + 2, 10, field.length, ...Buffer.from(field), tag, Number(enabled)]);
+  }
+  const count = asked.length;
+  await page.window.__spotifastQuery(10, { profilePrivacy: { username: 'abc', field: 'allow_follows', enabled: true } });
+  assert.equal(asked.length, count);
+  assert.equal(out.at(-1).status, 400);
   console.log('ok: a Free read goes out with the page sign-in and only the answer comes back');
 }
 

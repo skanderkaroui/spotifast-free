@@ -38,6 +38,9 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui, user: &str, tab: Tab) {
                 theme::section_title(ui, &app.palette, &heading);
             });
             if tab == Tab::Overview {
+                if let Some(action) = super::free_controls::person(app, ui, user) {
+                    app.actions.push(action);
+                }
                 ui.horizontal_wrapped(|ui| {
                     for (text, n, t) in [
                         (

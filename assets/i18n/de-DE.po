@@ -4760,3 +4760,33 @@ msgstr "Mehr finden"
 
 msgid "Couldn't copy the playlist. Try again."
 msgstr "Playlist konnte nicht kopiert werden. Versuche es erneut."
+
+msgid "Unpin another item first."
+msgstr "Löse zuerst eine andere Anheftung."
+
+msgid "Spotify couldn't save this change."
+msgstr "Spotify konnte diese Änderung nicht speichern."
+
+msgid "Create folder"
+msgstr "Ordner erstellen"
+
+msgid "Move to folder"
+msgstr "In Ordner verschieben"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "Alle Playlists und Unterordner bleiben erhalten."
+
+msgid "Profile privacy"
+msgstr "Privatsphäre des Profils"
+
+msgid "Show followers and following on my profile"
+msgstr "Follower und gefolgte Personen in meinem Profil anzeigen"
+
+msgid "Show published playlists on my profile"
+msgstr "Veröffentlichte Playlists in meinem Profil anzeigen"
+
+msgid "Exclude from your taste profile"
+msgstr "Aus deinem Geschmacksprofil ausschließen"
+
+msgid "Include in your taste profile"
+msgstr "In dein Geschmacksprofil aufnehmen"

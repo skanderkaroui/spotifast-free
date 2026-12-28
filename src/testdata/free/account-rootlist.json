@@ -1,0 +1,17 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "revision": "rev1",
+ "length": 2,
+ "contents": {
+  "pos": 0,
+  "truncated": false,
+  "items": [
+   {
+    "uri": "spotify:playlist:playlist00000000000001"
+   },
+   {
+    "uri": "spotify:playlist:playlist00000000000002"
+   }
+  ]
+ }
+}

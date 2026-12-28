@@ -4735,3 +4735,33 @@ msgstr "Meer zoeken"
 
 msgid "Couldn't copy the playlist. Try again."
 msgstr "Kan de playlist niet kopiëren. Probeer het opnieuw."
+
+msgid "Unpin another item first."
+msgstr "Maak eerst een ander item los."
+
+msgid "Spotify couldn't save this change."
+msgstr "Spotify kon deze wijziging niet opslaan."
+
+msgid "Create folder"
+msgstr "Map maken"
+
+msgid "Move to folder"
+msgstr "Verplaatsen naar map"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "Alle playlists en submappen blijven behouden."
+
+msgid "Profile privacy"
+msgstr "Profielprivacy"
+
+msgid "Show followers and following on my profile"
+msgstr "Volgers en wie ik volg op mijn profiel tonen"
+
+msgid "Show published playlists on my profile"
+msgstr "Gepubliceerde playlists op mijn profiel tonen"
+
+msgid "Exclude from your taste profile"
+msgstr "Uitsluiten van je smaakprofiel"
+
+msgid "Include in your taste profile"
+msgstr "Opnemen in je smaakprofiel"

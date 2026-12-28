@@ -4709,3 +4709,33 @@ msgstr "さらに検索"
 
 msgid "Couldn't copy the playlist. Try again."
 msgstr "プレイリストをコピーできませんでした。もう一度お試しください。"
+
+msgid "Unpin another item first."
+msgstr "先に他の項目のピン留めを解除してください。"
+
+msgid "Spotify couldn't save this change."
+msgstr "Spotifyで変更を保存できませんでした。"
+
+msgid "Create folder"
+msgstr "フォルダを作成"
+
+msgid "Move to folder"
+msgstr "フォルダに移動"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "すべてのプレイリストとサブフォルダは保持されます。"
+
+msgid "Profile privacy"
+msgstr "プロフィールのプライバシー"
+
+msgid "Show followers and following on my profile"
+msgstr "プロフィールにフォロワーとフォロー中のユーザーを表示"
+
+msgid "Show published playlists on my profile"
+msgstr "プロフィールに公開したプレイリストを表示"
+
+msgid "Exclude from your taste profile"
+msgstr "テイストプロフィールから除外"
+
+msgid "Include in your taste profile"
+msgstr "テイストプロフィールに含める"

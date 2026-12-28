@@ -4754,3 +4754,33 @@ msgstr "Znajdź więcej"
 
 msgid "Couldn't copy the playlist. Try again."
 msgstr "Nie udało się skopiować playlisty. Spróbuj ponownie."
+
+msgid "Unpin another item first."
+msgstr "Najpierw odepnij inny element."
+
+msgid "Spotify couldn't save this change."
+msgstr "Spotify nie mogło zapisać tej zmiany."
+
+msgid "Create folder"
+msgstr "Utwórz folder"
+
+msgid "Move to folder"
+msgstr "Przenieś do folderu"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "Wszystkie playlisty i podfoldery zostaną zachowane."
+
+msgid "Profile privacy"
+msgstr "Prywatność profilu"
+
+msgid "Show followers and following on my profile"
+msgstr "Pokaż na profilu obserwujących i obserwowane osoby"
+
+msgid "Show published playlists on my profile"
+msgstr "Pokaż opublikowane playlisty na moim profilu"
+
+msgid "Exclude from your taste profile"
+msgstr "Wyklucz z profilu gustu"
+
+msgid "Include in your taste profile"
+msgstr "Uwzględnij w profilu gustu"

@@ -1413,6 +1413,7 @@ fn item_menu_at(
             app.actions.push(Action::ToggleSaved(uri.clone()));
         }
         add_to_playlist_menu(ui, app, PickerSource::Items(std::slice::from_ref(item)));
+        super::free_controls::taste(app, ui, &uri);
     } else if menu_item(
         ui,
         &palette,
@@ -1731,6 +1732,9 @@ pub fn context_menu_items(
         (_, true) => (Icon::CircleX, gettext(locale, "Remove from Your Library")),
         (_, false) => (Icon::CirclePlus, gettext(locale, "Add to Your Library")),
     };
+    if kind == "playlist" {
+        super::free_controls::taste(app, ui, uri);
+    }
     if owned_playlist.is_none() && menu_item(ui, &palette, Some(icon), &text) {
         app.actions.push(Action::ToggleSaved(uri.to_string()));
     }

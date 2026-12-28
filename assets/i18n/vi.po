@@ -4662,3 +4662,33 @@ msgstr "Tìm thêm"
 
 msgid "Couldn't copy the playlist. Try again."
 msgstr "Không thể sao chép danh sách phát. Hãy thử lại."
+
+msgid "Unpin another item first."
+msgstr "Hãy bỏ ghim một mục khác trước."
+
+msgid "Spotify couldn't save this change."
+msgstr "Spotify không thể lưu thay đổi này."
+
+msgid "Create folder"
+msgstr "Tạo thư mục"
+
+msgid "Move to folder"
+msgstr "Di chuyển vào thư mục"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "Tất cả danh sách phát và thư mục con sẽ được giữ lại."
+
+msgid "Profile privacy"
+msgstr "Quyền riêng tư của hồ sơ"
+
+msgid "Show followers and following on my profile"
+msgstr "Hiện người theo dõi và người tôi theo dõi trên hồ sơ"
+
+msgid "Show published playlists on my profile"
+msgstr "Hiện danh sách phát đã công bố trên hồ sơ"
+
+msgid "Exclude from your taste profile"
+msgstr "Loại khỏi hồ sơ sở thích"
+
+msgid "Include in your taste profile"
+msgstr "Đưa vào hồ sơ sở thích"

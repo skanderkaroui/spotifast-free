@@ -4750,3 +4750,33 @@ msgstr "Найти ещё"
 
 msgid "Couldn't copy the playlist. Try again."
 msgstr "Не удалось скопировать плейлист. Попробуйте ещё раз."
+
+msgid "Unpin another item first."
+msgstr "Сначала открепите другой элемент."
+
+msgid "Spotify couldn't save this change."
+msgstr "Spotify не удалось сохранить изменение."
+
+msgid "Create folder"
+msgstr "Создать папку"
+
+msgid "Move to folder"
+msgstr "Переместить в папку"
+
+msgid "All playlists and subfolders will be kept."
+msgstr "Все плейлисты и вложенные папки сохранятся."
+
+msgid "Profile privacy"
+msgstr "Конфиденциальность профиля"
+
+msgid "Show followers and following on my profile"
+msgstr "Показывать подписчиков и подписки в профиле"
+
+msgid "Show published playlists on my profile"
+msgstr "Показывать опубликованные плейлисты в профиле"
+
+msgid "Exclude from your taste profile"
+msgstr "Исключить из профиля вкусов"
+
+msgid "Include in your taste profile"
+msgstr "Включить в профиль вкусов"

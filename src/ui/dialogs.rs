@@ -68,6 +68,17 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                         }
                     });
                 }
+                Dialog::Folder { .. } | Dialog::ConfirmDeleteFolder { .. } => super::free_folders::dialog(app, ui),
+                Dialog::Unpin(key) => {
+                    theme::section_title(ui,&palette,&gettext(locale,"Unpin"));
+                    buttons(ui, |ui| {
+                        if theme::pill_button(ui, &palette, &gettext(locale,"Unpin"), true).clicked() {
+                            app.actions.push(Action::FreeAccount(crate::free_account::Request::Pin(key,false)));
+                            app.actions.push(Action::CloseDialog);
+                        }
+                        if theme::pill_button(ui, &palette, &gettext(locale,"Cancel"), false).clicked() { app.actions.push(Action::CloseDialog); }
+                    });
+                }
                 Dialog::CreatePlaylist { .. } => create_playlist(app, ui),
                 Dialog::EditPlaylist { .. } => edit_playlist(app, ui),
                 Dialog::SharedWith(id) => super::playlist_access::shared_with(app, ui, &id),
@@ -342,7 +353,7 @@ fn duplicate_message(
     message.replace("{playlist}", playlist_name)
 }
 
-fn text_field(
+pub(super) fn text_field(
     ui: &mut egui::Ui,
     palette: &theme::Palette,
     locale: crate::i18n::Locale,
