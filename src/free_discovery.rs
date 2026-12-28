@@ -38,6 +38,8 @@ fn card(d: &Value) -> Option<Card> {
             "/image/url",
             "/albumOfTrack/coverArt/sources/0/url",
             "/data/cardRepresentation/artwork/sources/0/url",
+            "/artwork/sources/0/url",
+            "/iconOverlay/sources/0/url",
             "/visualIdentity/squareCoverImage/sources/0/url",
         ],
     )
@@ -47,6 +49,14 @@ fn card(d: &Value) -> Option<Card> {
         uri: uri.into(),
         title: title.into(),
         image,
+        tile_color: text(
+            d,
+            &[
+                "/data/cardRepresentation/backgroundColor/hex",
+                "/backgroundColor/hex",
+            ],
+        )
+        .map(str::to_owned),
         kind: kind.into(),
         item: match kind {
             "Track" => {
@@ -209,7 +219,7 @@ fn query(view: &View, offset: u32) -> Option<Value> {
         View::Browse => persisted(
             "browseAll",
             "dbd8b55e09a58afc52eab438bc228ba28fd72ac2f2148c6c26354980e4579001",
-            json!({"pagePagination":{"offset":0,"limit":10},"sectionPagination":{"offset":0,"limit":99},"browseEndUserIntegration":"INTEGRATION_WEB_PLAYER"}),
+            json!({"pagePagination":{"offset":offset,"limit":10},"sectionPagination":{"offset":0,"limit":99},"browseEndUserIntegration":"INTEGRATION_WEB_PLAYER"}),
         ),
         View::RecentSearches => persisted(
             "recentSearches",
@@ -364,6 +374,7 @@ fn parse(view: &View, b: &Value, offset: u32) -> Result<Sheet, ApiError> {
                     )
                     .filter(|u| u.starts_with("https://"))
                     .map(str::to_owned),
+                    tile_color: None,
                     item: None,
                 };
                 if let Some(s) = sheet.sections.last_mut() {
@@ -490,6 +501,33 @@ mod tests {
     use super::*;
     const DATA: &str = include_str!("testdata/free/discovery-search.json");
     #[test]
+    fn browse_all_uses_page_uris_and_the_concerts_shortcut() {
+        let f: Value =
+            serde_json::from_str(include_str!("testdata/free/discovery-browse.json")).unwrap();
+        let s = parse(&View::Browse, &f, 0).unwrap();
+        let cards = &s.sections[0].cards;
+        assert_eq!(cards.len(), 4);
+        assert!(cards[..3].iter().all(|c| c.uri.starts_with("spotify:page:")
+            && c.image.is_some()
+            && c.tile_color.is_some()));
+        assert_eq!(cards[3].uri, "spotify:concerts");
+        assert_eq!(
+            query(&View::Browse, 0).unwrap()["variables"]["sectionPagination"]["limit"],
+            99
+        );
+        assert!(
+            parse(
+                &View::Browse,
+                &json!({"data":{"browseStart":{"sections":{"items":[]}}}}),
+                0
+            )
+            .unwrap()
+            .sections
+            .is_empty()
+        );
+        assert!(parse(&View::Browse, &json!({"errors":[{}]}), 0).is_err());
+    }
+    #[test]
     fn every_search_tab_matches_the_browsed_request_and_answer() {
         let fixture: Value = serde_json::from_str(DATA).unwrap();
         let expected: Value =
@@ -559,27 +597,93 @@ mod tests {
     }
 }
 #[cfg(feature = "demo")]
-pub fn demo_search(app: &mut crate::app::App) {
-    let view = View::Search("Example".into(), Kind::All);
-    let body: Value = serde_json::from_str(include_str!("testdata/free/discovery-search.json"))
-        .expect("scrubbed discovery fixture");
-    let mut page = parse(&view, &body["searchTopResultsList"], 0).expect("demo search");
+pub fn demo_page(app: &mut crate::app::App, surface: &str) {
+    use crate::model::Page;
+    let (view, fixture, part) = match surface {
+        "free-discovery-home" => (
+            View::Home(String::new()),
+            include_str!("testdata/free/discovery-home.json"),
+            Some("all"),
+        ),
+        "free-discovery-genre" => (
+            View::Genre("spotify:page:example".into()),
+            include_str!("testdata/free/discovery-genre.json"),
+            Some("genre"),
+        ),
+        "free-discovery-recents" => (
+            View::Timeline,
+            include_str!("testdata/free/discovery-timeline.json"),
+            None,
+        ),
+        "free-discovery-feed" => (
+            View::Feed(crate::discovery::FeedFilter::All),
+            include_str!("testdata/free/discovery-feed.json"),
+            None,
+        ),
+        "free-discovery-browse" => (
+            View::Browse,
+            include_str!("testdata/free/discovery-browse.json"),
+            None,
+        ),
+        _ => (
+            View::Search("Example".into(), Kind::All),
+            include_str!("testdata/free/discovery-search.json"),
+            Some("searchTopResultsList"),
+        ),
+    };
+    let body: Value = serde_json::from_str(fixture).expect("scrubbed discovery fixture");
+    let mut page =
+        parse(&view, part.map_or(&body, |key| &body[key]), 0).expect("demo discovery page");
+    page.next = None;
+    let dest = match &view {
+        View::Search(term, _) => {
+            app.search.query = term.clone();
+            app.search.committed = term.clone();
+            Page::Search
+        }
+        View::Browse => {
+            app.search.committed.clear();
+            app.search.query.clear();
+            Page::Search
+        }
+        View::Home(_) => {
+            page.title = "Good morning".into();
+            page.facets = ["Music", "Podcasts", "Audiobooks"]
+                .iter()
+                .map(|s| (s.to_string(), s.to_string()))
+                .collect();
+            Page::Home
+        }
+        View::Feed(_) => Page::NewReleases,
+        _ => Page::Discover(view.clone()),
+    };
+    for (n, section) in page.sections.iter_mut().enumerate() {
+        if section.title == "Example" {
+            section.title = format!("Sample shelf {}", n + 1);
+        }
+    }
     for (i, c) in page
         .sections
         .iter_mut()
         .flat_map(|s| s.cards.iter_mut())
         .enumerate()
     {
-        c.title = format!("{} {}", c.kind, i + 1);
+        if matches!(view, View::Browse) {
+            c.title = ["Music", "Podcasts", "Audiobooks", "Live Events"][i % 4].into();
+            c.tile_color = Some(["#146447", "#8b4167", "#66519b", "#3d6690"][i % 4].into());
+        } else {
+            c.title = format!("{} {}", c.kind, i + 1);
+        }
+        if c.uri != "spotify:concerts" {
+            c.uri.push_str(&i.to_string());
+        }
         c.image = None;
     }
-    app.search.query = "Example".into();
-    app.search.committed = "Example".into();
     app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+    app.open(dest);
     if let Some(serial) = app.discovery.begin(&view, 0) {
         app.discovery.finish(&view, serial, 0, Ok(page))
     }
-    app.open(crate::model::Page::Search);
 }
 #[cfg(test)]
 mod genre_tests {

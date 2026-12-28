@@ -61,6 +61,7 @@ pub struct Card {
     pub title: String,
     pub subtitle: String,
     pub image: Option<String>,
+    pub tile_color: Option<String>,
     pub kind: String,
     pub item: Option<Box<crate::api::models::PlayableItem>>,
 }
@@ -88,6 +89,9 @@ pub struct State {
     serial: u64,
 }
 impl State {
+    pub fn awaits(&self, view: &View, serial: u64, offset: u32) -> bool {
+        self.view.as_ref() == Some(view) && self.serial == serial && self.pending == Some(offset)
+    }
     pub fn begin(&mut self, view: &View, offset: u32) -> Option<u64> {
         if self.view.as_ref() != Some(view) {
             if offset != 0 {
@@ -113,8 +117,7 @@ impl State {
         offset: u32,
         result: Result<Sheet, crate::api::ApiError>,
     ) {
-        if self.view.as_ref() != Some(view) || self.serial != serial || self.pending != Some(offset)
-        {
+        if !self.awaits(view, serial, offset) {
             return;
         }
         self.pending = None;
@@ -128,6 +131,11 @@ impl State {
                     && let Some(old) = self.sheet.as_mut()
                 {
                     let sheet = Arc::make_mut(old);
+                    if matches!(view, View::Genre(_) | View::Browse) {
+                        sheet.sections.extend(new.sections);
+                        sheet.next = new.next.filter(|n| *n > offset);
+                        return;
+                    }
                     let mut seen: HashSet<_> = sheet
                         .sections
                         .iter()

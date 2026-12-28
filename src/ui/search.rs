@@ -131,6 +131,11 @@ fn recent(app: &mut App, ui: &mut egui::Ui) {
         return;
     }
     theme::section_title(ui, &palette, &gettext(app.locale, "Recent searches"));
+    recent_terms(app, ui);
+}
+
+pub(super) fn recent_terms(app: &mut App, ui: &mut egui::Ui) {
+    let palette = app.palette;
     ui.add_space(6.0);
     let history = app.settings.search_history.clone();
     ui.horizontal_wrapped(|ui| {

@@ -9934,6 +9934,22 @@ impl App {
                 offset,
                 result,
             } => {
+                if let crate::discovery::View::Search(term, crate::discovery::Kind::All) = &view
+                    && offset == 0
+                    && self.search.committed == *term
+                    && self.discovery.awaits(&view, serial, offset)
+                {
+                    if result
+                        .as_ref()
+                        .is_ok_and(|sheet| sheet.sections.iter().any(|s| !s.cards.is_empty()))
+                    {
+                        self.remember_search(term);
+                    }
+                    self.search.results = match &result {
+                        Ok(_) => Loadable::Loaded(Default::default()),
+                        Err(e) => Loadable::Failed(e.to_string()),
+                    };
+                }
                 self.discovery.finish(&view, serial, offset, result);
             }
             ApiResponse::Me(result) => match result {

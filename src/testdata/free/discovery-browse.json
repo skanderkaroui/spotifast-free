@@ -1,0 +1,134 @@
+{
+ "_source": "Cached browseStart result backing rendered open.spotify.com tiles on Free. Kept only card fields and substituted labels, URLs, colors and IDs.",
+ "data": {
+  "browseStart": {
+   "__typename": "BrowseSectionContainer",
+   "sections": {
+    "items": [
+     {
+      "data": {
+       "__typename": "BrowseGridSectionData",
+       "title": {
+        "transformedLabel": "Example"
+       }
+      },
+      "sectionItems": {
+       "items": [
+        {
+         "content": {
+          "__typename": "BrowseSectionContainerWrapper",
+          "data": {
+           "__typename": "BrowseSectionContainer",
+           "data": {
+            "cardRepresentation": {
+             "artwork": {
+              "sources": [
+               {
+                "url": "https://i.scdn.co/image/example"
+               }
+              ]
+             },
+             "backgroundColor": {
+              "hex": "#337799"
+             },
+             "title": {
+              "transformedLabel": "Example"
+             }
+            }
+           }
+          }
+         },
+         "uri": "spotify:page:example"
+        },
+        {
+         "content": {
+          "__typename": "BrowseSectionContainerWrapper",
+          "data": {
+           "__typename": "BrowseSectionContainer",
+           "data": {
+            "cardRepresentation": {
+             "artwork": {
+              "sources": [
+               {
+                "url": "https://i.scdn.co/image/example"
+               }
+              ]
+             },
+             "backgroundColor": {
+              "hex": "#337799"
+             },
+             "title": {
+              "transformedLabel": "Example"
+             }
+            }
+           }
+          }
+         },
+         "uri": "spotify:page:example"
+        },
+        {
+         "content": {
+          "__typename": "BrowseSectionContainerWrapper",
+          "data": {
+           "__typename": "BrowseSectionContainer",
+           "data": {
+            "cardRepresentation": {
+             "artwork": {
+              "sources": [
+               {
+                "url": "https://i.scdn.co/image/example"
+               }
+              ]
+             },
+             "backgroundColor": {
+              "hex": "#337799"
+             },
+             "title": {
+              "transformedLabel": "Example"
+             }
+            }
+           }
+          }
+         },
+         "uri": "spotify:page:example"
+        },
+        {
+         "content": {
+          "__typename": "BrowseXlinkResponseWrapper",
+          "data": {
+           "__typename": "BrowseClientFeature",
+           "artwork": {
+            "sources": [
+             {
+              "url": "https://i.scdn.co/image/example"
+             }
+            ]
+           },
+           "backgroundColor": {
+            "hex": "#337799"
+           },
+           "featureUri": "spotify:concerts",
+           "iconOverlay": {
+            "sources": [
+             {
+              "url": "https://i.scdn.co/image/example"
+             }
+            ]
+           },
+           "title": {
+            "transformedLabel": "Example"
+           }
+          }
+         },
+         "uri": "spotify:xlink:example"
+        }
+       ]
+      },
+      "uri": "spotify:section:example"
+     }
+    ]
+   },
+   "uri": "spotify:page:example"
+  }
+ }
+}

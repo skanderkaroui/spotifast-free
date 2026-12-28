@@ -11,6 +11,9 @@ fn open(view: View) -> Action {
     Action::Open(Page::Discover(view))
 }
 fn card_action(c: &Card) -> Option<Action> {
+    if c.uri == "spotify:concerts" {
+        return Some(Action::OpenUrl("https://open.spotify.com/concerts".into()));
+    }
     let mut parts = c.uri.strip_prefix("spotify:")?.split(':');
     let kind = parts.next()?;
     let id = parts.next()?;
@@ -32,6 +35,40 @@ fn card_action(c: &Card) -> Option<Action> {
         ))),
         "track" | "episode" => Some(Action::OpenLink(c.uri.clone())),
         _ => Page::from_uri(&c.uri).map(Action::Open),
+    }
+}
+fn browse_tile(app: &mut App, ui: &mut egui::Ui, c: &Card) {
+    let color = c
+        .tile_color
+        .as_deref()
+        .and_then(|h| egui::Color32::from_hex(h).ok())
+        .unwrap_or(app.palette.surface_active);
+    let response = ui.add_sized(
+        egui::vec2(170., 94.),
+        egui::Button::new(
+            egui::RichText::new(&c.title)
+                .strong()
+                .color(egui::Color32::WHITE),
+        )
+        .fill(color.gamma_multiply(0.72)),
+    );
+    if response.clicked()
+        && let Some(a) = card_action(c)
+    {
+        app.actions.push(a);
+    }
+    if c.image.is_some() && ui.is_rect_visible(response.rect) {
+        let size = egui::Vec2::splat(24.);
+        let art = egui::Rect::from_min_size(response.rect.max - size - egui::Vec2::splat(4.), size);
+        widgets::paint_cover(
+            ui,
+            &app.palette,
+            c.image.as_deref(),
+            art,
+            3.,
+            theme::Icon::Music,
+            Some(app.backend.art()),
+        );
     }
 }
 fn show_card(app: &mut App, ui: &mut egui::Ui, c: &Card) {
@@ -130,6 +167,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
         }
     } else if view == View::RecentSearches {
         theme::section_title(ui, &palette, &gettext(locale, "Recent searches"));
+        if !app.settings.search_history.is_empty() {
+            super::search::recent_terms(app, ui);
+        }
     }
     if app.discovery.view.as_ref() != Some(&view) {
         app.actions.push(Action::ReadDiscovery(view, 0));
@@ -153,22 +193,17 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
             theme::section_title(ui, &palette, &sheet.title);
         }
         if let View::Home(facet) = &view {
-            ui.horizontal_wrapped(|ui| {
-                if ui
-                    .selectable_label(
-                        facet.is_empty(),
-                        crate::i18n::pgettext(locale, "filter", "All").as_ref(),
-                    )
-                    .clicked()
-                {
-                    app.actions.push(open(View::Home(String::new())));
-                }
-                for (id, label) in &sheet.facets {
-                    if ui.selectable_label(facet == id, label).clicked() {
-                        app.actions.push(open(View::Home(id.clone())));
-                    }
-                }
-            });
+            let all = crate::i18n::pgettext(locale, "filter", "All");
+            let mut options = vec![("", all.as_ref())];
+            options.extend(
+                sheet
+                    .facets
+                    .iter()
+                    .map(|(id, label)| (id.as_str(), label.as_str())),
+            );
+            if let Some(f) = widgets::chips(ui, &palette, &options, facet.as_str()) {
+                app.actions.push(open(View::Home(f.into())));
+            }
         }
         for (index, section) in sheet.sections.iter().enumerate() {
             if section.cards.is_empty() {
@@ -181,21 +216,21 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
             };
             if matches!(view, View::Home(_) | View::Genre(_)) && !title.is_empty() {
                 let key = format!("discovery-shelf-{index}");
-                if widgets::linked_shelf(ui, &palette, locale, &key, &title, |ui| {
+                ui.horizontal(|ui| {
+                    theme::section_title(ui, &palette, &title);
+                    if let Some(target) = &section.more
+                        && ui
+                            .small_button(gettext(locale, "Show all").as_ref())
+                            .clicked()
+                    {
+                        app.actions.push(open(target.clone()));
+                    }
+                });
+                widgets::shelf_cards(ui, &palette, locale, &key, |ui| {
                     for c in &section.cards {
                         ui.push_id(&c.uri, |ui| show_card(app, ui, c));
                     }
-                }) && let Some(target) = &section.more
-                {
-                    app.actions.push(open(target.clone()));
-                }
-                if let Some(target) = &section.more
-                    && ui
-                        .small_button(gettext(locale, "Show all").as_ref())
-                        .clicked()
-                {
-                    app.actions.push(open(target.clone()));
-                }
+                });
                 continue;
             }
             if !title.is_empty() {
@@ -208,33 +243,27 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
                     }
                 });
             }
-            if let View::Feed(active) = &view {
-                use crate::discovery::FeedFilter::*;
-                theme::section_title(ui, &palette, &gettext(locale, "What’s New"));
-                let all = crate::i18n::pgettext(locale, "filter", "All");
-                let music = gettext(locale, "Music");
-                let spoken = gettext(locale, "Podcast & Shows");
-                if let Some(f) = widgets::chips(
-                    ui,
-                    &palette,
-                    &[
-                        (All, all.as_ref()),
-                        (Music, music.as_ref()),
-                        (Episodes, spoken.as_ref()),
-                    ],
-                    *active,
-                ) {
-                    app.actions.push(open(View::Feed(f)));
-                }
-            }
             if matches!(view, View::Timeline) {
                 for (index, c) in section.cards.iter().enumerate() {
                     ui.push_id((&section.title, index), |ui| {
-                        if ui.link(&c.title).clicked()
+                        let row = ui.link(&c.title);
+                        if row.clicked()
                             && let Some(a) = card_action(c)
                         {
                             app.actions.push(a);
                         }
+                        fastframe_ui::Menu::new()
+                            .id(ui.make_persistent_id("history-item"))
+                            .show_context(&row, |ui| {
+                                if widgets::menu_item(
+                                    ui,
+                                    &palette,
+                                    None,
+                                    &gettext(locale, "Copy link"),
+                                ) {
+                                    app.actions.push(Action::CopyLink(c.uri.clone()));
+                                }
+                            });
                         if !c.subtitle.is_empty() {
                             ui.small(&c.subtitle);
                         }
@@ -244,7 +273,13 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
             }
             widgets::grid(ui, |ui| {
                 for c in &section.cards {
-                    ui.push_id(&c.uri, |ui| show_card(app, ui, c));
+                    ui.push_id(&c.uri, |ui| {
+                        if view == View::Browse {
+                            browse_tile(app, ui, c)
+                        } else {
+                            show_card(app, ui, c)
+                        }
+                    });
                 }
             });
         }
