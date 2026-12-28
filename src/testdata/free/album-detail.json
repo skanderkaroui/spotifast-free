@@ -1,0 +1,43 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "data": {
+  "albumUnion": {
+   "uri": "spotify:album:album00000000000000001",
+   "name": "Album 1",
+   "releases": {
+    "items": [
+     {
+      "uri": "spotify:album:album00000000000000002",
+      "name": "Edition 2"
+     }
+    ]
+   },
+   "moreAlbumsByArtist": {
+    "items": [
+     {
+      "discography": {
+       "popularReleasesAlbums": {
+        "items": [
+         {
+          "uri": "spotify:album:album00000000000000003",
+          "name": "Album 2",
+          "type": "ALBUM"
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "merch": {
+    "items": [
+     {
+      "nameV2": "Item 1",
+      "price": "$10",
+      "url": "https://shop.spotify.com/product/1"
+     }
+    ]
+   }
+  }
+ }
+}

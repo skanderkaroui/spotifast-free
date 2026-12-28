@@ -4620,3 +4620,67 @@ msgstr "下載 Spotify"
 #: src/ui/widgets.rs:1605
 msgid "Copy embed code"
 msgstr "複製嵌入程式碼"
+
+#: src/ui/details.rs
+msgid "Concerts"
+msgstr "演唱會"
+
+#: src/ui/details.rs
+msgid "Search cities"
+msgstr "搜尋城市"
+
+#: src/ui/details.rs
+msgid "No upcoming concerts"
+msgstr "沒有即將舉行的演唱會"
+
+#: src/ui/details.rs
+msgid "Find tickets on Spotify"
+msgstr "在 Spotify 尋找門票"
+
+#: src/ui/details.rs
+msgid "Podcast charts"
+msgstr "Podcast 排行榜"
+
+#: src/ui/details.rs
+msgid "More like this"
+msgstr "更多類似內容"
+
+#: src/ui/details.rs
+msgid "Recommended releases"
+msgstr "推薦發行作品"
+
+#: src/ui/details.rs
+msgid "Other versions"
+msgstr "其他版本"
+
+#: src/ui/details.rs
+msgid "Album merch"
+msgstr "專輯周邊"
+
+#: src/ui/details.rs
+msgid "More by this artist"
+msgstr "此藝人的更多作品"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "單集詳細資料"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "Podcast 章節"
+
+#: src/ui/details.rs
+msgid "Your updates"
+msgstr "你的動態"
+
+#: src/ui/details.rs
+msgid "You're all caught up"
+msgstr "目前沒有新通知"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "在你的播放清單中"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "檢查其餘播放清單"

@@ -1,0 +1,105 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "data": {
+  "concertLocations": {
+   "items": [
+    {
+     "geonameId": "1234",
+     "fullName": "City 1, AA"
+    }
+   ]
+  },
+  "liveEventsFeed": {
+   "sections": [
+    {
+     "key": "Section 1",
+     "concerts": [
+      {
+       "data": {
+        "title": "Concert 1",
+        "location": {
+         "name": "Venue 1",
+         "city": "City 1"
+        },
+        "startDateIsoString": "2030-06-01T20:00+02:00",
+        "uri": "spotify:concert:0000000000000000000001"
+       }
+      },
+      {
+       "__typename": "ConcertGroup",
+       "concerts": [
+        {
+         "data": {
+          "title": "Concert 2",
+          "location": {
+           "name": "Venue 2",
+           "city": "City 1"
+          },
+          "startDateIsoString": "2030-06-01T20:00+02:00",
+          "uri": "spotify:concert:0000000000000000000002"
+         }
+        },
+        {
+         "data": {
+          "title": "Concert 3",
+          "location": {
+           "name": "Venue 3",
+           "city": "City 1"
+          },
+          "startDateIsoString": "2030-06-01T20:00+02:00",
+          "uri": "spotify:concert:0000000000000000000003"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "concert": {
+   "title": "Concert 1",
+   "location": {
+    "name": "Venue 1",
+    "city": "City 1"
+   },
+   "startDateIsoString": "2030-06-01T20:00+02:00",
+   "uri": "spotify:concert:0000000000000000000001",
+   "offers": {
+    "items": [
+     {
+      "urlType": "EVENT_PAGE"
+     }
+    ]
+   },
+   "artists": {
+    "items": [
+     {
+      "data": {
+       "uri": "spotify:artist:artist0000000000000001",
+       "profile": {
+        "name": "Artist 1"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "concerts": {
+   "concerts": {
+    "items": [
+     {
+      "data": {
+       "title": "Concert 1",
+       "location": {
+        "name": "Venue 1",
+        "city": "City 1"
+       },
+       "startDateIsoString": "2030-06-01T20:00+02:00",
+       "uri": "spotify:concert:0000000000000000000001"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

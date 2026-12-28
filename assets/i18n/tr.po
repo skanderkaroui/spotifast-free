@@ -4779,3 +4779,67 @@ msgstr "Spotify’ı indir"
 #: src/ui/widgets.rs:1605
 msgid "Copy embed code"
 msgstr "Yerleştirme kodunu kopyala"
+
+#: src/ui/details.rs
+msgid "Concerts"
+msgstr "Konserler"
+
+#: src/ui/details.rs
+msgid "Search cities"
+msgstr "Şehir ara"
+
+#: src/ui/details.rs
+msgid "No upcoming concerts"
+msgstr "Yaklaşan konser yok"
+
+#: src/ui/details.rs
+msgid "Find tickets on Spotify"
+msgstr "Spotify’da bilet bul"
+
+#: src/ui/details.rs
+msgid "Podcast charts"
+msgstr "Podcast listeleri"
+
+#: src/ui/details.rs
+msgid "More like this"
+msgstr "Buna benzer daha fazla içerik"
+
+#: src/ui/details.rs
+msgid "Recommended releases"
+msgstr "Önerilen yayınlar"
+
+#: src/ui/details.rs
+msgid "Other versions"
+msgstr "Diğer sürümler"
+
+#: src/ui/details.rs
+msgid "Album merch"
+msgstr "Albüm ürünleri"
+
+#: src/ui/details.rs
+msgid "More by this artist"
+msgstr "Bu sanatçıdan daha fazlası"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "Bölüm ayrıntıları"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "Podcast bölümleri"
+
+#: src/ui/details.rs
+msgid "Your updates"
+msgstr "Güncellemelerin"
+
+#: src/ui/details.rs
+msgid "You're all caught up"
+msgstr "Yeni bir bildirim yok"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "Çalma listelerinde"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "Kalan çalma listelerini kontrol et"

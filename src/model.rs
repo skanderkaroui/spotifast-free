@@ -118,6 +118,7 @@ fn episode_retained_bytes(episode: &Episode) -> usize {
 /// Every screen the central panel can show.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Page {
+    Details(crate::free_details::View),
     Home,
     TopSongs,
     /// The songs of the latest releases from followed artists.
@@ -145,6 +146,8 @@ pub enum Page {
 impl Page {
     pub fn encode(&self) -> String {
         match self {
+            // Free detail pages are session-only. Never save city queries.
+            Page::Details(_) => "home".into(),
             Page::Home => "home".into(),
             Page::TopSongs => "top-songs".into(),
             Page::NewReleases => "new-releases".into(),
@@ -1368,6 +1371,8 @@ pub enum LyricsPosition {
 pub enum Action {
     RequestRecommendedSongs(String),
     FreeAccount(crate::free_account::Request),
+    EditCity(String),
+    ReadDetails(crate::free_details::View),
     Open(Page),
     /// Opens the radio of a song shown in a list, after caching the row's
     /// song so the page has its name and cover (#644).

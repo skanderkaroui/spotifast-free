@@ -52,7 +52,13 @@ every song and every ad itself, with its own DRM and restrictions.
 | What | On a Free account |
 |---|---|
 | **Plays** | A playlist, album, song, list of songs or Liked Songs; next, previous, seek, shuffle, repeat, volume (it follows the slider as you drag), add to queue, Play next, reorder, remove and clear the queue, and Spotify's radio |
-| **Shows** | Song credits from the player or a song’s menu, artist biographies, artist playlists, concert dates and merch links where available, play counts on artist and album pages, artist followers and monthly listeners, Spotify's own lyrics (LRCLIB as fallback), playlist folders, EPs labelled as EPs, public profiles and their playlists from playlist owners and collaborators, who added each song to a shared playlist, and audiobook authors, narrators, chapter lists and access notices |
+| **Episode details** | Right-click a podcast episode for its description, show, related episodes and chapter times when available. |
+| **Your updates** | Open notifications from the account menu without marking them as read. |
+| **Album pages** | Other editions, more releases by the artist and album merch. Merchandise opens in Spotify’s shop in your browser. |
+| **Song info** | Right-click a song to see its artists and album. Choose other versions, similar songs or recommended releases below them, or expand In your playlists to see which editable playlists contain it. |
+| **Podcast charts** | In the account menu, choose a country and one of its charts or genres. Select a ranked podcast to see its episodes. |
+| **Concerts** | Choose Live Events in Browse or Concerts in the account menu, search for a city and select it, or open Concerts on an artist page. Ticket links open Spotify in your browser. |
+| **Shows** | Song credits under Now playing in the queue sidebar, in the player or in a song’s menu, artist biographies, artist playlists, concert dates and merch links where available, play counts on artist and album pages, artist followers and monthly listeners, Spotify's own lyrics (LRCLIB as fallback), playlist folders, EPs labelled as EPs, public profiles and their playlists from playlist owners and collaborators, who added each song to a shared playlist, and audiobook authors, narrators, chapter lists and access notices |
 | **Edits** | Create, rename and describe playlists, add, move and remove songs, change a cover, save albums, shows and episodes, follow playlists |
 | **Your Library** | Search and sort each shelf in the sidebar. Use **+** to create a playlist or folder. Right-click to pin or unpin items on Spotify, move playlists and folders, or rename or delete a folder without deleting its contents |
 | **People** | Follow or unfollow people on their profiles, independently of saving their playlists. Choose whether followers, following and published playlists appear on your profile |

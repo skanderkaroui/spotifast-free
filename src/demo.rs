@@ -1190,6 +1190,84 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                     app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
                 }
             }
+            #[cfg(free_helper)]
+            "free-concerts" => {
+                let view = crate::free_details::Events::Concerts {
+                    city: "1234".into(),
+                    name: "City 1".into(),
+                };
+                let data =
+                    serde_json::from_str(include_str!("testdata/free/live-events.json")).unwrap();
+                let sheet = crate::free_concerts::parse(&view, &data).unwrap();
+                crate::free_details::demo(app, crate::free_details::View::Events(view), sheet);
+            }
+            #[cfg(free_helper)]
+            "free-updates" => {
+                let body =
+                    serde_json::from_str(include_str!("testdata/free/notifications.json")).unwrap();
+                let sheet = crate::free_notifications::parse(&body, "").unwrap();
+                crate::free_details::demo(
+                    app,
+                    crate::free_details::View::Notifications(String::new()),
+                    sheet,
+                );
+            }
+            #[cfg(free_helper)]
+            "free-episode" => {
+                let body: serde_json::Value =
+                    serde_json::from_str(include_str!("testdata/free/episode-detail.json"))
+                        .unwrap();
+                let sheet = crate::free_episode_page::parse(&body, Some(&body["markers"])).unwrap();
+                crate::free_details::demo(
+                    app,
+                    crate::free_details::View::Episode(
+                        "spotify:episode:episode000000000000001".into(),
+                    ),
+                    sheet,
+                );
+            }
+            #[cfg(free_helper)]
+            "free-album" => {
+                let body: serde_json::Value =
+                    serde_json::from_str(include_str!("testdata/free/album-detail.json")).unwrap();
+                app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+                let Loadable::Loaded(album) = &mut app.album_pages.get_mut("alb0").unwrap().album
+                else {
+                    continue;
+                };
+                album.web_releases = Some(std::sync::Arc::new(crate::free_album_page::links(
+                    &body["data"]["albumUnion"],
+                )));
+                let view = crate::free_details::View::Merch(album.uri.clone());
+                let request = app.details.begin(&view, true).unwrap();
+                app.details
+                    .finish(request, crate::free_album_page::merch(&body));
+                app.open(Page::Album("alb0".into()));
+                app.restore_scroll = Some((app.page().encode(), 10_000.0));
+            }
+            #[cfg(free_helper)]
+            "free-song" => {
+                let body =
+                    serde_json::from_str(include_str!("testdata/free/song-detail.json")).unwrap();
+                let sheet = crate::free_song_page::song(&body).unwrap();
+                crate::free_details::demo(
+                    app,
+                    crate::free_details::View::Song("spotify:track:track00000000000000001".into()),
+                    sheet,
+                );
+            }
+            #[cfg(free_helper)]
+            "free-charts" => {
+                let data: serde_json::Value =
+                    serde_json::from_str(include_str!("testdata/free/podcast-charts.json"))
+                        .unwrap();
+                let sheet = crate::free_charts::parse(&data["chart"]).unwrap();
+                crate::free_details::demo(
+                    app,
+                    crate::free_details::View::Chart("spotify:podcastcharts:chart:top:us".into()),
+                    sheet,
+                );
+            }
             "recommendations-denied-before"
             | "recommendations-denied"
             | "recommendations-network"

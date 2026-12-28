@@ -21,18 +21,28 @@ pub mod emoji;
 pub mod eq;
 pub mod free_access;
 pub mod free_account;
+pub mod free_album_page;
 pub mod free_artist;
 pub mod free_books;
+#[cfg(free_helper)]
+pub mod free_charts;
+#[cfg(free_helper)]
+pub mod free_concerts;
 pub mod free_controls;
 pub mod free_credits;
 pub mod free_curation;
+pub mod free_details;
 #[cfg(free_helper)]
 pub mod free_discovery;
+#[cfg(free_helper)]
+pub mod free_episode_page;
 pub mod free_folders;
 #[cfg(free_helper)]
 pub mod free_home;
 #[cfg(free_helper)]
 pub mod free_library_saves;
+#[cfg(free_helper)]
+pub mod free_notifications;
 #[cfg(free_helper)]
 pub mod free_player;
 #[cfg(free_helper)]
@@ -49,6 +59,8 @@ pub mod free_reads;
 mod free_recommendations;
 #[cfg(free_helper)]
 mod free_releases;
+#[cfg(free_helper)]
+pub mod free_song_page;
 pub mod free_taste;
 pub mod history;
 pub mod http;

@@ -603,6 +603,20 @@
     };
   };
   const getRoutes = {
+    // Your Updates only reads. Closing the page must never reset the cursor.
+    notifications: (cursor) => {
+      if (typeof cursor !== 'string' || cursor.length > 4096) return null;
+      const next = cursor ? `&cursor=${encodeURIComponent(cursor)}` : '';
+      return `https://spclient.wg.spotify.com/gander/v2/GetNotifications?locale=&limit=20${next}`;
+    },
+    podcastChapters: (uri) => (typeof uri === 'string' && /^spotify:episode:[a-zA-Z0-9]{22}$/.test(uri)
+      ? `${PLAYLISTS}/list/podcast-chapters/${encodeURIComponent(uri)}?decorate=revision%2Clength%2Cattributes%2Ctimestamp%2Cowner%2Ccapabilities`
+      : null),
+    podcastCharts: (uri) => {
+      if (typeof uri !== 'string' || !/^spotify:podcastcharts:(?:regions|(?:region|categories):[a-z]{2}|chart:(?:(?:top|trending):[a-z]{2}|category:[a-z]{2}:[a-z_]+))$/.test(uri)) return null;
+      const chart = uri.startsWith('spotify:podcastcharts:chart:') ? '&usePodcastV3Charts=true' : '';
+      return `https://spclient.wg.spotify.com/podcast-charts-service/v2/charts/hubs?page_uri=${encodeURIComponent(uri)}${chart}&market=from_token`;
+    },
     // The account's recently played contexts (REA: recently-played/v3).
     recentlyPlayed: (recent) => (recent && typeof recent === 'object' && USERNAME.test(recent.username ?? '')
       ? `https://spclient.wg.spotify.com/recently-played/v3/user/${encodeURIComponent(recent.username)}/recently-played?format=json&limit=${Number(recent.limit) || 50}&filter=default`

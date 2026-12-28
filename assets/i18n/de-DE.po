@@ -4818,3 +4818,67 @@ msgstr "Spotify herunterladen"
 #: src/ui/widgets.rs:1605
 msgid "Copy embed code"
 msgstr "Einbettungscode kopieren"
+
+#: src/ui/details.rs
+msgid "Concerts"
+msgstr "Konzerte"
+
+#: src/ui/details.rs
+msgid "Search cities"
+msgstr "Städte suchen"
+
+#: src/ui/details.rs
+msgid "No upcoming concerts"
+msgstr "Keine anstehenden Konzerte"
+
+#: src/ui/details.rs
+msgid "Find tickets on Spotify"
+msgstr "Tickets auf Spotify suchen"
+
+#: src/ui/details.rs
+msgid "Podcast charts"
+msgstr "Podcast-Charts"
+
+#: src/ui/details.rs
+msgid "More like this"
+msgstr "Mehr davon"
+
+#: src/ui/details.rs
+msgid "Recommended releases"
+msgstr "Empfohlene Veröffentlichungen"
+
+#: src/ui/details.rs
+msgid "Other versions"
+msgstr "Andere Versionen"
+
+#: src/ui/details.rs
+msgid "Album merch"
+msgstr "Album-Merch"
+
+#: src/ui/details.rs
+msgid "More by this artist"
+msgstr "Mehr von diesem Künstler"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "Folgendetails"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "Podcast-Kapitel"
+
+#: src/ui/details.rs
+msgid "Your updates"
+msgstr "Deine Updates"
+
+#: src/ui/details.rs
+msgid "You're all caught up"
+msgstr "Du bist auf dem neuesten Stand"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "In deinen Playlists"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "Übrige Playlists prüfen"

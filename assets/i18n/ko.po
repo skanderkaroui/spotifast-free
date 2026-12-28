@@ -4709,3 +4709,67 @@ msgstr "Spotify 다운로드"
 #: src/ui/widgets.rs:1605
 msgid "Copy embed code"
 msgstr "임베드 코드 복사"
+
+#: src/ui/details.rs
+msgid "Concerts"
+msgstr "콘서트"
+
+#: src/ui/details.rs
+msgid "Search cities"
+msgstr "도시 검색"
+
+#: src/ui/details.rs
+msgid "No upcoming concerts"
+msgstr "예정된 콘서트 없음"
+
+#: src/ui/details.rs
+msgid "Find tickets on Spotify"
+msgstr "Spotify에서 티켓 찾기"
+
+#: src/ui/details.rs
+msgid "Podcast charts"
+msgstr "팟캐스트 차트"
+
+#: src/ui/details.rs
+msgid "More like this"
+msgstr "비슷한 콘텐츠"
+
+#: src/ui/details.rs
+msgid "Recommended releases"
+msgstr "추천 발매작"
+
+#: src/ui/details.rs
+msgid "Other versions"
+msgstr "다른 버전"
+
+#: src/ui/details.rs
+msgid "Album merch"
+msgstr "앨범 굿즈"
+
+#: src/ui/details.rs
+msgid "More by this artist"
+msgstr "이 아티스트의 다른 음악"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "에피소드 세부정보"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "팟캐스트 챕터"
+
+#: src/ui/details.rs
+msgid "Your updates"
+msgstr "내 소식"
+
+#: src/ui/details.rs
+msgid "You're all caught up"
+msgstr "새로운 소식이 없습니다"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "내 플레이리스트에서"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "나머지 플레이리스트 확인"

@@ -4725,3 +4725,67 @@ msgstr "Unduh Spotify"
 #: src/ui/widgets.rs:1605
 msgid "Copy embed code"
 msgstr "Salin kode sematan"
+
+#: src/ui/details.rs
+msgid "Concerts"
+msgstr "Konser"
+
+#: src/ui/details.rs
+msgid "Search cities"
+msgstr "Cari kota"
+
+#: src/ui/details.rs
+msgid "No upcoming concerts"
+msgstr "Tidak ada konser mendatang"
+
+#: src/ui/details.rs
+msgid "Find tickets on Spotify"
+msgstr "Cari tiket di Spotify"
+
+#: src/ui/details.rs
+msgid "Podcast charts"
+msgstr "Tangga podcast"
+
+#: src/ui/details.rs
+msgid "More like this"
+msgstr "Lainnya seperti ini"
+
+#: src/ui/details.rs
+msgid "Recommended releases"
+msgstr "Rilisan yang direkomendasikan"
+
+#: src/ui/details.rs
+msgid "Other versions"
+msgstr "Versi lain"
+
+#: src/ui/details.rs
+msgid "Album merch"
+msgstr "Merch album"
+
+#: src/ui/details.rs
+msgid "More by this artist"
+msgstr "Lainnya dari artis ini"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "Detail episode"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "Bab podcast"
+
+#: src/ui/details.rs
+msgid "Your updates"
+msgstr "Pembaruanmu"
+
+#: src/ui/details.rs
+msgid "You're all caught up"
+msgstr "Tidak ada kabar baru"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "Di playlist kamu"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "Periksa playlist lainnya"

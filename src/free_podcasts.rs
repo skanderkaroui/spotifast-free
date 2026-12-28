@@ -41,7 +41,7 @@ pub fn show_episodes_query(uri: &str, offset: u32, limit: u32) -> Value {
 pub fn episode_query(uri: &str) -> Value {
     persisted(
         "getEpisodeOrChapter",
-        "5f77db47e5a2ce6680330bb61317aa09e17ddd1d189513cb218e7cd3e43288be",
+        "ba44ed60ac53e1dee63e6a9afd961ed14ecfd222fe5a1c0d8864172be1508266",
         json!({"uri": uri, "includeEpisodeContentRatingsV2": true}),
     )
 }

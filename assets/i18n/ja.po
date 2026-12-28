@@ -4767,3 +4767,67 @@ msgstr "Spotifyをダウンロード"
 #: src/ui/widgets.rs:1605
 msgid "Copy embed code"
 msgstr "埋め込みコードをコピー"
+
+#: src/ui/details.rs
+msgid "Concerts"
+msgstr "コンサート"
+
+#: src/ui/details.rs
+msgid "Search cities"
+msgstr "都市を検索"
+
+#: src/ui/details.rs
+msgid "No upcoming concerts"
+msgstr "開催予定のコンサートはありません"
+
+#: src/ui/details.rs
+msgid "Find tickets on Spotify"
+msgstr "Spotifyでチケットを探す"
+
+#: src/ui/details.rs
+msgid "Podcast charts"
+msgstr "ポッドキャストランキング"
+
+#: src/ui/details.rs
+msgid "More like this"
+msgstr "似たコンテンツ"
+
+#: src/ui/details.rs
+msgid "Recommended releases"
+msgstr "おすすめのリリース"
+
+#: src/ui/details.rs
+msgid "Other versions"
+msgstr "その他のバージョン"
+
+#: src/ui/details.rs
+msgid "Album merch"
+msgstr "アルバムグッズ"
+
+#: src/ui/details.rs
+msgid "More by this artist"
+msgstr "このアーティストの他の作品"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "エピソードの詳細"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "ポッドキャストのチャプター"
+
+#: src/ui/details.rs
+msgid "Your updates"
+msgstr "あなたへのお知らせ"
+
+#: src/ui/details.rs
+msgid "You're all caught up"
+msgstr "新しいお知らせはありません"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "あなたのプレイリスト内"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "残りのプレイリストを確認"

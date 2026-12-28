@@ -3705,6 +3705,7 @@ pub fn album(app: &mut App, ui: &mut egui::Ui, id: &str) {
                     palette.dim,
                 );
             }
+            super::details::album(app, ui, album);
         }
         Loadable::Loading | Loadable::NotLoaded => {
             if let Some(album) = &preview {
@@ -5939,6 +5940,7 @@ mod tests {
                     ],
                     album: Some(Album {
                         id: format!("alb_{i}"),
+                        web_releases: None,
                         name: albums[i].to_string(),
                         uri: format!("spotify:album:alb_{i}"),
                         images: vec![],

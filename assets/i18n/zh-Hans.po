@@ -4614,3 +4614,67 @@ msgstr "下载 Spotify"
 #: src/ui/widgets.rs:1605
 msgid "Copy embed code"
 msgstr "复制嵌入代码"
+
+#: src/ui/details.rs
+msgid "Concerts"
+msgstr "演唱会"
+
+#: src/ui/details.rs
+msgid "Search cities"
+msgstr "搜索城市"
+
+#: src/ui/details.rs
+msgid "No upcoming concerts"
+msgstr "暂无即将举行的演唱会"
+
+#: src/ui/details.rs
+msgid "Find tickets on Spotify"
+msgstr "在 Spotify 查找门票"
+
+#: src/ui/details.rs
+msgid "Podcast charts"
+msgstr "播客排行榜"
+
+#: src/ui/details.rs
+msgid "More like this"
+msgstr "更多类似内容"
+
+#: src/ui/details.rs
+msgid "Recommended releases"
+msgstr "推荐发行作品"
+
+#: src/ui/details.rs
+msgid "Other versions"
+msgstr "其他版本"
+
+#: src/ui/details.rs
+msgid "Album merch"
+msgstr "专辑周边"
+
+#: src/ui/details.rs
+msgid "More by this artist"
+msgstr "该艺人的更多作品"
+
+#: src/ui/details.rs
+msgid "Episode details"
+msgstr "单集详情"
+
+#: src/ui/details.rs
+msgid "Podcast chapters"
+msgstr "播客章节"
+
+#: src/ui/details.rs
+msgid "Your updates"
+msgstr "你的动态"
+
+#: src/ui/details.rs
+msgid "You're all caught up"
+msgstr "暂无新通知"
+
+#: src/ui/details.rs
+msgid "In your playlists"
+msgstr "在你的歌单中"
+
+#: src/ui/details.rs
+msgid "Check remaining playlists"
+msgstr "检查其余歌单"

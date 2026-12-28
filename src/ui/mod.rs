@@ -8,6 +8,7 @@ mod book;
 pub mod collection;
 mod credits;
 mod curation;
+pub(crate) mod details;
 pub(crate) mod devices;
 mod dialogs;
 mod discovery;
@@ -368,7 +369,11 @@ fn central(app: &mut App, ui: &mut egui::Ui) {
             // The wash belongs to the page's hero, so it scrolls away with
             // it. The page's offset is known once it has been laid out, so
             // the previous frame's serves.
-            let scrolled_id = Id::unique(("page-scrolled", page.encode()));
+            let page_key = match &page {
+                Page::Details(view) => format!("details:{}", Id::unique(view).value()),
+                _ => page.encode(),
+            };
+            let scrolled_id = Id::unique(("page-scrolled", &page_key));
             let scrolled = ui
                 .ctx()
                 .data(|data| data.get_temp::<f32>(scrolled_id))
@@ -397,7 +402,6 @@ fn central(app: &mut App, ui: &mut egui::Ui) {
                     slow_banner(app, ui);
                 }
             }
-            let page_key = page.encode();
             let mut area = egui::ScrollArea::vertical().auto_shrink([false, false]);
             if let Some((_, offset)) = app.restore_scroll.take().filter(|(at, _)| *at == page_key) {
                 area = area.vertical_scroll_offset(offset);
@@ -419,6 +423,7 @@ fn central(app: &mut App, ui: &mut egui::Ui) {
                             ui.set_min_width(ui.available_width());
                             match page {
                                 Page::Home => home::show(app, ui),
+                                Page::Details(view) => details::show(app, ui, view),
                                 Page::TopSongs => collection::top_songs(app, ui),
                                 Page::NewReleases => new_releases::page(app, ui),
                                 Page::Discover(view) => discovery::show(app, ui, view),

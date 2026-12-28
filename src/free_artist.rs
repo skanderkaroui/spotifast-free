@@ -67,7 +67,7 @@ pub(crate) fn overview(artist: &serde_json::Value) -> Overview {
                     .filter(|s| !s.is_empty())
                     .collect::<Vec<_>>()
                     .join(" · ");
-                Some((label, format!("https://open.spotify.com/concert/{id}")))
+                Some((label, id.into()))
             })
             .collect(),
         merch: artist
@@ -101,6 +101,7 @@ mod tests {
         assert_eq!(a.playlists[0].name, "Playlist 1");
         assert_eq!(a.featuring[0].name, "Playlist 2");
         assert_eq!(a.concerts[0].0, "2030-01-02 · Venue 1 · City 1");
+        assert_eq!(a.concerts[0].1, "concert000000000000001");
         assert_eq!(a.merch[0].0, "Item 1");
     }
     #[test]
