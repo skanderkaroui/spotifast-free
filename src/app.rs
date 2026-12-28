@@ -4804,7 +4804,7 @@ impl App {
         self.devices_failed_at = None;
         self.search.results = Loadable::NotLoaded;
         self.search.committed.clear();
-        self.discovery = Default::default();
+        self.discovery.clear_account();
         self.search.committed_run = None;
         self.search.typed_entry = None;
         self.search.playlists = None;
@@ -12126,6 +12126,7 @@ impl App {
             self.retain_table_rows(&page);
             return;
         }
+        self.discovery.leave();
         self.history.truncate(self.history_index + 1);
         self.history.push(page.clone());
         if self.history.len() > 60 {
@@ -16175,6 +16176,7 @@ impl App {
                     self.pending_link = None;
                     self.linked_song = None;
                     self.prerelease_request = None;
+                    self.discovery.leave();
                     self.history_index -= 1;
                     let page = self.page().clone();
                     self.touch_page(&page);
@@ -16188,6 +16190,7 @@ impl App {
                     self.pending_link = None;
                     self.linked_song = None;
                     self.prerelease_request = None;
+                    self.discovery.leave();
                     self.history_index += 1;
                     let page = self.page().clone();
                     self.touch_page(&page);

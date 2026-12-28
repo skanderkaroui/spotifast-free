@@ -201,23 +201,22 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
         }
     }
     if app.discovery.view.as_ref() != Some(&view) {
-        app.actions.push(Action::ReadDiscovery(view, 0));
-        widgets::loading_row(ui, &palette, locale);
-        return;
+        app.actions.push(Action::ReadDiscovery(view.clone(), 0));
+        if app.discovery.visible(&view).is_none() {
+            widgets::loading_row(ui, &palette, locale);
+            return;
+        }
     }
-    if let Some(error) = app.discovery.error.clone() {
+    if app.discovery.view.as_ref() == Some(&view)
+        && let Some(error) = app.discovery.error.clone()
+    {
         widgets::error_row(ui, app, &error, None);
         if ui.button(gettext(locale, "Retry").as_ref()).clicked() {
-            let off = app
-                .discovery
-                .sheet
-                .as_ref()
-                .and_then(|s| s.next)
-                .unwrap_or(0);
+            let off = app.discovery.retry_offset;
             app.actions.push(Action::ReadDiscovery(view.clone(), off));
         }
     }
-    if let Some(sheet) = app.discovery.sheet.clone() {
+    if let Some(sheet) = app.discovery.visible(&view).cloned() {
         if !sheet.title.is_empty() {
             theme::section_title(ui, &palette, &sheet.title);
         }
@@ -371,7 +370,11 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
             }
         }
     }
-    if app.discovery.pending.is_some() {
+    if app
+        .discovery
+        .pending
+        .is_some_and(|offset| offset > 0 || app.discovery.sheet.is_none())
+    {
         widgets::loading_row(ui, &palette, locale);
     }
 }

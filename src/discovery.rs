@@ -111,10 +111,40 @@ pub struct State {
     pub sheet: Option<Arc<Sheet>>,
     pub pending: Option<u32>,
     pub error: Option<String>,
+    pub retry_offset: u32,
     pub search_chips: Option<(String, Vec<Kind>)>,
     serial: u64,
+    first: Option<Arc<Sheet>>,
+    recent: std::collections::VecDeque<(View, Arc<Sheet>, Option<Arc<Sheet>>)>,
 }
 impl State {
+    pub fn clear_account(&mut self) {
+        let serial = self.serial.wrapping_add(1);
+        *self = Self {
+            serial,
+            ..Default::default()
+        };
+    }
+    pub fn leave(&mut self) {
+        if let (Some(view), Some(sheet)) = (self.view.take(), self.sheet.take()) {
+            self.recent.retain(|(old, _, _)| old != &view);
+            self.recent.push_front((view, sheet, self.first.take()));
+            self.recent.truncate(8);
+        }
+        self.pending = None;
+        self.error = None;
+        self.first = None;
+    }
+    pub fn visible(&self, view: &View) -> Option<&Arc<Sheet>> {
+        if self.view.as_ref() == Some(view) {
+            self.sheet.as_ref()
+        } else {
+            self.recent
+                .iter()
+                .find(|(v, _, _)| v == view)
+                .map(|(_, s, _)| s)
+        }
+    }
     pub fn awaits(&self, view: &View, serial: u64, offset: u32) -> bool {
         self.view.as_ref() == Some(view) && self.serial == serial && self.pending == Some(offset)
     }
@@ -123,8 +153,17 @@ impl State {
             if offset != 0 {
                 return None;
             }
+            self.leave();
+            if let Some((_, s, head)) = self
+                .recent
+                .iter()
+                .position(|(v, _, _)| v == view)
+                .and_then(|i| self.recent.remove(i))
+            {
+                self.sheet = Some(s);
+                self.first = head;
+            }
             self.view = Some(view.clone());
-            self.sheet = None;
             self.error = None;
             self.pending = None;
         }
@@ -133,6 +172,7 @@ impl State {
         }
         self.serial = self.serial.wrapping_add(1);
         self.pending = Some(offset);
+        self.retry_offset = offset;
         self.error = None;
         Some(self.serial)
     }
@@ -181,9 +221,57 @@ impl State {
                     }
                     sheet.next = new.next.filter(|n| *n > offset && added);
                 } else {
-                    self.sheet = Some(Arc::new(new));
+                    // A revalidation of the same first page must not discard the pages already scrolled through.
+                    if self.first.as_deref() != Some(&new) {
+                        let fresh = Arc::new(new);
+                        self.first = Some(fresh.clone());
+                        self.sheet = Some(fresh);
+                    }
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod cache_tests {
+    use super::*;
+    #[test]
+    fn discovery_back_revalidates_behind_cached_pages_and_account_reset_rejects_old_reads() {
+        let v = View::Timeline;
+        let mut s = State::default();
+        let serial = s.begin(&v, 0).unwrap();
+        let first = Sheet {
+            next: Some(1),
+            ..Default::default()
+        };
+        s.finish(&v, serial, 0, Ok(first.clone()));
+        let serial = s.begin(&v, 1).unwrap();
+        s.finish(&v, serial, 1, Ok(Sheet::default()));
+        s.leave();
+        assert!(s.visible(&v).unwrap().next.is_none());
+        let serial = s.begin(&v, 0).unwrap();
+        assert!(s.visible(&v).unwrap().next.is_none());
+        s.finish(&v, serial, 0, Ok(first));
+        assert!(s.visible(&v).unwrap().next.is_none());
+        let stale = s.begin(&v, 0).unwrap();
+        s.clear_account();
+        assert!(s.visible(&v).is_none());
+        let current = s.begin(&v, 0).unwrap();
+        assert_ne!(stale, current);
+        s.finish(&v, stale, 0, Ok(Sheet::default()));
+        assert!(s.visible(&v).is_none());
+    }
+    #[test]
+    fn discovery_navigation_cache_is_bounded() {
+        let mut s = State::default();
+        for i in 0..12 {
+            let v = View::Genre(i.to_string());
+            let serial = s.begin(&v, 0).unwrap();
+            s.finish(&v, serial, 0, Ok(Sheet::default()));
+            s.leave();
+        }
+        assert_eq!(s.recent.len(), 8);
+        assert!(s.visible(&View::Genre("0".into())).is_none());
     }
 }
