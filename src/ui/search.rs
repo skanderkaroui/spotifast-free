@@ -486,6 +486,9 @@ pub(super) fn song_row(
     // follows it (autoplay), as the Spotify apps do; the other results are
     // not a queue. A one-song list loads as that song's own context.
     let context = song_row_context(item.uri());
+    // Compact upstream rows have no heart or More button. Free's ranked
+    // results show both, even without a separate album column.
+    let compact = !full && !app.free_web_player();
     widgets::track_row(
         ui,
         app,
@@ -501,7 +504,7 @@ pub(super) fn song_row(
             added_by_id: None,
             show_added_by: false,
             show_plays: false,
-            compact: !full,
+            compact,
             thin: false,
             shift: 0.0,
             picked: false,

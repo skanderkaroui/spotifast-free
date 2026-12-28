@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Spotifast\n"
 "Report-Msgid-Bugs-To: https://github.com/crmne/spotifast/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-28 10:37+0100\n"
+"POT-Creation-Date: 2026-12-28 10:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -117,23 +117,23 @@ msgid "Library"
 msgstr ""
 
 #: src/ui/sidebar.rs:1190 src/app.rs:11568 src/model.rs:928
-#: src/ui/search.rs:703 src/discovery.rs:29
+#: src/ui/search.rs:711 src/discovery.rs:29
 msgid "Playlists"
 msgstr ""
 
 #: src/ui/sidebar.rs:1191 src/model.rs:927 src/model.rs:1098
-#: src/ui/library.rs:17 src/ui/palette.rs:131 src/ui/search.rs:630
+#: src/ui/library.rs:17 src/ui/palette.rs:131 src/ui/search.rs:638
 #: src/discovery.rs:28
 msgid "Albums"
 msgstr ""
 
 #: src/ui/sidebar.rs:1192 src/model.rs:926 src/ui/library.rs:22
-#: src/ui/palette.rs:132 src/ui/search.rs:555 src/discovery.rs:27
+#: src/ui/palette.rs:132 src/ui/search.rs:563 src/discovery.rs:27
 msgid "Artists"
 msgstr ""
 
 #: src/ui/sidebar.rs:1193 src/model.rs:929 src/ui/library.rs:27
-#: src/ui/palette.rs:133 src/ui/search.rs:754 src/discovery.rs:33
+#: src/ui/palette.rs:133 src/ui/search.rs:762 src/discovery.rs:33
 msgid "Podcasts"
 msgstr ""
 
@@ -148,7 +148,7 @@ msgstr ""
 
 #: src/ui/sidebar.rs:1333 src/ui/widgets.rs:1568 src/app.rs:5179
 #: src/ui/artist.rs:293 src/ui/artist.rs:781 src/ui/home.rs:892
-#: src/ui/library.rs:113 src/ui/search.rs:177 src/ui/search.rs:519
+#: src/ui/library.rs:113 src/ui/search.rs:177 src/ui/search.rs:527
 #: src/ui/winamp/playlist.rs:759
 msgid "Artist"
 msgstr ""
@@ -3227,7 +3227,7 @@ msgid "New releases"
 msgstr ""
 
 #. Translators: {owner} is the name of the playlist's owner.
-#: src/ui/home.rs:551 src/ui/search.rs:658
+#: src/ui/home.rs:551 src/ui/search.rs:666
 #, rust-format
 msgid "By {owner}"
 msgstr ""
