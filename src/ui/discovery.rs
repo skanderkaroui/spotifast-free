@@ -27,8 +27,12 @@ fn card_action(uri: &str) -> Option<Action> {
     }
     match kind {
         "genre" | "page" => Some(open(View::Genre(uri.into()))),
-        "user" | "author" => Some(Action::OpenUrl(format!(
-            "https://open.spotify.com/{kind}/{id}"
+        "user" if crate::free_profiles::valid_user(id) => Some(Action::Open(Page::Profile(
+            id.into(),
+            crate::free_profiles::Tab::Overview,
+        ))),
+        "author" => Some(Action::OpenUrl(format!(
+            "https://open.spotify.com/author/{id}"
         ))),
         "track" | "episode" => Some(Action::OpenLink(uri.into())),
         _ => Page::from_uri(uri).map(Action::Open),
@@ -391,6 +395,17 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn people_open_native_profiles_but_authors_keep_their_own_page() {
+        assert!(
+            matches!(card_action("spotify:user:listener"), Some(Action::Open(Page::Profile(user, crate::free_profiles::Tab::Overview))) if user == "listener")
+        );
+        assert!(card_action("spotify:user:..").is_none());
+        assert!(
+            matches!(card_action("spotify:author:writer"), Some(Action::OpenUrl(url)) if url == "https://open.spotify.com/author/writer")
+        );
+    }
 
     #[test]
     fn audiobook_cards_open_the_native_show_page_without_playing() {
