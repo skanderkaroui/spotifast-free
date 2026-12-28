@@ -38,7 +38,9 @@ The interface includes complete
 
 On Free, open **Search** before typing to browse genres and moods or revisit recent searches from Spotify. Search results follow the web player’s order and filters, including profiles, audiobooks and authors. Podcasts and episodes have separate **Show all** lists.
 
-**Home** has the web player’s Music, Podcasts and Audiobooks filters. Open **Show all** on a Home or genre shelf to see more. **Listening history** groups plays by day and lets you expand listening sessions. **What’s New** lists new music and podcast episodes from creators you follow. Refresh the current discovery page with `Cmd+R` on macOS or `F5`.
+**Home** has the web player’s Music, Podcasts and Audiobooks filters. Open **Show all** on a Home or genre shelf to see more. Refresh the current discovery page with `Cmd+R` on macOS or `F5`.
+
+Choose **Recent** in the account menu for **Listening history**, grouped by day with expandable listening sessions. The bell opens **What’s New** for music and podcast episodes from creators you follow. If the bell doesn't fit, choose **What’s New** in the account menu.
 
 ## Spotify Free
 
@@ -53,12 +55,12 @@ every song and every ad itself, with its own DRM and restrictions.
 | **Episode details** | Right-click a podcast episode for its description, show, related episodes and chapter times when available. |
 | **Your updates** | Open notifications from the account menu without marking them as read. |
 | **Album pages** | Other editions, more releases by the artist and album merch. Merchandise opens in Spotify’s shop in your browser. |
-| **Song info** | Right-click a song for its artists, album, other versions, similar songs, recommended releases and the playlists you can edit that contain it. |
+| **Song info** | Right-click a song to see its artists and album. Choose other versions, similar songs or recommended releases below them, or expand In your playlists to see which editable playlists contain it. |
 | **Podcast charts** | In the account menu, choose a country and one of its charts or genres. Select a ranked podcast to see its episodes. |
 | **Concerts** | Choose Live Events in Browse or Concerts in the account menu, search for a city and select it, or open Concerts on an artist page. Ticket links open Spotify in your browser. |
-| **Shows** | Song credits from the player or a song’s menu, artist biographies, artist playlists, concert dates and merch links where available, play counts on artist and album pages, artist followers and monthly listeners, Spotify's own lyrics (LRCLIB as fallback), playlist folders, EPs labelled as EPs, public profiles and their playlists from playlist owners and collaborators, who added each song to a shared playlist, and audiobook authors, narrators, chapter lists and access notices |
+| **Shows** | Song credits under Now playing in the queue sidebar, in the player or in a song’s menu, artist biographies, artist playlists, concert dates and merch links where available, play counts on artist and album pages, artist followers and monthly listeners, Spotify's own lyrics (LRCLIB as fallback), playlist folders, EPs labelled as EPs, public profiles and their playlists from playlist owners and collaborators, who added each song to a shared playlist, and audiobook authors, narrators, chapter lists and access notices |
 | **Edits** | Create, rename and describe playlists, add, move and remove songs, change a cover, save albums, shows and episodes, follow playlists |
-| **Your Library** | Choose Spotify in the sidebar for account filters, search and sorting. Pin and unpin items on your Spotify account. Create, rename and move folders, move playlists, or remove a folder while keeping its contents |
+| **Your Library** | Search and sort each shelf in the sidebar. Use **+** to create a playlist or folder. Right-click to pin or unpin items on Spotify, move playlists and folders, or rename or delete a folder without deleting its contents |
 | **People** | Follow or unfollow people on their profiles, independently of saving their playlists. Choose whether followers, following and published playlists appear on your profile |
 | **Taste profile** | Right-click a song or playlist to exclude it from recommendations or include it again |
 | **Share** | Copy an item’s Spotify link or copy HTML to embed it on a website. Neither action starts playback. |
@@ -68,17 +70,21 @@ every song and every ad itself, with its own DRM and restrictions.
 | **Linux** | Free plays through a separate helper download (castLabs Electron, about 120 MB): unpack `spotifast-…-linux-free-helper-x86_64.tar.gz` (or `aarch64`) from the release into `~/.local/share`, so it sits at `~/.local/share/spotifast-free-helper`. Spotifast Free finds it, and its sign-in offers Spotify Free |
 | **Not yet** | Free playback on Windows. That build plays Premium only, like Spotifast |
 
-On editable Free playlists, **Recommended songs** appears below the songs.
-**Refresh** asks Spotify for another batch. **Add to playlist** adds only the chosen song.
+At the end of an editable Free playlist, choose **Find more** above
+**Recommended songs** to search for songs and episodes. Open an artist or
+album to browse its tracks. **Add** adds only the chosen item. Press **Esc**
+in the search field or select **Close** to dismiss the search. **Refresh**
+below the recommendations asks Spotify for another batch.
 
-On your playlists, **Playlist access** changes who can open a link. Making a
-playlist private also takes it off your profile. **Show on profile** in the
-details editor controls only the profile listing. On shared playlists,
-**Playlist access** lists the creator, collaborators and listeners. If you
-manage the playlist, select a member’s role to change it or remove them.
-Copy a collaborator invitation there to share a link valid for seven days.
-At the end of an editable playlist, **Find more** searches for songs and
-episodes. Open an artist or album to browse its tracks, then choose **Add to playlist**.
+On your playlists, choose **More → Make private** or **Make public** to
+change who can open a link. Making a playlist private also takes it off your
+profile. **Show on profile** in the details editor controls only the profile
+listing. **More → Invite collaborators** lets you copy a seven-day invite.
+
+Select **Collaborators** beside the playlist details to see **Shared with**,
+or choose **More → Shared with** if the playlist isn't shared yet. Select a
+name to open a profile. If you manage the playlist, select a member’s role
+to change it or remove them.
 
 To copy a playlist, choose **More → Add to playlist** on the playlist page.
 Select **New playlist** to name the copy or choose an existing playlist.
@@ -178,7 +184,7 @@ Spotify lyrics without changing players.
 | **Local files** | Premium: play the local files your playlists list from a folder you choose in Settings, at any sample rate. Names show spaces and accents correctly, including in cached playlists. |
 | **Lyrics** | Spotify lyrics when the playback session is signed in, with LRCLIB as fallback. Temporary LRCLIB overloads retry and try search; older cached lyrics remain available during outages. |
 | **Spotify Connect** | Premium: play on this computer or control your other devices, including Google Cast speakers and groups. Cast devices appear as they are discovered; frequently and recently chosen outputs rise to the top. Remote volume keeps your chosen level while Spotify updates. |
-| **Queue** | Add songs to the queue. **Play next** puts a song or selection first when playing on this computer. |
+| **Queue** | Add songs to the queue. **Play next** puts a song or selection first when playing on this computer. Keep the queue open while filtering a playlist or Liked Songs. |
 | **Themes** | Choose light, dark, system appearance, or custom colours, with one theme for light mode and one for dark mode that switch with the system. On Omarchy, follow your desktop theme, in the panel, selection and muted shades each theme defines ([details](https://spotifast.rocks/settings-and-files/#follow-an-omarchy-theme)). |
 | **Desktop controls** | Use keyboard shortcuts, media keys and the command line (`spotifast play`, `next`, `now-playing`…; the command is still called `spotifast`). Start Spotifast Free with your computer, with its window or in the tray. |
 | **Winamp mini player** | Use classic skins with an equalizer, playlist, and animated sound displays, also in the collapsed title bar. Premium only for the equalizer and visuals. |

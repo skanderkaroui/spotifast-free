@@ -34,17 +34,26 @@ pub(super) fn details(app: &mut App, ui: &mut egui::Ui, show: &Show, page: &Show
     ui.add_space(12.0);
     theme::section_title(ui, &app.palette, &gettext(locale, "Chapters"));
     let list = &page.chapters;
-    super::widgets::virtual_rows(ui, list.items.len(), 34.0, |ui, i| {
+    const ROW: f32 = 34.0;
+    super::widgets::virtual_rows(ui, list.items.len(), ROW, |ui, i| {
         let ch = &list.items[i];
-        ui.horizontal(|ui| {
-            ui.label(&ch.name);
-            if ch.payment_required {
-                ui.weak(gettext(locale, "Locked"));
-            }
-            if let Some(ms) = ch.duration_ms {
-                ui.weak(util::format_episode_ms(locale, ms));
-            }
-        });
+        // Reserve the trailing details before giving the title the remaining width.
+        ui.allocate_ui_with_layout(
+            egui::vec2(ui.available_width(), ROW),
+            egui::Layout::right_to_left(egui::Align::Center),
+            |ui| {
+                ui.set_min_height(ROW);
+                if let Some(ms) = ch.duration_ms {
+                    theme::subtle(ui, &app.palette, &util::format_episode_ms(locale, ms));
+                }
+                if ch.payment_required {
+                    theme::subtle(ui, &app.palette, &gettext(locale, "Locked"));
+                }
+                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    theme::text(ui, &ch.name, theme::regular(14.0), app.palette.text);
+                });
+            },
+        );
     });
     if list.loading {
         ui.spinner();

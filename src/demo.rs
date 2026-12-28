@@ -1451,7 +1451,8 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 }
             }
             #[cfg(free_helper)]
-            "free-library" => {
+            "free-library" | "free-library-create" => {
+                app.web_account.demo_create_menu = surface == "free-library-create";
                 if let Some(user) = &mut app.user {
                     user.product = Some("free".into());
                 }
@@ -1464,15 +1465,19 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                     playlists: false,
                     locked: false,
                 });
-                app.web_account.library.loaded = true;
-                let v = serde_json::from_str(include_str!("testdata/free/account-library.json"))
-                    .unwrap();
-                app.web_account.library.results =
-                    crate::free_library::parse(&v, &Default::default()).unwrap();
-                app.web_account
-                    .pins
-                    .keys
-                    .push(crate::settings::LIKED_SONGS_KEY.into());
+                let pins = &mut app.web_account.pins;
+                pins.keys = vec![crate::settings::LIKED_SONGS_KEY.into()];
+                for uri in [
+                    crate::settings::LIKED_SONGS_KEY,
+                    crate::free_account::EPISODES,
+                    "spotify:playlist:pl0",
+                    "spotify:playlist:pl4",
+                    "spotify:folder:f1",
+                    "spotify:folder:f2",
+                ] {
+                    pins.pinnable
+                        .insert(uri.into(), crate::free_account::Permission::Allowed);
+                }
             }
             "library-list"
             | "library-list-narrow"
@@ -1714,7 +1719,7 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                     Some(("/home/you/Music".into(), std::sync::Arc::new(uris.into())));
             }
             #[cfg(free_helper)]
-            "find-more" | "playlist-access" => {
+            "find-more" | "playlist-access" | "playlist-more" | "shared-with" => {
                 app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
                 app.open(Page::Playlist("pl1".into()));
                 if let Some(page) = app.playlist_pages.get_mut("pl1") {
@@ -1735,6 +1740,10 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                         );
                     } else {
                         use crate::free_access::{Access, Level, Member};
+                        page.access.demo_menu = surface == "playlist-more";
+                        if surface == "shared-with" {
+                            app.dialog = Some(Dialog::SharedWith("pl1".into()));
+                        }
                         page.access.data = Some(Access {
                             admin: true,
                             base: Level::Viewer,
@@ -1750,7 +1759,7 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                                     username: "sam".into(),
                                     name: "Sam".into(),
                                     owner: false,
-                                    level: Level::Viewer,
+                                    level: Level::Contributor,
                                 },
                             ],
                         });
@@ -1889,14 +1898,18 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 let body =
                     serde_json::from_str(include_str!("testdata/free/playlist-members.json"))
                         .expect("recorded members");
-                if let Some(playlist) = app
-                    .playlist_pages
-                    .get_mut("pl1")
-                    .and_then(|page| page.playlist.get_mut())
+                if let Some(page) = app.playlist_pages.get_mut("pl1")
+                    && let Some(playlist) = page.playlist.get_mut()
                 {
                     let members = crate::free_reads::playlist(&body).unwrap().web_members;
                     playlist.owner.id = Some(members[0].username.clone());
                     playlist.owner.display_name = Some(members[0].name.clone());
+                    if let Some(access) = &mut page.access.data {
+                        for (member, source) in access.members.iter_mut().zip(&members) {
+                            member.username.clone_from(&source.username);
+                            member.name.clone_from(&source.name);
+                        }
+                    }
                     playlist.web_members = members;
                 }
             }
@@ -2739,33 +2752,55 @@ mod tests {
     #[test]
     fn free_bell_and_account_menu_leave_premium_alone() {
         use egui::accesskit::{Action as Input, Role};
-        for (free, open_profile) in [(false, false), (true, false), (true, true)] {
+        // Width here is the space left for the page after any side panels.
+        for (width, choice) in [
+            (1240.0, None),
+            (1240.0, Some("Support")),
+            (1240.0, Some("Profile")),
+            (860.0, Some("Recent")),
+            (320.0, Some("What’s New")),
+        ] {
+            let free = choice.is_some();
             let (ctx, mut app) = accessible_app("account-menu-free");
             if free {
-                apply_flags(&mut app, None, Some("free-account"));
+                apply_flags(&mut app, None, Some("free-account,free-discovery-home"));
             }
             let frame = |app: &mut App, events| {
                 let mut output = ctx.run_ui(
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             egui::Pos2::ZERO,
-                            egui::vec2(1240.0, 800.0),
+                            egui::vec2(width, 800.0),
                         )),
                         events,
                         ..Default::default()
                     },
-                    |ui| crate::ui::topbar::show(app, ui),
+                    |ui| {
+                        crate::ui::topbar::show(app, ui);
+                        if free {
+                            crate::ui::home::show(app, ui);
+                        }
+                    },
                 );
                 output.textures_delta.clear();
                 output.platform_output.accesskit_update.unwrap()
             };
             frame(&mut app, vec![]);
             let tree = frame(&mut app, vec![]);
-            let bell = tree
+            assert!(
+                !tree
+                    .nodes
+                    .iter()
+                    .any(|(_, n)| n.label() == Some("Listening history"))
+            );
+            let mut bells = tree
                 .nodes
                 .iter()
-                .find(|(_, n)| n.label() == Some("What’s New") && n.role() == Role::Button);
-            assert_eq!(bell.is_some(), free);
+                .filter(|(_, n)| n.label() == Some("What’s New") && n.role() == Role::Button);
+            let bell = bells.next();
+            let overflow = choice == Some("What’s New");
+            assert_eq!(bell.is_some(), free && !overflow);
+            assert!(bells.next().is_none(), "Home must not repeat the bell");
             if let Some((id, _)) = bell {
                 frame(&mut app, vec![accessible_action(*id, Input::Click, None)]);
                 assert!(
@@ -2794,25 +2829,37 @@ mod tests {
                     "{label}"
                 );
             }
-            if open_profile {
-                let profile = accessible_node(&menu, "Profile", Role::Button);
-                frame(
-                    &mut app,
-                    vec![accessible_action(profile, Input::Click, None)],
-                );
+            assert_eq!(
+                menu.nodes
+                    .iter()
+                    .any(|(_, n)| n.label() == Some("What’s New") && n.role() == Role::MenuItem),
+                overflow,
+            );
+            if let Some(label) = choice {
+                let item = accessible_node(&menu, label, Role::Button);
+                app.actions.clear();
+                frame(&mut app, vec![accessible_action(item, Input::Click, None)]);
+            }
+            if choice == Some("Profile") {
                 let submenu = frame(&mut app, vec![]);
                 let open = accessible_node(&submenu, "Open page", Role::Button);
                 frame(&mut app, vec![accessible_action(open, Input::Click, None)]);
                 assert!(app.actions.iter().any(|a| matches!(a,
                     Action::Open(Page::Profile(id, crate::free_profiles::Tab::Overview)) if id == "demo"
                 )));
-            } else if free {
-                let support = accessible_node(&menu, "Support", Role::Button);
-                frame(
-                    &mut app,
-                    vec![accessible_action(support, Input::Click, None)],
-                );
+            } else if choice == Some("Support") {
                 assert!(app.actions.iter().any(|a| matches!(a, crate::model::Action::OpenUrl(url) if url == "https://support.spotify.com/")));
+            } else if let Some(label) = choice {
+                let expected = if label == "Recent" {
+                    Page::Discover(crate::discovery::View::Timeline)
+                } else {
+                    Page::NewReleases
+                };
+                assert!(
+                    app.actions
+                        .iter()
+                        .any(|a| matches!(a, Action::Open(page) if page == &expected))
+                );
             }
             app.backend.shutdown();
         }
@@ -3004,6 +3051,95 @@ mod tests {
             pressed: true,
             repeat: false,
             modifiers,
+        }
+    }
+
+    #[cfg(all(free_helper, feature = "demo"))]
+    #[test]
+    fn browse_categories_wrap_inside_the_window_with_the_sidebar_open() {
+        use egui::accesskit::Role;
+        let (ctx, mut app) = accessible_app("browse-tiles");
+        apply_flags(
+            &mut app,
+            None,
+            Some("free-discovery-browse,library-list-narrow"),
+        );
+        for width in [860.0, 1240.0] {
+            let mut frame = || {
+                let mut out = ctx.run_ui(
+                    egui::RawInput {
+                        screen_rect: Some(egui::Rect::from_min_size(
+                            egui::Pos2::ZERO,
+                            egui::vec2(width, 640.0),
+                        )),
+                        ..Default::default()
+                    },
+                    |ui| app.frame_ui(ui),
+                );
+                out.textures_delta.clear();
+                out.platform_output.accesskit_update.unwrap()
+            };
+            frame();
+            let tree = frame();
+            let tile = |label| {
+                let id = accessible_node(&tree, label, Role::Button);
+                tree.nodes
+                    .iter()
+                    .find(|(key, _)| *key == id)
+                    .unwrap()
+                    .1
+                    .bounds()
+                    .unwrap()
+            };
+            let last = tile("Live Events");
+            assert!(last.x1 <= f64::from(width), "{last:?}");
+            assert_eq!(last.y0 > tile("Music").y0, width == 860.0);
+        }
+        app.backend.shutdown();
+    }
+
+    #[cfg(all(free_helper, feature = "demo"))]
+    #[test]
+    fn discovery_links_stay_reachable_beside_long_titles() {
+        use crate::discovery::View;
+        use egui::accesskit::{Action, Role};
+
+        for (surface, label) in [
+            ("free-discovery-browse", "Recent searches"),
+            ("free-discovery-home", "Show all"),
+        ] {
+            let (ctx, mut app) = accessible_app(surface);
+            apply_flags(&mut app, None, Some(surface));
+            let sheet = Arc::make_mut(app.discovery.sheet.as_mut().unwrap());
+            let section = sheet
+                .sections
+                .iter_mut()
+                .find(|s| !s.cards.is_empty() && !s.title.is_empty())
+                .unwrap();
+            section.title = "A very long shelf title ".repeat(30);
+            let target = section.more.clone().unwrap_or(View::RecentSearches);
+            accessible_frame(&ctx, &mut app, vec![]);
+            let tree = accessible_frame(&ctx, &mut app, vec![]);
+            let link = accessible_node(&tree, label, Role::Link);
+            let bounds = tree
+                .nodes
+                .iter()
+                .find(|(id, _)| *id == link)
+                .unwrap()
+                .1
+                .bounds()
+                .unwrap();
+            assert!(
+                bounds.x0 > 640.0 && bounds.x1 <= 1280.0,
+                "{label}: {bounds:?}"
+            );
+            accessible_frame(
+                &ctx,
+                &mut app,
+                vec![accessible_action(link, Action::Click, None)],
+            );
+            assert_eq!(app.page(), &Page::Discover(target));
+            app.backend.shutdown();
         }
     }
 
@@ -3241,6 +3377,133 @@ mod tests {
             assert_eq!(offset, 0.0, "{page:?}: Home returns to the top");
             app.backend.shutdown();
         }
+    }
+
+    #[cfg(all(free_helper, feature = "demo"))]
+    #[test]
+    fn library_plus_keeps_direct_creation_on_premium_and_offers_both_on_free() {
+        use egui::accesskit::{Action as AccessibleAction, Role};
+        for free in [false, true] {
+            let (ctx, mut app) = accessible_app(&format!("library-create-{free}"));
+            if free {
+                apply_flags(&mut app, None, Some("free-library,library-list-narrow"));
+            }
+            let click = |app: &mut App, label| {
+                let tree = accessible_frame(&ctx, app, vec![]);
+                let button = accessible_node(&tree, label, Role::Button);
+                accessible_frame(
+                    &ctx,
+                    app,
+                    vec![accessible_action(button, AccessibleAction::Click, None)],
+                );
+            };
+            let tree = accessible_frame(&ctx, &mut app, vec![]);
+            assert!(
+                !tree
+                    .nodes
+                    .iter()
+                    .any(|(_, node)| node.label() == Some("Create folder"))
+            );
+            if free {
+                click(&mut app, "Create");
+                let tree = accessible_frame(&ctx, &mut app, vec![]);
+                accessible_node(&tree, "Create a playlist", Role::MenuItem);
+                accessible_node(&tree, "Create folder", Role::MenuItem);
+                click(&mut app, "Create folder");
+                assert!(matches!(app.dialog, Some(Dialog::Folder { id: None, .. })));
+                assert!(app.web_account.previous_tree.is_none());
+            } else {
+                click(&mut app, "Create a playlist");
+                assert!(matches!(app.dialog, Some(Dialog::CreatePlaylist { .. })));
+            }
+            app.backend.shutdown();
+        }
+    }
+
+    #[cfg(all(free_helper, feature = "demo"))]
+    #[test]
+    fn free_folder_actions_live_on_the_folder_in_list_and_grid() {
+        use egui::accesskit::Role;
+        for grid in [false, true] {
+            let (ctx, mut app) = accessible_app(&format!("free-folder-menu-{grid}"));
+            apply_flags(&mut app, None, Some("free-library,folders"));
+            app.settings.sidebar_grid = grid;
+            let tree = accessible_frame(&ctx, &mut app, vec![]);
+            let label = app.locale.folder_state_label("Focus", false);
+            let id = accessible_node(&tree, &label, Role::Button);
+            let bounds = tree
+                .nodes
+                .iter()
+                .find(|(node, _)| *node == id)
+                .unwrap()
+                .1
+                .bounds()
+                .unwrap();
+            let pos = egui::pos2(
+                (bounds.x0 + bounds.x1) as f32 / 2.0,
+                (bounds.y0 + bounds.y1) as f32 / 2.0,
+            );
+            accessible_frame(
+                &ctx,
+                &mut app,
+                pointer_click(pos, egui::PointerButton::Secondary),
+            );
+            let tree = accessible_frame(&ctx, &mut app, vec![]);
+            for label in ["Edit details", "Move to folder", "Delete", "Pin to top"] {
+                accessible_node(&tree, label, Role::Button);
+            }
+            assert!(
+                !tree
+                    .nodes
+                    .iter()
+                    .any(|(_, node)| node.label() == Some("Create folder"))
+            );
+            app.backend.shutdown();
+        }
+    }
+
+    #[cfg(all(free_helper, feature = "demo"))]
+    #[test]
+    fn free_library_uses_the_native_shelves_and_search() {
+        use egui::accesskit::{Action as AccessibleAction, Role};
+        let (ctx, mut app) = accessible_app("free-native-library");
+        apply_flags(&mut app, None, Some("free-library"));
+        accessible_frame(&ctx, &mut app, vec![]);
+        let tree = accessible_frame(&ctx, &mut app, vec![]);
+        for label in [
+            "Playlists",
+            "By You",
+            "Albums",
+            "Artists",
+            "Show as grid",
+            "Search Your Library",
+        ] {
+            accessible_node(&tree, label, Role::Button);
+        }
+        assert!(
+            !tree
+                .nodes
+                .iter()
+                .any(|(_, node)| node.role() == Role::Button && node.label() == Some("Spotify"))
+        );
+        let podcasts = accessible_node(&tree, "Podcasts", Role::Button);
+        accessible_frame(
+            &ctx,
+            &mut app,
+            vec![accessible_action(podcasts, AccessibleAction::Click, None)],
+        );
+        let tree = accessible_frame(&ctx, &mut app, vec![]);
+        accessible_node(&tree, "Episodes", Role::Button);
+        app.library.filter = "rework".into();
+        let tree = accessible_frame(&ctx, &mut app, vec![]);
+        accessible_node(&tree, "Rework", Role::Button);
+        assert!(
+            !tree
+                .nodes
+                .iter()
+                .any(|(_, node)| node.role() == Role::Button && node.label() == Some("Episodes"))
+        );
+        app.backend.shutdown();
     }
 
     /// Drive By You through accessible button actions, verify owned rows remain
@@ -3823,6 +4086,79 @@ mod tests {
             assert!(drawn(&tree, label), "{label:?} is still drawn");
         }
         app.backend.shutdown();
+    }
+
+    #[cfg(all(feature = "demo", free_helper))]
+    #[test]
+    fn song_credits_stay_above_the_artist_disclosure() {
+        let (ctx, mut app) = accessible_app("now-artist-credits");
+        apply_flags(&mut app, None, Some("now-artist"));
+        let panel = crate::ui::queue::side_panel;
+        view_frame(&ctx, &mut app, vec![], panel);
+        let painted = view_frame(&ctx, &mut app, vec![], panel);
+        let credits = sidebar_text(&painted, "View credits");
+        let about = sidebar_text(&painted, "About the artist");
+        assert!(credits.bottom() <= about.top());
+
+        let queue = app.queue.get_mut().unwrap();
+        let Some(PlayableItem::Track(song)) = &mut queue.currently_playing else {
+            panic!("expected the demo song");
+        };
+        song.artists.clear();
+        let painted = view_frame(&ctx, &mut app, vec![], panel);
+        assert!(!painted.iter().any(|(text, _)| text == "About the artist"));
+        assert_eq!(
+            painted
+                .iter()
+                .filter(|(text, _)| text == "View credits")
+                .count(),
+            1
+        );
+    }
+
+    #[cfg(all(feature = "demo", free_helper))]
+    #[test]
+    fn long_catalog_names_keep_their_row_and_chapter_details() {
+        use crate::free_books::Chapter;
+        let long = "A very long title ".repeat(16);
+        for (surface, height) in [("public-profile", 30.0), ("book-page", 34.0)] {
+            let (ctx, mut app) = accessible_app(surface);
+            apply_flags(&mut app, None, Some(surface));
+            match app.page().clone() {
+                Page::Profile(..) => {
+                    let (_, Loadable::Loaded(profile)) = app.public_profile.as_mut().unwrap()
+                    else {
+                        panic!("missing demo profile");
+                    };
+                    profile.rows =
+                        vec![(long.clone(), Page::Home), ("Next row".into(), Page::Home)];
+                }
+                Page::Show(id) => {
+                    app.show_pages.get_mut(&id).unwrap().chapters.items =
+                        [long.clone(), "Next row".into()]
+                            .into_iter()
+                            .map(|name| Chapter {
+                                name,
+                                duration_ms: Some(420_000),
+                                payment_required: true,
+                            })
+                            .collect();
+                }
+                _ => panic!("missing {surface}"),
+            }
+            let size = egui::vec2(860.0, 1000.0);
+            view_frame_sized(&ctx, &mut app, vec![], crate::ui::show, size);
+            let painted = view_frame_sized(&ctx, &mut app, vec![], crate::ui::show, size);
+            let first = sidebar_text(&painted, &long);
+            let next = sidebar_text(&painted, "Next row");
+            assert!((next.top() - first.top() - height).abs() < 1.0, "{surface}");
+            if surface == "book-page" {
+                let lock = sidebar_text(&painted, "Locked");
+                let duration = sidebar_text(&painted, "7 min");
+                assert!(first.right() <= lock.left() && lock.right() <= duration.left());
+                assert!(duration.right() <= size.x);
+            }
+        }
     }
 
     #[test]
@@ -5523,6 +5859,32 @@ mod tests {
             crate::backend::LocalPlayback::Failed("Test connection failure".into());
         let text = settings_text(&ctx, &mut app, "connection failure");
         assert!(text.iter().any(|text| text == "Status: Unavailable"));
+        app.backend.shutdown();
+    }
+
+    #[cfg(all(free_helper, feature = "demo"))]
+    #[test]
+    fn profile_privacy_follows_appearance_and_is_searchable_on_free() {
+        let (ctx, mut app) = accessible_app("settings-profile-privacy");
+        let privacy = "Profile privacy";
+        assert!(
+            !settings_text(&ctx, &mut app, "privacy")
+                .iter()
+                .any(|s| s == privacy)
+        );
+
+        apply_flags(&mut app, Some("settings"), Some("free-library"));
+        let text = settings_text(&ctx, &mut app, "");
+        let appearance = text.iter().position(|s| s == "Appearance").unwrap();
+        assert!(!text[..appearance].iter().any(|s| s == privacy));
+        let text = settings_text(&ctx, &mut app, "privacy");
+        for label in [
+            privacy,
+            "Show followers and following on my profile",
+            "Show published playlists on my profile",
+        ] {
+            assert!(text.iter().any(|s| s == label), "missing {label}");
+        }
         app.backend.shutdown();
     }
 

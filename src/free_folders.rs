@@ -48,6 +48,40 @@ fn bounds(rows: &[Row], key: &str) -> Option<(usize, usize)> {
     found
 }
 
+/// Skip the moving subtree and its current parent. Paths distinguish
+/// folders with the same name under different parents.
+pub fn destinations(rows: &[Row], source: &str, library: &str) -> Vec<(Option<String>, String)> {
+    let Some((start, end)) = bounds(rows, source) else {
+        return Vec::new();
+    };
+    let mut targets = vec![(None, library.to_owned())];
+    let mut stack = Vec::new();
+    let mut names = Vec::new();
+    let mut parent = 0;
+    for (i, row) in rows.iter().enumerate() {
+        if i == start {
+            parent = stack.last().copied().unwrap_or(0);
+        }
+        if (start..=end).contains(&i) {
+            continue;
+        }
+        match row {
+            Row::FolderStart { id, name } => {
+                stack.push(targets.len());
+                names.push(name.as_str());
+                targets.push((Some(id.clone()), names.join(" / ")));
+            }
+            Row::FolderEnd => {
+                stack.pop();
+                names.pop();
+            }
+            Row::Playlist(_) => {}
+        }
+    }
+    targets.remove(parent);
+    targets
+}
+
 fn movement(rows: &[Row], source: &str, parent: Option<&str>) -> Option<(usize, usize, usize)> {
     let (start, end) = bounds(rows, source)?;
     let target = match parent {
@@ -292,6 +326,30 @@ mod wire {
                 .preview(&checked_rows(&v).unwrap())
                 .unwrap();
             assert_eq!(next[2], Row::Playlist("spotify:playlist:x".into()));
+        }
+        #[test]
+        fn move_menu_lists_only_other_parents_and_skips_the_moving_tree() {
+            let rows = checked_rows(&tree()).unwrap();
+            let choices = |source| destinations(&rows, source, "Library");
+            assert!(choices("a").is_empty());
+            assert!(choices("missing").is_empty());
+            assert_eq!(choices("b"), [(None, "Library".into())]);
+            assert_eq!(
+                choices("spotify:playlist:x"),
+                [
+                    (None, "Library".into()),
+                    (Some("b".into()), "One / Two".into()),
+                ]
+            );
+            for source in ["a", "b", "spotify:playlist:x", "spotify:playlist:y"] {
+                for (parent, _) in choices(source) {
+                    let edit = Edit::Move {
+                        source: source.into(),
+                        parent,
+                    };
+                    assert!(edit.preview(&rows).is_some());
+                }
+            }
         }
         #[test]
         fn create_and_rename_encode_marker_names() {

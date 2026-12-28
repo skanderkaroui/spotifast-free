@@ -4620,14 +4620,6 @@ msgstr "Merchandise"
 msgid "Collaborators"
 msgstr "Medewerkers"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "Eigenaar"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "Medewerker"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "Volgers"
@@ -4684,9 +4676,6 @@ msgstr "Vergelijkbare luisterboeken"
 msgid "More podcasts like this"
 msgstr "Vergelijkbare podcasts"
 
-msgid "Playlist access"
-msgstr "Toegang tot playlist"
-
 msgid "Make private"
 msgstr "Privé maken"
 
@@ -4722,6 +4711,24 @@ msgstr "Uit playlist verwijderen"
 
 msgid "Copy collaborator invite (7 days)"
 msgstr "Uitnodiging voor samenwerking kopiëren (7 dagen)"
+
+msgid "Shared with"
+msgstr "Gedeeld met"
+
+msgid "Invite collaborators"
+msgstr "Medewerkers uitnodigen"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "Alleen uitgenodigde personen krijgen toegang. De playlist wordt ook van je profiel verwijderd."
+
+msgid "Anyone with the link will have access."
+msgstr "Iedereen met de link krijgt toegang."
+
+msgid "Let's find something for your playlist"
+msgstr "Zoek iets voor je playlist"
+
+msgid "Add"
+msgstr "Toevoegen"
 
 msgid "Find more"
 msgstr "Meer zoeken"

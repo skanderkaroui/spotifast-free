@@ -215,6 +215,9 @@ When Spotify leaves playability unknown, a song in an owned or followed
 playlist is also dimmed if its title, artist credit or positive duration is
 missing. You can still try to play it.
 
+To narrow a playlist or Liked Songs, type in **Filter** beside the playback
+buttons. If the open queue leaves too little room, **Filter** moves below them.
+
 Sorted and filtered views omit unavailable songs and local files from playback.
 The rows stay visible, and selecting a repeated song starts that occurrence. Filtering a playlist or Liked Songs plays only the matching songs,
 including repeated entries. Play is disabled when the view has no playable
@@ -361,9 +364,11 @@ Winamp skins do not yet have equivalent accessibility coverage.
 
 ## Free account links
 
-In Settings, **Edit login methods** and **Import music from other apps** open Spotify in your browser. The account menu opens your Spotify account or Recent. Under **Profile**, choose **Open page** for your public profile in Spotifast Free, **Open in Spotify** for the web page, or **Copy link** to share it.
+In Settings, **Edit login methods** and **Import music from other apps** open Spotify in your browser. In the account menu, choose **Account** for your Spotify account. Under **Profile**, choose **Open page** for your public profile in Spotifast Free, **Open in Spotify** for the web page, or **Copy link** to share it.
 
-The bell opens **What’s New** with new music and podcast episodes from creators you follow. Use the filters to see just music or just episodes.
+Choose **Recent** in the account menu to open **Listening history**. You can also press `Cmd+U` to open the Queue panel, then choose **Recent** and **Listening history**.
+
+The bell opens **What’s New** with new music and podcast episodes from creators you follow. If the bell doesn't fit, choose **What’s New** in the account menu. Use the filters to see just music or just episodes.
 
 On Free, **Copy embed code** on songs, albums, artists, playlists, podcasts and episodes copies HTML for your website. Spotifast does not load a player or change playback.
 

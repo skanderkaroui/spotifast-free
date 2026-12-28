@@ -17106,7 +17106,8 @@ impl App {
             Action::CopyPlaylist { id, destination } => self.copy_playlist(id, destination),
             Action::Curate(id, action) => {
                 if self.free_web_player()
-                    && self.network_reachable
+                    && (self.network_reachable
+                        || matches!(&action, crate::free_curation::Action::Edit(text) if text.is_empty()))
                     && self
                         .playlist_pages
                         .get(&id)
@@ -17569,10 +17570,6 @@ impl App {
                     }
                     self.mark_settings_dirty();
                 }
-            }
-            Action::SetLibraryCompact(compact) => {
-                self.settings.sidebar_compact = compact;
-                self.mark_settings_dirty();
             }
             Action::SetLibraryGrid(grid) => {
                 self.settings.sidebar_grid = grid;

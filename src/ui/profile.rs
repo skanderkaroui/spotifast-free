@@ -79,11 +79,19 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui, user: &str, tab: Tab) {
             if profile.rows.is_empty() {
                 ui.weak(gettext(locale, "Nothing to show."));
             }
-            super::widgets::virtual_rows(ui, profile.rows.len(), 30.0, |ui, i| {
+            const ROW: f32 = 30.0;
+            super::widgets::virtual_rows(ui, profile.rows.len(), ROW, |ui, i| {
                 let (name, p) = &profile.rows[i];
-                if ui.link(name).clicked() {
-                    app.actions.push(Action::Open(p.clone()))
-                }
+                ui.allocate_ui_with_layout(
+                    egui::vec2(ui.available_width(), ROW),
+                    egui::Layout::left_to_right(egui::Align::Center),
+                    |ui| {
+                        ui.set_min_height(ROW);
+                        if theme::link(ui, name, theme::regular(14.0), app.palette.text).clicked() {
+                            app.actions.push(Action::Open(p.clone()))
+                        }
+                    },
+                );
             });
         }
         Some(Loadable::Failed(_)) => {

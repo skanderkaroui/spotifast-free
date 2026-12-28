@@ -4552,14 +4552,6 @@ msgstr "Merchandise"
 msgid "Collaborators"
 msgstr "Kolaborator"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "Pemilik"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "Kontributor"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "Pengikut"
@@ -4616,9 +4608,6 @@ msgstr "Buku audio serupa"
 msgid "More podcasts like this"
 msgstr "Podcast serupa"
 
-msgid "Playlist access"
-msgstr "Akses playlist"
-
 msgid "Make private"
 msgstr "Jadikan pribadi"
 
@@ -4654,6 +4643,24 @@ msgstr "Hapus dari playlist"
 
 msgid "Copy collaborator invite (7 days)"
 msgstr "Salin undangan kolaborator (7 hari)"
+
+msgid "Shared with"
+msgstr "Dibagikan kepada"
+
+msgid "Invite collaborators"
+msgstr "Undang kolaborator"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "Hanya orang yang diundang yang bisa mengaksesnya. Playlist juga akan dihapus dari profilmu."
+
+msgid "Anyone with the link will have access."
+msgstr "Siapa saja yang memiliki link bisa mengaksesnya."
+
+msgid "Let's find something for your playlist"
+msgstr "Cari sesuatu untuk playlist-mu"
+
+msgid "Add"
+msgstr "Tambah"
 
 msgid "Find more"
 msgstr "Cari lainnya"

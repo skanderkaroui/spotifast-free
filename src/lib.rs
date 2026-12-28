@@ -39,7 +39,6 @@ pub mod free_episode_page;
 pub mod free_folders;
 #[cfg(free_helper)]
 pub mod free_home;
-pub mod free_library;
 #[cfg(free_helper)]
 pub mod free_library_saves;
 #[cfg(free_helper)]

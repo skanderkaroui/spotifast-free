@@ -4648,14 +4648,6 @@ msgstr "Мерч"
 msgid "Collaborators"
 msgstr "Співавтори"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "Власник"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "Співавтор"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "Підписники"
@@ -4712,9 +4704,6 @@ msgstr "Схожі аудіокниги"
 msgid "More podcasts like this"
 msgstr "Схожі подкасти"
 
-msgid "Playlist access"
-msgstr "Доступ до плейліста"
-
 msgid "Make private"
 msgstr "Зробити приватним"
 
@@ -4750,6 +4739,24 @@ msgstr "Вилучити з плейліста"
 
 msgid "Copy collaborator invite (7 days)"
 msgstr "Копіювати запрошення до співпраці (7 днів)"
+
+msgid "Shared with"
+msgstr "Хто має доступ"
+
+msgid "Invite collaborators"
+msgstr "Запросити співавторів"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "Доступ матимуть лише запрошені. Плейліст також зникне з вашого профілю."
+
+msgid "Anyone with the link will have access."
+msgstr "Доступ матимуть усі, хто має посилання."
+
+msgid "Let's find something for your playlist"
+msgstr "Знайдімо щось для вашого плейліста"
+
+msgid "Add"
+msgstr "Додати"
 
 msgid "Find more"
 msgstr "Знайти ще"

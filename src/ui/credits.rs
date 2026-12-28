@@ -13,7 +13,7 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui, title: &str, credits: &Load
         theme::bold(20.0),
         app.palette.text,
     );
-    ui.label(title);
+    theme::text(ui, title, theme::regular(14.0), app.palette.secondary);
     ui.separator();
     match credits {
         Loadable::Loading | Loadable::NotLoaded => {
@@ -33,7 +33,7 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui, title: &str, credits: &Load
                     for (group, contributors) in &credits.groups {
                         ui.add_space(8.0);
                         if !group.is_empty() {
-                            ui.strong(group);
+                            theme::section_title(ui, &app.palette, group);
                         }
                         for person in contributors {
                             if let Some(id) = &person.artist_id {
@@ -51,7 +51,7 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui, title: &str, credits: &Load
                     }
                     if !credits.sources.is_empty() {
                         ui.separator();
-                        ui.strong(gettext(locale, "Sources"));
+                        theme::section_title(ui, &app.palette, &gettext(locale, "Sources"));
                         ui.label(credits.sources.join(", "));
                     }
                 });

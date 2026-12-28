@@ -14,8 +14,9 @@ are separate reads. Ticket links open the official Spotify concert page.
 **Podcast charts** follows Spotify’s chart hub links for each country and genre.
 It requests the complete ranking only when you open that chart.
 
-**Song info** asks for the track, then related songs, recommended releases or
-other versions when selected. Versions use the album’s linked editions. When
+**Song info** asks for the track first. The buttons above **In your playlists**
+request related songs, recommended releases or other versions only when
+selected. Versions use the album’s linked editions. When
 the title, position or artist does not match, the link opens the edition
 rather than guessing which song to show. **In your playlists** shows confirmed
 matches in playlists you can edit. Checking the rest uses the same bounded
@@ -55,10 +56,10 @@ reads a preview of up to ten public playlists and any public follower counts.
 Opening the public playlist count reads up to 200 playlists, as the web player does. Opening Followers or Following
 reads just that list, not the profiles of everyone in it. No permissions change.
 
-In the Free queue sidebar, **About the artist** under Now playing reads the
-current song’s lead artist when expanded. It shows the biography, monthly
-listeners, tour dates and merchandise Spotify supplies. **View credits** reads
-the current song’s credits. Neither control changes what plays next.
+In the Free queue sidebar, **View credits** sits under the current song, above
+**About the artist**. It works even if the song has no artist profile link.
+Expanding **About the artist** reads the lead artist’s biography, monthly
+listeners, tour dates and merchandise. Neither control changes what plays next.
 
 Free audiobook pages request chapter metadata in batches of 50 and show the
 access status Spotify returns. Chapters are read-only, even if the book header
@@ -652,7 +653,10 @@ append might already have succeeded.
 
 ## Playlist access on Free
 
-Opening **Playlist access** asks the web player for `playlistPermissions`.
+Opening **More** or **Shared with** on an editable or shared Free playlist
+asks the web player for `playlistPermissions` if the page has no answer yet.
+**Refresh** in **Shared with** requests a new answer. The playlist header's
+member links stay available while permissions load, but never grant edit rights.
 Only administrators can change access, and only to a level Spotify allows.
 After confirmation, the helper reads `/playlist-permission/v1/playlist/{id}/permission/base`
 and posts its revision and `BLOCKED` (private) or `VIEWER` (public) to the
@@ -665,15 +669,17 @@ new role to `permission/member/user/{username}`. Removing a member uses
 DELETE on that member instead. The client checks permissions again before
 writing and refreshes the list afterwards.
 
-Only **Copy collaborator invite (7 days)** asks for a permission grant.
+Opening **More → Invite collaborators** does not create a link. Only
+**Copy collaborator invite (7 days)** asks for a permission grant.
 When Spotify allows contributor invitations the helper posts a seven-day
 grant to `permission-grant`. The link goes to the clipboard, not the cache.
 
 **Find more** uses `queryInlineCurationSearchV2` after a pause in typing.
 Artists and albums open through `queryInlineCurationSearchArtist` and
 `queryInlineCurationSearchAlbum` in pages of 100. Returning to the previous
-results needs no request. Only Add invokes the normal playlist duplicate
-check and append.
+results needs no request. Closing the search clears the query and discards
+any late results. Only **Add** invokes the normal playlist duplicate check
+and append.
 
 **More → Add to playlist** on a Free playlist uses the same flow as adding
 all its rows together. Spotifast reads the first 25 rows with `fetchPlaylist`
@@ -1185,22 +1191,23 @@ song already exists, it sends no write.
 ## Free account library
 
 The Free sidebar reads pins and pin permissions from `libraryV3` through the
-signed-in helper. Pin sends `pinLibraryItem`. Confirming Unpin sends
+signed-in helper. Opening the menu for an item outside the first 50 rows
+looks up its name in the library and checks the permission for its exact URI.
+Search and sorting use the usual sidebar shelves. Typing in the sidebar
+does not send the search text to Spotify. **Podcasts** includes **Episodes**
+when Spotify lists that collection. Pin sends `pinLibraryItem`. Confirming Unpin sends
 `unpinLibraryItem`. Both read back the pin block and its order. Refused
 changes restore the previous pins. Premium
 continues to use local pins.
 
-On Free, choose **Playlists → Create folder** or right-click a folder to
-rename, move or delete it. **Move to folder** also works on playlists.
+On Free, choose **+ → Create folder** in the Library header. **Spotify custom
+order** and **Name** show folders under **Playlists**. Right-click a folder to
+rename, move or delete it. On a playlist or folder, choose a destination
+under **Move to folder**. **Library** moves it out of its current folder.
 The helper checks a complete `playlist/v2/user/…/rootlist` and its revision
 before sending one delta to `rootlist/changes`, then reads back the tree.
 Deleting removes only the two folder markers by key. Playlists and nested
 folders stay in place. No playlist removal range is sent.
-
-The sidebar's **Spotify** shelf sends the selected filters, sort, search text
-and current folder to `libraryV3`. Its chips and sort choices come from the
-answer. **Load more** continues at the raw offset, in pages of 50. The
-ordinary shelves retain their local sorting, list and grid choices.
 
 On Free, public profiles check `accountAttributes` for social age restrictions
 and `isFollowingUsers` for the displayed user. Only the follow button sends

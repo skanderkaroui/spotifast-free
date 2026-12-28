@@ -1278,13 +1278,25 @@ pub struct DragEntry {
 
 #[derive(Clone, Debug)]
 pub enum Dialog {
+    SharedWith(String),
+    ConfirmPlaylistAccess {
+        id: String,
+        change: crate::free_access::Change,
+    },
     Credits {
         uri: String,
         title: String,
         credits: Loadable<crate::free_credits::Credits>,
     },
     Unpin(String),
-    Folder(crate::free_folders::Edit, String),
+    Folder {
+        id: Option<String>,
+        name: String,
+    },
+    ConfirmDeleteFolder {
+        id: String,
+        name: String,
+    },
     /// A page's header cover, enlarged. Clicking anywhere or Esc closes it.
     CoverArt {
         /// The largest artwork Spotify has.
@@ -1662,7 +1674,6 @@ pub enum Action {
         sort: crate::settings::LibrarySort,
     },
     SetLibraryGrid(bool),
-    SetLibraryCompact(bool),
     ToggleLibraryFolder(String),
     ArrangeLibrary {
         pinned: Vec<String>,

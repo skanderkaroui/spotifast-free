@@ -2987,12 +2987,22 @@ msgstr ""
 msgid "Collaborators"
 msgstr ""
 
-#: src/ui/collection.rs:3244
-msgid "Owner"
+#: src/ui/playlist_access.rs:44 src/ui/playlist_access.rs:206
+msgid "Shared with"
 msgstr ""
 
-#: src/ui/collection.rs:3246
-msgid "Contributor"
+#: src/ui/playlist_access.rs:86 src/ui/playlist_access.rs:114
+msgid "Invite collaborators"
+msgstr ""
+
+#: src/ui/playlist_access.rs:130
+msgid ""
+"Only invited people will have access. This also removes the playlist from "
+"your profile."
+msgstr ""
+
+#: src/ui/playlist_access.rs:132
+msgid "Anyone with the link will have access."
 msgstr ""
 
 #: src/ui/collection.rs:3712
@@ -4521,10 +4531,6 @@ msgstr ""
 msgid "More podcasts like this"
 msgstr ""
 
-#: src/ui/playlist_access.rs:10
-msgid "Playlist access"
-msgstr ""
-
 #: src/ui/playlist_access.rs:24
 msgid "Could not update playlist access."
 msgstr ""
@@ -4567,6 +4573,14 @@ msgstr ""
 
 #: src/ui/playlist_access.rs:94
 msgid "Remove from playlist"
+msgstr ""
+
+#: src/ui/curation.rs:75
+msgid "Let's find something for your playlist"
+msgstr ""
+
+#: src/ui/curation.rs:237
+msgid "Add"
 msgstr ""
 
 #: src/ui/curation.rs:20

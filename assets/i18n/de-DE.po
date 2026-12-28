@@ -4645,14 +4645,6 @@ msgstr "Merch"
 msgid "Collaborators"
 msgstr "Mitwirkende"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "Eigentümer"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "Mitwirkender"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "Follower"
@@ -4709,9 +4701,6 @@ msgstr "Ähnliche Hörbücher"
 msgid "More podcasts like this"
 msgstr "Ähnliche Podcasts"
 
-msgid "Playlist access"
-msgstr "Playlist-Zugriff"
-
 msgid "Make private"
 msgstr "Privat machen"
 
@@ -4747,6 +4736,24 @@ msgstr "Aus Playlist entfernen"
 
 msgid "Copy collaborator invite (7 days)"
 msgstr "Einladung zum Mitwirken kopieren (7 Tage)"
+
+msgid "Shared with"
+msgstr "Geteilt mit"
+
+msgid "Invite collaborators"
+msgstr "Mitwirkende einladen"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "Nur eingeladene Personen haben Zugriff. Die Playlist wird auch aus deinem Profil entfernt."
+
+msgid "Anyone with the link will have access."
+msgstr "Alle mit dem Link haben Zugriff."
+
+msgid "Let's find something for your playlist"
+msgstr "Finde etwas für deine Playlist"
+
+msgid "Add"
+msgstr "Hinzufügen"
 
 msgid "Find more"
 msgstr "Mehr finden"

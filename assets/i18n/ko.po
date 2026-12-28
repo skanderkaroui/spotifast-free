@@ -4536,14 +4536,6 @@ msgstr "굿즈"
 msgid "Collaborators"
 msgstr "공동 작업자"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "소유자"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "참여자"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "팔로워"
@@ -4600,9 +4592,6 @@ msgstr "비슷한 오디오북"
 msgid "More podcasts like this"
 msgstr "비슷한 팟캐스트"
 
-msgid "Playlist access"
-msgstr "플레이리스트 접근 권한"
-
 msgid "Make private"
 msgstr "비공개로 설정"
 
@@ -4638,6 +4627,24 @@ msgstr "플레이리스트에서 삭제"
 
 msgid "Copy collaborator invite (7 days)"
 msgstr "공동 작업 초대 복사(7일)"
+
+msgid "Shared with"
+msgstr "공유 대상"
+
+msgid "Invite collaborators"
+msgstr "공동 작업자 초대"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "초대받은 사람만 이용할 수 있습니다. 프로필에서도 이 플레이리스트가 삭제됩니다."
+
+msgid "Anyone with the link will have access."
+msgstr "링크가 있는 사람은 누구나 이용할 수 있습니다."
+
+msgid "Let's find something for your playlist"
+msgstr "플레이리스트에 추가할 항목을 찾아보세요"
+
+msgid "Add"
+msgstr "추가"
 
 msgid "Find more"
 msgstr "더 찾기"

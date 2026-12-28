@@ -4441,14 +4441,6 @@ msgstr "周边商品"
 msgid "Collaborators"
 msgstr "协作者"
 
-#: src/ui/collection.rs:3238
-msgid "Owner"
-msgstr "所有者"
-
-#: src/ui/collection.rs:3240
-msgid "Contributor"
-msgstr "贡献者"
-
 #: src/ui/profile.rs:23 src/ui/profile.rs:31
 msgid "Followers"
 msgstr "关注者"
@@ -4505,9 +4497,6 @@ msgstr "更多相似的有声书"
 msgid "More podcasts like this"
 msgstr "更多相似的播客"
 
-msgid "Playlist access"
-msgstr "歌单访问权限"
-
 msgid "Make private"
 msgstr "设为私密"
 
@@ -4543,6 +4532,24 @@ msgstr "从歌单移除"
 
 msgid "Copy collaborator invite (7 days)"
 msgstr "复制协作邀请（7 天）"
+
+msgid "Shared with"
+msgstr "共享对象"
+
+msgid "Invite collaborators"
+msgstr "邀请协作者"
+
+msgid "Only invited people will have access. This also removes the playlist from your profile."
+msgstr "只有受邀用户才能访问。此歌单也会从你的个人资料中移除。"
+
+msgid "Anyone with the link will have access."
+msgstr "任何获得链接的人都可以访问。"
+
+msgid "Let's find something for your playlist"
+msgstr "为你的歌单找点内容吧"
+
+msgid "Add"
+msgstr "添加"
 
 msgid "Find more"
 msgstr "查找更多"

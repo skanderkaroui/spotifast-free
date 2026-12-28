@@ -8,13 +8,22 @@ use crate::{
 };
 
 pub(super) fn card(app: &mut App, ui: &mut egui::Ui, track: &Track) {
+    let locale = app.locale;
+    // Credits belong to the song, even when its artist has no profile.
+    if track.uri.starts_with("spotify:track:") && ui.link(gettext(locale, "View credits")).clicked()
+    {
+        app.actions.push(Action::ShowDialog(Dialog::Credits {
+            uri: track.uri.clone(),
+            title: track.name.clone(),
+            credits: Loadable::Loading,
+        }));
+    }
     let Some(artist) = track.artists.first() else {
         return;
     };
     let Some(id) = artist.id.as_deref() else {
         return;
     };
-    let locale = app.locale;
     egui::CollapsingHeader::new(gettext(locale, "About the artist"))
         .id_salt("now-artist")
         .show(ui, |ui| {
@@ -65,11 +74,4 @@ pub(super) fn card(app: &mut App, ui: &mut egui::Ui, track: &Track) {
                 _ => {}
             }
         });
-    if ui.link(gettext(locale, "View credits")).clicked() {
-        app.actions.push(Action::ShowDialog(Dialog::Credits {
-            uri: track.uri.clone(),
-            title: track.name.clone(),
-            credits: Loadable::Loading,
-        }));
-    }
 }

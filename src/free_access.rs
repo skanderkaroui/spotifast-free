@@ -102,6 +102,8 @@ impl Access {
 
 #[derive(Default)]
 pub struct State {
+    #[cfg(feature = "demo")]
+    pub demo_menu: bool,
     pub data: Option<Access>,
     pub pending: Option<(u64, Option<Access>)>,
     pub failed: bool,
