@@ -43,6 +43,9 @@ impl Cache {
 struct Change {
     saved: bool,
     item: SavedTrack,
+    /// Break ties when several songs are saved in one clock tick.
+    #[serde(default)]
+    order: u64,
     confirmed: bool,
     /// Only a refresh started after the write can retire its optimistic state.
     #[serde(skip)]
@@ -137,6 +140,7 @@ pub struct LikedSongs {
     server: PagedList<SavedTrack>,
     refresh: Option<Refresh>,
     changes: BTreeMap<String, Change>,
+    last_order: u64,
     refreshed_at: i64,
     saved_through: Option<u32>,
     synced: Option<Synced>,
@@ -163,6 +167,7 @@ impl LikedSongs {
             0
         };
         for (uri, change) in cache.changes {
+            self.last_order = self.last_order.max(change.order);
             self.changes.entry(uri).or_insert(change);
         }
         self.saved_through = Some(self.server.next_offset.unwrap_or(cache.total));
@@ -534,11 +539,13 @@ impl LikedSongs {
                     false,
                 )
             });
+        self.last_order = self.last_order.saturating_add(1);
         self.changes.insert(
             uri,
             Change {
                 saved,
                 item,
+                order: self.last_order,
                 confirmed: false,
                 confirmed_generation: self.generation,
                 server_origin,
@@ -645,7 +652,7 @@ impl LikedSongs {
             });
             match (change.saved, position) {
                 (true, None) => {
-                    additions.push(change.item.clone());
+                    additions.push(change);
                     counted.push(true);
                 }
                 (false, Some(position)) => {
@@ -656,7 +663,9 @@ impl LikedSongs {
             }
         }
         removed.sort_unstable();
-        additions.sort_by(|a, b| b.added_at.cmp(&a.added_at));
+        additions.sort_by_cached_key(|change| {
+            std::cmp::Reverse((track_timestamp(&change.item), change.order))
+        });
         let shift = Shift {
             added: additions.len() as u32,
             removed,
@@ -673,7 +682,10 @@ impl LikedSongs {
             kept
         };
         let mut items = kept(0, &self.server.items);
-        items.splice(0..0, additions);
+        items.splice(
+            0..0,
+            additions.into_iter().map(|change| change.item.clone()),
+        );
         let windows = self
             .server
             .windows
@@ -1031,8 +1043,8 @@ mod tests {
     #[test]
     fn new_likes_follow_added_time_instead_of_uri_order() {
         let mut songs = loaded(50, 50);
-        songs.change(item(999).track.uri, true, item(999).track);
         songs.change(item(888).track.uri, true, item(888).track);
+        songs.change(item(999).track.uri, true, item(999).track);
         songs
             .changes
             .get_mut(&item(999).track.uri)
@@ -1050,6 +1062,37 @@ mod tests {
         assert_eq!(view.items[0].track.uri, item(888).track.uri);
         assert_eq!(view.items[1].track.uri, item(999).track.uri);
         assert_eq!(view.items[2].track.uri, item(0).track.uri);
+    }
+
+    #[test]
+    fn rapid_likes_keep_selection_order_across_a_restart() {
+        let like = |songs: &mut LikedSongs, n, fraction: &str| {
+            let track = item(n).track;
+            let uri = track.uri.clone();
+            songs.change(uri.clone(), true, track);
+            songs.changes.get_mut(&uri).unwrap().item.added_at =
+                Some(format!("2026-09-09T10:00:00.{fraction}Z"));
+            songs.confirm(&uri, true, true);
+        };
+        let mut songs = loaded(1, 1);
+        like(&mut songs, 100, "123");
+        like(&mut songs, 200, "123001");
+        like(&mut songs, 300, "123001");
+        let cache = songs.checkpoint("me".into(), true).unwrap();
+        let mut restored = LikedSongs::default();
+        let bytes = serde_json::to_vec(&cache).unwrap();
+        restored.restore(serde_json::from_slice(&bytes).unwrap());
+        for list in [&songs, &restored] {
+            let uris: Vec<_> = list
+                .shown()
+                .items
+                .into_iter()
+                .map(|row| row.track.uri)
+                .collect();
+            assert_eq!(uris, [300, 200, 100, 0].map(|n| item(n).track.uri));
+        }
+        like(&mut restored, 400, "123001");
+        assert_eq!(restored.shown().items[0].track.uri, item(400).track.uri);
     }
 
     /// Syncs, then checks the view against a rebuild from scratch, so the
