@@ -2659,7 +2659,7 @@ mod tests {
 
     #[cfg(all(feature = "demo", target_os = "macos"))]
     #[test]
-    fn free_account_menu_leaves_premium_alone() {
+    fn free_bell_and_account_menu_leave_premium_alone() {
         use egui::accesskit::{Action as Input, Role};
         for (free, open_profile) in [(false, false), (true, false), (true, true)] {
             let (ctx, mut app) = accessible_app("account-menu-free");
@@ -2683,6 +2683,19 @@ mod tests {
             };
             frame(&mut app, vec![]);
             let tree = frame(&mut app, vec![]);
+            let bell = tree
+                .nodes
+                .iter()
+                .find(|(_, n)| n.label() == Some("What’s New") && n.role() == Role::Button);
+            assert_eq!(bell.is_some(), free);
+            if let Some((id, _)) = bell {
+                frame(&mut app, vec![accessible_action(*id, Input::Click, None)]);
+                assert!(
+                    app.actions
+                        .iter()
+                        .any(|a| matches!(a, crate::model::Action::Open(Page::NewReleases)))
+                );
+            }
             let avatar = accessible_node(&tree, "Carmine", Role::Button);
             frame(
                 &mut app,

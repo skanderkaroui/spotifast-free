@@ -123,7 +123,7 @@ fn topbar_fit(room: f32, controls: f32, labelled: f32, icons: f32) -> TopbarFit 
 /// everything: without it the pages still say so.
 const YIELDING: [Yielding; 7] = [
     Yielding::Settings,
-    Yielding::Visualizer,
+    Yielding::PlayerTool,
     Yielding::Friends,
     Yielding::Spinner,
     Yielding::Device,
@@ -134,7 +134,7 @@ const YIELDING: [Yielding; 7] = [
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Yielding {
     Settings,
-    Visualizer,
+    PlayerTool,
     Friends,
     Spinner,
     Device,
@@ -395,8 +395,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
             } else {
                 ICON_BUTTON_SIZE + 4.0
             };
+            let free = app.free_web_player();
             let controls = RIGHT_CONTROLS_WIDTH
-                - if !app.visualizers_available() {
+                - if !free && !app.visualizers_available() {
                     ICON_BUTTON_SIZE + ITEM_SPACING
                 } else {
                     0.0
@@ -417,9 +418,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
             let button = ICON_BUTTON_SIZE + ITEM_SPACING;
             let widths = YIELDING.map(|control| match control {
                 Yielding::Settings | Yielding::Friends => button,
-                Yielding::Visualizer if app.visualizers_available() => button,
+                Yielding::PlayerTool if free || app.visualizers_available() => button,
                 Yielding::Spinner if busy => SPINNER_SIZE + ITEM_SPACING,
-                Yielding::Visualizer | Yielding::Spinner => 0.0,
+                Yielding::PlayerTool | Yielding::Spinner => 0.0,
                 Yielding::Device => device_width(false),
                 Yielding::Update => update_width(false),
                 Yielding::Offline => offline_width,
@@ -593,7 +594,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                         });
                         let ui = menu;
                         super::widgets::menu_separator(ui, &palette);
-                        if app.free_web_player() {
+                        if free {
                             free_account_menu(ui, app, &palette);
                             super::widgets::menu_separator(ui, &palette);
                         }
@@ -668,8 +669,22 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 {
                     app.actions.push(Action::Open(Page::Settings));
                 }
+                if free
+                    && shows(Yielding::PlayerTool)
+                    && theme::icon_button(
+                        ui,
+                        Icon::Bell,
+                        ICON_BUTTON_ICON,
+                        palette.secondary,
+                        palette.text,
+                        &gettext(locale, "What’s New"),
+                    )
+                    .clicked()
+                {
+                    app.actions.push(Action::Open(Page::NewReleases));
+                }
                 if app.visualizers_available()
-                    && shows(Yielding::Visualizer)
+                    && shows(Yielding::PlayerTool)
                     && theme::icon_button(
                         ui,
                         Icon::AudioLines,

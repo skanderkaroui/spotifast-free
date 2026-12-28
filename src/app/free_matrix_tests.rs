@@ -1050,6 +1050,31 @@ fn free_refresh_revalidates_the_visible_discovery_sheet() {
 }
 
 #[test]
+fn opening_and_refreshing_whats_new_only_reads_the_active_feed() {
+    use crate::discovery::{FeedFilter, View};
+    both("new-release-requests", |free, app| {
+        app.backend.set_offline(true);
+        app.network_reachable = true;
+        app.auth = AuthStatus::Connected {
+            username: "demo".into(),
+        };
+        app.home.new_releases = Loadable::Loaded(Vec::new());
+        let shelf = app.home.new_releases_generation;
+        let tracks = app.home.new_release_tracks_generation;
+        app.open(Page::NewReleases);
+        assert_eq!(app.home.new_release_tracks_generation > tracks, !free);
+        let tracks = app.home.new_release_tracks_generation;
+        run(app, Action::Reload(Page::NewReleases));
+        assert_eq!(app.home.new_releases_generation > shelf, !free);
+        assert_eq!(app.home.new_release_tracks_generation > tracks, !free);
+        assert_eq!(
+            app.discovery.view,
+            free.then_some(View::Feed(FeedFilter::All))
+        );
+    });
+}
+
+#[test]
 fn premium_keeps_its_original_home_search_and_new_release_pages() {
     use crate::discovery::{FeedFilter, Kind, View};
     both("discovery-route-renderers", |free, app| {
