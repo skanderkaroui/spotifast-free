@@ -9204,6 +9204,16 @@ impl App {
         self.toast(gettext(self.locale, "Queue cleared"));
     }
 
+    /// Whether [`queue_playlist_uris`](Self::queue_playlist_uris) has any.
+    pub fn has_queue_playlist_uris(&self) -> bool {
+        self.now_playing_ref()
+            .is_some_and(|now| is_real_item(&now.uri))
+            || self
+                .queue
+                .get()
+                .is_some_and(|queue| queue.queue.iter().any(|item| is_real_item(item.uri())))
+    }
+
     /// Current and upcoming track URIs, deduplicated in playback order.
     pub fn queue_playlist_uris(&self) -> Vec<String> {
         let mut seen = std::collections::HashSet::new();
@@ -36171,6 +36181,28 @@ mod tests {
             vec!["spotify:track:a", "spotify:track:b", "spotify:track:c"],
             "the playing song leads and a repeat wrap adds nothing"
         );
+    }
+
+    #[test]
+    fn saving_the_queue_needs_a_real_playing_or_queued_item() {
+        let mut app = headless_app();
+        app.local.playback = Playback::Playing;
+        for (playing, queued, available) in [
+            ("spotifast:ad", "web-player:unknown", false),
+            ("web-player:unknown", "spotify:episode:one", true),
+            ("spotify:track:one", "spotifast:ad", true),
+        ] {
+            app.local.track = Some(crate::player::LocalTrack {
+                uri: playing.into(),
+                ..Default::default()
+            });
+            app.queue = loaded_queue(playing, &[queued]);
+            assert_eq!(app.has_queue_playlist_uris(), available);
+            assert_eq!(
+                app.has_queue_playlist_uris(),
+                !app.queue_playlist_uris().is_empty()
+            );
+        }
     }
 
     /// A saved song radio is named after its song; any other queue is
