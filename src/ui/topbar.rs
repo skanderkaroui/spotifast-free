@@ -19,12 +19,13 @@ const ICON_BUTTON_ICON: f32 = 19.0;
 const ICON_BUTTON_SIZE: f32 = ICON_BUTTON_ICON + 12.0;
 const SPINNER_SIZE: f32 = 15.0;
 /// A badge is as tall as its text plus this, and as wide as its text plus
-/// the padding its own label needs.
+/// the icon and matching padding at both ends.
 const BADGE_PADDING_Y: f32 = 12.0;
-const DEVICE_BADGE_PADDING: f32 = 28.0;
+const BADGE_ICON_CENTER: f32 = 14.0;
+const BADGE_TEXT_LEFT: f32 = 24.0;
 /// The text starts 24 px in; leave 8 px after it to match the space before
 /// the icon.
-const UPDATE_BADGE_PADDING: f32 = 32.0;
+const BADGE_PADDING_X: f32 = BADGE_TEXT_LEFT + 8.0;
 /// The width the search field aims for, the most it ever takes, and the
 /// least it shrinks to before the badges give up their labels instead.
 const SEARCH_IDEAL: f32 = 200.0;
@@ -48,7 +49,7 @@ const LEAD_GUESS: f32 = super::widgets::PAGE_PADDING + 2.0 * 32.0 + 3.0 * ITEM_S
 const BADGE_CHIP: f32 = 15.0 + BADGE_PADDING_Y;
 
 fn lead_id() -> egui::Id {
-    egui::Id::new("topbar-lead")
+    egui::Id::unique("topbar-lead")
 }
 
 /// The narrowest the bar, and so the page under it, can be before its
@@ -60,6 +61,22 @@ pub fn least_width(ctx: &egui::Context) -> f32 {
         .data(|data| data.get_temp(lead_id()))
         .unwrap_or(LEAD_GUESS);
     least_width_after(lead)
+}
+
+/// The account menu's width inside its hairline edge.
+const ACCOUNT_MENU_WIDTH: f32 = 200.0;
+
+/// Where the account menu's left edge goes so that it ends at the avatar's
+/// right edge: `avatar` with its left moved there, on a whole pixel.
+/// Lined up by its end, the menu was placed from the width it measured on
+/// the last frame, and at a zoom such as 90% that width depends on where
+/// the menu sits on the pixel grid, so each repaint moved it a pixel and
+/// back. From its start, its place no longer depends on its width.
+fn account_menu_anchor(avatar: egui::Rect, pixels_per_point: f32) -> egui::Rect {
+    // The hairline edge takes a point on each side.
+    let left = avatar.right() - ACCOUNT_MENU_WIDTH - 2.0;
+    let left = (left * pixels_per_point).round() / pixels_per_point;
+    egui::Rect::from_min_max(egui::pos2(left, avatar.top()), avatar.max)
 }
 
 fn least_width_after(lead: f32) -> f32 {
@@ -91,17 +108,63 @@ fn topbar_fit(room: f32, controls: f32, labelled: f32, icons: f32) -> TopbarFit 
     let labels = room - controls - labelled >= SEARCH_FLOOR;
     let badges = if labels { labelled } else { icons };
     TopbarFit {
-        search: (room - controls - badges).clamp(SEARCH_MIN, ideal),
+        // Never wider than what is left: on the narrowest page not even
+        // SEARCH_MIN fits.
+        search: (room - controls - badges).clamp(0.0, ideal),
         labels,
     }
 }
 
+/// The controls at the right end that make way, one at a time in this order,
+/// when a window held narrow by its monitor leaves less than `least_width`.
+/// Most are within reach elsewhere: Settings in the account menu, MilkDrop on
+/// its shortcut, the device in the player bar. Listening activity is not, so
+/// it is the last of the buttons to go. The offline sign goes after
+/// everything: without it the pages still say so.
+const YIELDING: [Yielding; 7] = [
+    Yielding::Settings,
+    Yielding::Visualizer,
+    Yielding::Friends,
+    Yielding::Spinner,
+    Yielding::Device,
+    Yielding::Update,
+    Yielding::Offline,
+];
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Yielding {
+    Settings,
+    Visualizer,
+    Friends,
+    Spinner,
+    Device,
+    Update,
+    Offline,
+}
+
+/// How many of the `YIELDING` controls to leave out so the rest fits beside
+/// the narrowest search field. `needed` is the room everything asks for with
+/// that field, and `widths` what each control gives back, 0 when it is away.
+fn controls_to_drop(room: f32, mut needed: f32, widths: [f32; YIELDING.len()]) -> usize {
+    if needed <= room {
+        return 0;
+    }
+    // With this little room, keep the field and the first control apart.
+    needed += ITEM_SPACING;
+    let mut dropped = 0;
+    while needed > room && dropped < widths.len() {
+        needed -= widths[dropped];
+        dropped += 1;
+    }
+    dropped
+}
+
 /// What a badge asks of the bar, including the spacing before it.
-fn badge_width(galley: Option<&Arc<Galley>>, padding: f32, labels: bool) -> f32 {
+fn badge_width(galley: Option<&Arc<Galley>>, labels: bool) -> f32 {
     galley.map_or(0.0, |galley| {
         ITEM_SPACING
             + if labels {
-                galley.size().x + padding
+                galley.size().x + BADGE_PADDING_X
             } else {
                 galley.size().y + BADGE_PADDING_Y
             }
@@ -115,12 +178,11 @@ fn badge(
     palette: &Palette,
     icon: Icon,
     galley: Arc<Galley>,
-    padding: f32,
     labels: bool,
 ) -> egui::Response {
     let height = galley.size().y + BADGE_PADDING_Y;
     let size = if labels {
-        vec2(galley.size().x + padding, height)
+        vec2(galley.size().x + BADGE_PADDING_X, height)
     } else {
         Vec2::splat(height)
     };
@@ -128,7 +190,7 @@ fn badge(
     // Collapsed to its icon the badge has no text on screen, so its label
     // reaches a screen reader as the widget's name.
     response.widget_info(|| {
-        egui::WidgetInfo::labeled(egui::WidgetType::Button, ui.is_enabled(), galley.text())
+        egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), galley.text())
     });
     ui.painter().rect_filled(
         rect,
@@ -136,7 +198,7 @@ fn badge(
         palette.accent.gamma_multiply(0.16),
     );
     let icon_center = if labels {
-        pos2(rect.left() + 14.0, rect.center().y)
+        pos2(rect.left() + BADGE_ICON_CENTER, rect.center().y)
     } else {
         rect.center()
     };
@@ -146,7 +208,10 @@ fn badge(
     );
     if labels {
         ui.painter().galley(
-            pos2(rect.left() + 24.0, rect.center().y - galley.size().y / 2.0),
+            pos2(
+                rect.left() + BADGE_TEXT_LEFT,
+                rect.center().y - galley.size().y / 2.0,
+            ),
             galley,
             palette.accent,
         );
@@ -169,7 +234,7 @@ fn nav_button(
             Sense::hover()
         },
     );
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, tooltip));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, tooltip));
     if ui.is_rect_visible(rect) {
         let fill = if palette.dark {
             egui::Color32::from_black_alpha(90)
@@ -323,9 +388,12 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
             // then draws.
             let activity = app.background_activity();
             let busy = activity.is_some();
-            let badges = |labels: bool| {
-                badge_width(device_galley.as_ref(), DEVICE_BADGE_PADDING, labels)
-                    + badge_width(update_galley.as_ref(), UPDATE_BADGE_PADDING, labels)
+            let device_width = |labels: bool| badge_width(device_galley.as_ref(), labels);
+            let update_width = |labels: bool| badge_width(update_galley.as_ref(), labels);
+            let offline_width = if app.network_reachable {
+                0.0
+            } else {
+                ICON_BUTTON_SIZE + 4.0
             };
             let controls = RIGHT_CONTROLS_WIDTH
                 - if !app.visualizers_available() {
@@ -333,11 +401,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 } else {
                     0.0
                 }
-                + if !app.network_reachable {
-                    ICON_BUTTON_SIZE + 4.0
-                } else {
-                    0.0
-                }
+                + offline_width
                 + if busy {
                     SPINNER_SIZE + ITEM_SPACING
                 } else {
@@ -350,10 +414,55 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
             // keep room for it (`least_width`).
             let lead = width - ui.available_width() + window_controls.topbar_width;
             ui.ctx().data_mut(|data| data.insert_temp(lead_id(), lead));
-            let fit = topbar_fit(search_room, controls, badges(true), badges(false));
+            let button = ICON_BUTTON_SIZE + ITEM_SPACING;
+            let widths = YIELDING.map(|control| match control {
+                Yielding::Settings | Yielding::Friends => button,
+                Yielding::Visualizer if app.visualizers_available() => button,
+                Yielding::Spinner if busy => SPINNER_SIZE + ITEM_SPACING,
+                Yielding::Visualizer | Yielding::Spinner => 0.0,
+                Yielding::Device => device_width(false),
+                Yielding::Update => update_width(false),
+                Yielding::Offline => offline_width,
+            });
+            let icons = device_width(false) + update_width(false);
+            let dropped = controls_to_drop(search_room, controls + icons + SEARCH_MIN, widths);
+            let shows = |control: Yielding| !YIELDING[..dropped].contains(&control);
+            let fit = if dropped == 0 {
+                topbar_fit(
+                    search_room,
+                    controls,
+                    device_width(true) + update_width(true),
+                    icons,
+                )
+            } else {
+                let freed: f32 = widths[..dropped].iter().sum();
+                TopbarFit {
+                    search: (search_room - ITEM_SPACING - (controls + icons - freed)).max(0.0),
+                    labels: false,
+                }
+            };
             let search_width = fit.search;
-            let id = egui::Id::new("global-search");
+            let id = egui::Id::unique("global-search");
             let before = app.search.query.clone();
+            if app.search.focus_requested {
+                app.search.focus_requested = false;
+                // As in browsers, select the query on focus so typing replaces
+                // it. Apply the selection before the field draws: egui handles
+                // typed text inside `TextEdit::show`, so a character arriving
+                // this frame must already see the selection.
+                let mut state = egui::TextEdit::load_state(ui.ctx(), id).unwrap_or_default();
+                let end = app.search.query.chars().count();
+                if end > 0 {
+                    state
+                        .cursor
+                        .set_char_range(Some(egui::text::CCursorRange::two(
+                            egui::text::CCursor::new(0),
+                            egui::text::CCursor::new(end),
+                        )));
+                    state.store(ui.ctx(), id);
+                }
+                ui.memory_mut(|memory| memory.request_focus(id));
+            }
             let selected = egui::TextEdit::load_state(ui.ctx(), id)
                 .and_then(|state| state.cursor.char_range())
                 .is_some_and(|range| !range.is_empty());
@@ -366,10 +475,6 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 &gettext(locale, "What do you want to play?"),
                 search_width,
             );
-            if app.search.focus_requested {
-                app.search.focus_requested = false;
-                response.request_focus();
-            }
             // Clear empties the field and hands it focus in the same frame.
             // Neither should leave the page: only typing a query does.
             let cleared = app.search.query.is_empty() && !before.is_empty();
@@ -417,11 +522,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                     name.as_str().into()
                 };
                 response.widget_info(|| {
-                    egui::WidgetInfo::labeled(
-                        egui::WidgetType::Button,
-                        ui.is_enabled(),
-                        &account_label,
-                    )
+                    egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), &account_label)
                 });
                 if ui.is_rect_visible(rect) {
                     let fill = if response.hovered() || response.has_focus() {
@@ -462,11 +563,13 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 }
                 theme::focus_ring(ui, &response);
                 let response = response.on_hover_text(&name);
-                egui::Popup::menu(&response)
-                    .frame(super::widgets::menu_frame(&palette))
-                    .align(egui::RectAlign::BOTTOM_END)
-                    .show(|ui| {
-                        ui.set_width(200.0);
+                let anchor = account_menu_anchor(response.rect, ui.ctx().pixels_per_point());
+                fastframe_ui::Menu::new()
+                    .min_width(ACCOUNT_MENU_WIDTH)
+                    .max_width(ACCOUNT_MENU_WIDTH)
+                    .placement(fastframe_ui::PopoverPlacement::BottomStart)
+                    .show_beside(&response, anchor, |menu| {
+                        let ui = menu.ui();
                         ui.add_space(4.0);
                         // The plan sits right under the name, as one block:
                         // a row of its own each would put a control's height
@@ -488,6 +591,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                                 }
                             });
                         });
+                        let ui = menu;
                         super::widgets::menu_separator(ui, &palette);
                         if super::widgets::menu_item(
                             ui,
@@ -516,7 +620,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                             app.actions.push(Action::SignOut);
                         }
                     });
-                if !app.network_reachable {
+                if !app.network_reachable && shows(Yielding::Offline) {
                     ui.add_space(4.0);
                     let (rect, response) =
                         ui.allocate_exact_size(Vec2::splat(ICON_BUTTON_SIZE), Sense::hover());
@@ -547,19 +651,21 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                     ));
                 }
                 ui.add_space(4.0);
-                if theme::icon_button(
-                    ui,
-                    Icon::Settings,
-                    ICON_BUTTON_ICON,
-                    palette.secondary,
-                    palette.text,
-                    &gettext(locale, "Settings"),
-                )
-                .clicked()
+                if shows(Yielding::Settings)
+                    && theme::icon_button(
+                        ui,
+                        Icon::Settings,
+                        ICON_BUTTON_ICON,
+                        palette.secondary,
+                        palette.text,
+                        &gettext(locale, "Settings"),
+                    )
+                    .clicked()
                 {
                     app.actions.push(Action::Open(Page::Settings));
                 }
                 if app.visualizers_available()
+                    && shows(Yielding::Visualizer)
                     && theme::icon_button(
                         ui,
                         Icon::AudioLines,
@@ -579,25 +685,27 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 {
                     app.actions.push(Action::ToggleWinampMilkdrop);
                 }
-                if theme::icon_button(
-                    ui,
-                    Icon::Shrink,
-                    ICON_BUTTON_ICON,
-                    palette.secondary,
-                    palette.text,
-                    super::keys::platform_shortcut(
-                        &gettext(locale, "Mini player (Ctrl+M)"),
-                        &gettext(locale, "Mini player (Cmd+Shift+M)"),
-                    ),
-                )
-                .clicked()
+                if shows(Yielding::Friends)
+                    && theme::icon_button(
+                        ui,
+                        Icon::Users,
+                        ICON_BUTTON_ICON,
+                        if app.show_friends_panel {
+                            palette.accent
+                        } else {
+                            palette.secondary
+                        },
+                        palette.text,
+                        &gettext(locale, "Listening activity"),
+                    )
+                    .clicked()
                 {
-                    app.actions.push(Action::ToggleWinampWindow);
+                    app.actions.push(Action::ToggleFriendsPanel);
                 }
                 // A quiet spinner once the app has been at something in the
                 // background for a while, long enough that fast requests
                 // never flash it.
-                if let Some(activity) = activity {
+                if let Some(activity) = activity.filter(|_| shows(Yielding::Spinner)) {
                     let hint = match activity {
                         BackgroundActivity::Library => gettext(locale, "Updating your library…"),
                         BackgroundActivity::Updates => gettext(locale, "Checking for updates…"),
@@ -607,16 +715,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                         .on_hover_text(hint.as_ref());
                 }
                 // Where playback is.
-                if let Some(galley) = device_galley {
+                if let Some(galley) = device_galley.filter(|_| shows(Yielding::Device)) {
                     let device = galley.text().to_owned();
-                    let response = badge(
-                        ui,
-                        &palette,
-                        device_icon,
-                        galley,
-                        DEVICE_BADGE_PADDING,
-                        fit.labels,
-                    );
+                    let response = badge(ui, &palette, device_icon, galley, fit.labels);
                     // Without its label the badge still has to say where
                     // playback went.
                     let response = if fit.labels {
@@ -631,20 +732,14 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 // A newer release. Most people never visit a releases page,
                 // so the app says so, quietly, until they do.
                 if let (Some(galley), Some(update)) = (update_galley, update)
-                    && badge(
-                        ui,
-                        &palette,
-                        Icon::Info,
-                        galley,
-                        UPDATE_BADGE_PADDING,
-                        fit.labels,
-                    )
-                    .on_hover_text(
-                        // Translators: {version} is a version number such as 1.2.0.
-                        gettext(locale, "Version {version} is available.")
-                            .replace("{version}", &update.version),
-                    )
-                    .clicked()
+                    && shows(Yielding::Update)
+                    && badge(ui, &palette, Icon::Info, galley, fit.labels)
+                        .on_hover_text(
+                            // Translators: {version} is a version number such as 1.2.0.
+                            gettext(locale, "Version {version} is available.")
+                                .replace("{version}", &update.version),
+                        )
+                        .clicked()
                 {
                     app.actions.push(Action::ShowUpdate);
                 }
@@ -667,7 +762,7 @@ mod topbar_fit_tests {
 
     // What the badges measure on a bar showing "Playing on MacBook de Luis"
     // and "Update to 0.7.1", each including the spacing before it.
-    const DEVICE: f32 = ITEM_SPACING + 176.0;
+    const DEVICE: f32 = ITEM_SPACING + 180.0;
     const UPDATE: f32 = ITEM_SPACING + 152.0;
     // Collapsed, a badge is a square chip as tall as its text.
     const CHIP: f32 = ITEM_SPACING + 15.0 + BADGE_PADDING_Y;
@@ -742,6 +837,30 @@ mod topbar_fit_tests {
         assert!(controls + CHIP * 2.0 + fit.search <= room);
     }
 
+    /// Below the least width, controls make way one at a time, only as many
+    /// as it takes, and never while everything fits.
+    #[test]
+    fn a_bar_below_its_least_width_leaves_out_what_does_not_fit() {
+        let button = ICON_BUTTON_SIZE + ITEM_SPACING;
+        let spinner = SPINNER_SIZE + ITEM_SPACING;
+        let widths = [button, button, button, spinner, CHIP, CHIP, 0.0];
+        let all: f32 = widths.iter().sum();
+        let needed = least_width_after(0.0);
+        assert_eq!(controls_to_drop(needed, needed, widths), 0);
+        assert_eq!(controls_to_drop(needed - 1.0, needed, widths), 1);
+        assert_eq!(controls_to_drop(needed - 40.0, needed, widths), 2);
+        // A control that is away gives nothing back.
+        let no_visualizer = [button, 0.0, button, spinner, CHIP, CHIP, 0.0];
+        assert_eq!(controls_to_drop(needed - 40.0, needed, no_visualizer), 3);
+        // The offline sign stays while leaving out the rest is enough.
+        assert_eq!(
+            controls_to_drop(needed - all + ITEM_SPACING, needed, widths),
+            6
+        );
+        assert_eq!(controls_to_drop(needed - all, needed, widths), 7);
+        assert_eq!(controls_to_drop(0.0, needed, widths), 7);
+    }
+
     #[test]
     fn the_field_stays_readable_however_tight_the_bar_gets() {
         let mut room = NARROWEST_BAR;
@@ -751,5 +870,31 @@ mod topbar_fit_tests {
             assert!(fit.search <= SEARCH_MAX);
             room += 1.0;
         }
+    }
+
+    #[test]
+    fn badge_leaves_matching_end_padding() {
+        let ctx = egui::Context::default();
+        let palette = Palette::dark();
+        let mut rect = egui::Rect::NOTHING;
+        let mut text_width = 0.0;
+        let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let galley = ui.painter().layout_no_wrap(
+                "Playing on ZenbookS16".into(),
+                theme::medium(12.5),
+                palette.accent,
+            );
+            text_width = galley.size().x;
+            assert_eq!(
+                badge_width(Some(&galley), true),
+                ITEM_SPACING + text_width + BADGE_PADDING_X
+            );
+            rect = badge(ui, &palette, Icon::Laptop, galley, true).rect;
+        });
+        output.textures_delta.clear();
+        let right_padding = rect.width() - (BADGE_TEXT_LEFT + text_width);
+        let left_icon_box_padding = BADGE_ICON_CENTER - 13.0 / 2.0;
+        assert_eq!(right_padding, 8.0);
+        assert!((right_padding - left_icon_box_padding).abs() <= 0.5);
     }
 }

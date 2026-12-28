@@ -133,6 +133,7 @@ struct State {
     /// Why the route failed, for the log and for nothing else.
     fault: Mutex<Option<String>>,
     playing: AtomicBool,
+    sounding: AtomicBool,
     volume: AtomicU8,
     /// How far our queue puts the sound behind Soloist's clock.
     delay_ms: AtomicU32,
@@ -158,6 +159,7 @@ impl State {
             failed: AtomicBool::new(false),
             fault: Mutex::new(None),
             playing: AtomicBool::new(false),
+            sounding: AtomicBool::new(false),
             volume: AtomicU8::new(0),
             delay_ms: AtomicU32::new(0),
             #[cfg(all(feature = "soloist-native-audio", target_os = "macos"))]
@@ -175,6 +177,29 @@ impl State {
             *fault = Some(reason);
         }
         self.failed.store(true, Ordering::Release);
+    }
+}
+
+impl State {
+    fn note_playback(&self, message: &serde_json::Value) {
+        match message["status"].as_str() {
+            Some("playing" | "buffering") => {
+                self.sounding.store(true, Ordering::Release);
+                self.playing.store(true, Ordering::Release);
+            }
+            Some("idle" | "paused") => {
+                self.sounding.store(false, Ordering::Release);
+                self.playing.store(false, Ordering::Release);
+            }
+            _ => {}
+        }
+        match message["is_active"].as_bool() {
+            Some(false) => self.playing.store(false, Ordering::Release),
+            Some(true) => self
+                .playing
+                .store(self.sounding.load(Ordering::Acquire), Ordering::Release),
+            None => {}
+        }
     }
 }
 
@@ -358,23 +383,54 @@ impl Bridge {
                 .route_volume
                 .report(volume.min(100) as u8, Instant::now());
         }
-        if let Some(status) = message["status"].as_str() {
-            match status {
-                "playing" | "buffering" => self.state.playing.store(true, Ordering::Release),
-                "idle" | "paused" => self.state.playing.store(false, Ordering::Release),
-                _ => {}
-            }
-        }
-        if message["is_active"] == false {
-            self.state.playing.store(false, Ordering::Release);
-        }
+        self.state.note_playback(message);
     }
 }
+
+/// What the PipeWire Spotifast reaches does with audio.
+#[cfg(target_os = "linux")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Server {
+    /// It plays audio, or didn't say: the private route goes through it.
+    Audio,
+    /// It runs, but without a sink or a sound card: PulseAudio or another
+    /// server plays the audio, and anything sent to PipeWire is lost.
+    Silent,
+    /// Nothing answers, so Soloist can't reach it either.
+    Absent,
+}
+#[cfg(target_os = "linux")]
+impl Server {
+    /// Asks PipeWire, off the async runtime: it takes a round trip, and a
+    /// second if it has no output yet.
+    pub async fn probe() -> Self {
+        tokio::task::spawn_blocking(pipewire::probe)
+            .await
+            .unwrap_or(Self::Audio)
+    }
+    /// Whether Soloist's private route can be heard through it.
+    pub fn routes(self) -> bool {
+        self == Self::Audio
+    }
+    /// Whether Soloist must be kept off it. Soloist plays through PipeWire
+    /// whenever it can connect, whatever plays the audio, so a silent one
+    /// would swallow it; unreachable, Soloist takes its ordinary output.
+    pub fn hides_from_child(self) -> bool {
+        self == Self::Silent
+    }
+}
+/// A PipeWire remote nothing listens on, which Soloist's library fails to
+/// reach, so it falls back to PulseAudio.
+#[cfg(target_os = "linux")]
+pub const NO_PIPEWIRE: &str = "spotifast-no-pipewire";
 
 /// The stream properties Soloist runs with, added to any the user set.
 ///
 /// Only this child's stream stays at unity: its documented volume events
 /// drive our final gain, after the equalizer and visualizers.
+/// WirePlumber still links the internal stream to its explicit target.
+/// PipeWire's PulseAudio server enumerates only the exact playback class
+/// `Stream/Output/Audio`, so application capture sees the processed stream.
 ///
 /// `node.dont-fallback` keeps it from ever reaching a speaker unprocessed,
 /// but alone it makes WirePlumber destroy the stream the moment the private
@@ -389,8 +445,23 @@ pub fn child_props(existing: &str) -> String {
         .and_then(|props| props.strip_suffix('}'))
         .unwrap_or(existing);
     format!(
-        "{{ {existing} channelmix.lock-volumes = true node.dont-fallback = true node.dont-move = true node.linger = true }}"
+        "{{ {existing}\n media.class = Stream/Output/Audio/Internal node.hidden = true \
+          channelmix.lock-volumes = true node.dont-fallback = true node.dont-move = true node.linger = true }}"
     )
+}
+
+/// The same for a Soloist that plays through libpulse, which it does where it
+/// finds no PipeWire client.conf in the usual places, as on NixOS: it reads
+/// neither `--pipewire-device` nor `PIPEWIRE_PROPS`, and `PULSE_SINK` names
+/// its sink (#1347). The stream keeps its class: pipewire-pulse finds a
+/// client's own stream by it.
+#[cfg(target_os = "linux")]
+pub fn pulse_props(existing: &str) -> String {
+    format!(
+        "{existing} channelmix.lock-volumes=true node.dont-fallback=true node.dont-move=true node.linger=true"
+    )
+    .trim_start()
+    .to_owned()
 }
 
 #[cfg(all(
@@ -441,6 +512,41 @@ mod tests {
         assert_eq!(volume.route_percent(), Some(40));
     }
 
+    /// Soloist reports `buffering` before it is the active device (#1573).
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn playback_resumes_when_soloist_becomes_active_after_its_status() {
+        let state = State::new();
+        let playing = |state: &State| state.playing.load(Ordering::Acquire);
+        state.note_playback(&serde_json::json!({"type":"auth_state", "is_active": false}));
+        assert!(!playing(&state));
+        state.note_playback(&serde_json::json!({"type":"playback_changed", "status":"buffering"}));
+        assert!(playing(&state));
+        state.note_playback(&serde_json::json!({
+            "type":"playback_state", "status":"buffering", "is_active": false
+        }));
+        assert!(!playing(&state));
+        state.note_playback(&serde_json::json!({"type":"device_changed", "is_active": true}));
+        assert!(playing(&state));
+        state.note_playback(&serde_json::json!({"type":"playback_changed", "status":"paused"}));
+        assert!(!playing(&state));
+        state.note_playback(&serde_json::json!({"type":"device_changed", "is_active": true}));
+        assert!(!playing(&state));
+    }
+
+    /// Only a PipeWire that plays audio carries the route, and only one that
+    /// runs without playing any is kept from Soloist (#1217).
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn soloist_is_routed_through_pipewire_only_when_it_plays_audio() {
+        assert!(Server::Audio.routes());
+        assert!(!Server::Audio.hides_from_child());
+        assert!(!Server::Silent.routes());
+        assert!(Server::Silent.hides_from_child());
+        assert!(!Server::Absent.routes());
+        assert!(!Server::Absent.hides_from_child());
+    }
+
     /// The route is rebuilt under Soloist's running stream, which must wait
     /// for it rather than be destroyed or fall back to a speaker.
     #[cfg(target_os = "linux")]
@@ -448,8 +554,14 @@ mod tests {
     fn soloist_s_stream_waits_for_a_rebuilt_route_and_keeps_the_user_s_props() {
         let props = child_props(" { node.latency = 1024/48000 } ");
         assert!(props.contains("node.latency = 1024/48000"), "{props}");
+        let commented = child_props("{ node.latency = 1024/48000 # mine }");
+        let ours = commented.find("node.dont-fallback").unwrap();
+        let comment = commented.find('#').unwrap();
+        assert!(commented[comment..ours].contains('\n'), "{commented}");
         assert!(props.starts_with('{') && props.ends_with('}'), "{props}");
         for wanted in [
+            "media.class = Stream/Output/Audio/Internal",
+            "node.hidden = true",
             "node.linger = true",
             "node.dont-fallback = true",
             "node.dont-move = true",
@@ -593,6 +705,19 @@ mod pipewire {
     const CHUNK: usize = 4096;
     /// How long the input may stay silent behind a link that won't go away.
     const FOREIGN_LIMIT: Duration = Duration::from_secs(10);
+    /// How long another client's link into the input stands before it is
+    /// removed. Pulse clients see the input as a sink, and Wine opens a test
+    /// stream on every sink at startup, waiting until it is linked and has a
+    /// format. Removing that link at once left it waiting for pipewire-pulse
+    /// to time out, about 40 s (#1265); it is gone by itself within
+    /// milliseconds. The input stays silent meanwhile either way.
+    const FOREIGN_GRACE: Duration = Duration::from_secs(1);
+    /// How long a PipeWire without any audio output gets to show one, for a
+    /// session manager still bringing the devices up.
+    const AUDIO_SETTLE: Duration = Duration::from_secs(1);
+    /// How long a PipeWire that doesn't answer gets before it is taken to be
+    /// the audio server, as it was before it was asked.
+    const PROBE_LIMIT: Duration = Duration::from_secs(3);
     /// How many timer ticks the streams may refuse to change state.
     const ACTIVATE_TRIES: u32 = 20;
 
@@ -669,6 +794,121 @@ mod pipewire {
                     self.helpers.insert(pid);
                 }
             }
+        }
+    }
+
+    /// The foreign links into the input, by when each was first seen, and
+    /// the ones already asked to go.
+    #[derive(Default)]
+    struct Strangers {
+        seen: HashMap<u32, Instant>,
+        removed: HashSet<u32>,
+    }
+    impl Strangers {
+        /// Of the foreign `links` there are now, the ones to remove: each
+        /// once, after it has stood for `FOREIGN_GRACE`.
+        fn due(&mut self, links: &[u32], now: Instant) -> Vec<u32> {
+            self.seen.retain(|link, _| links.contains(link));
+            self.removed.retain(|link| links.contains(link));
+            links
+                .iter()
+                .copied()
+                .filter(|link| {
+                    let since = *self.seen.entry(*link).or_insert(now);
+                    now.duration_since(since) >= FOREIGN_GRACE && self.removed.insert(*link)
+                })
+                .collect()
+        }
+    }
+
+    /// Whether a registry object shows PipeWire playing audio: a sink, or a
+    /// sound card it manages, though its sinks may not be up yet. Soloist's
+    /// private inputs, ours or another Spotifast's, are not outputs.
+    fn plays_audio(kind: &pw::types::ObjectType, class: &str, name: &str) -> bool {
+        match kind {
+            pw::types::ObjectType::Node => {
+                matches!(class, "Audio/Sink" | "Audio/Duplex")
+                    && !name.starts_with("spotifast.soloist.")
+            }
+            pw::types::ObjectType::Device => class == "Audio/Device",
+            _ => false,
+        }
+    }
+
+    /// Asks the PipeWire Spotifast reaches whether it is the audio server.
+    /// It can run beside PulseAudio for screen sharing and cameras alone,
+    /// with no sink at all, where a route through it is heard nowhere (#1217).
+    pub(super) fn probe() -> Server {
+        pw::init();
+        let Ok(mainloop) = pw::main_loop::MainLoopRc::new(None) else {
+            return Server::Audio;
+        };
+        let Ok(context) = pw::context::ContextRc::new(&mainloop, None) else {
+            return Server::Audio;
+        };
+        let Ok(core) = context.connect_rc(None) else {
+            return Server::Absent;
+        };
+        let Ok(registry) = core.get_registry_rc() else {
+            return Server::Audio;
+        };
+        let audio = Rc::new(Cell::new(false));
+        let found = audio.clone();
+        let found_loop = mainloop.clone();
+        let _registry_listener = registry
+            .add_listener_local()
+            .global(move |global| {
+                let Some(props) = global.props else { return };
+                let class = props.get("media.class").unwrap_or_default();
+                let name = props.get("node.name").unwrap_or_default();
+                if plays_audio(&global.type_, class, name) {
+                    found.set(true);
+                    found_loop.quit();
+                }
+            })
+            .register();
+        let synced = Rc::new(Cell::new(false));
+        let Ok(pending) = core.sync(0) else {
+            return Server::Audio;
+        };
+        let done = synced.clone();
+        let _core_listener = core
+            .add_listener_local()
+            .done(move |id, seq| {
+                if id == pw::core::PW_ID_CORE && seq == pending {
+                    done.set(true);
+                }
+            })
+            .register();
+        let started = Instant::now();
+        let timer_loop = mainloop.clone();
+        let timer_synced = synced.clone();
+        let timer_audio = audio.clone();
+        let timer = mainloop.loop_().add_timer(move |_| {
+            let waited = started.elapsed();
+            // An output seen ends the wait at once: only a PipeWire without
+            // one gets the time to bring its devices up.
+            let settled = timer_audio.get() || waited >= AUDIO_SETTLE;
+            if (timer_synced.get() && settled) || waited >= PROBE_LIMIT {
+                timer_loop.quit();
+            }
+        });
+        if timer
+            .update_timer(
+                Some(Duration::from_millis(50)),
+                Some(Duration::from_millis(50)),
+            )
+            .into_result()
+            .is_err()
+        {
+            return Server::Audio;
+        }
+        mainloop.run();
+        // Only a graph seen whole, with no output in it, is one without audio.
+        if audio.get() || !synced.get() {
+            Server::Audio
+        } else {
+            Server::Silent
         }
     }
 
@@ -1502,6 +1742,43 @@ mod pipewire {
         callback
     }
 
+    /// The format both streams offer, serialized for `connect`.
+    fn stream_format() -> anyhow::Result<Vec<u8>> {
+        let mut format = spa::param::audio::AudioInfoRaw::new();
+        format.set_format(spa::param::audio::AudioFormat::F32LE);
+        format.set_channels(2);
+        // Without positions PipeWire names the channels aux0 and aux1, and
+        // Wine stalls on the input it sees as a sink (#1542).
+        let mut position = [0; spa::sys::SPA_AUDIO_MAX_CHANNELS as usize];
+        position[0] = spa::sys::SPA_AUDIO_CHANNEL_FL;
+        position[1] = spa::sys::SPA_AUDIO_CHANNEL_FR;
+        format.set_position(position);
+        let mut format_properties: Vec<spa::pod::Property> = format.into();
+        // Keep all EQ bands below Nyquist. PipeWire can still convert this
+        // stream for a low-rate device such as a hands-free Bluetooth output.
+        format_properties.push(spa::pod::Property::new(
+            spa::param::format::FormatProperties::AudioRate.as_raw(),
+            spa::pod::Value::Choice(spa::pod::ChoiceValue::Int(spa::utils::Choice(
+                spa::utils::ChoiceFlags::empty(),
+                spa::utils::ChoiceEnum::Range {
+                    default: 48_000,
+                    min: 44_100,
+                    max: 384_000,
+                },
+            ))),
+        ));
+        let value = spa::pod::Value::Object(spa::pod::Object {
+            type_: spa::utils::SpaTypes::ObjectParamFormat.as_raw(),
+            id: spa::param::ParamType::EnumFormat.as_raw(),
+            properties: format_properties,
+        });
+        let (bytes, _) = spa::pod::serialize::PodSerializer::serialize(
+            std::io::Cursor::new(Vec::new()),
+            &value,
+        )?;
+        Ok(bytes.into_inner())
+    }
+
     pub(super) fn run(
         name: &str,
         config: crate::player::EngineConfig,
@@ -1638,23 +1915,38 @@ mod pipewire {
                 "filter.smart" => "true", "filter.smart.targetable" => "true",
                 "filter.smart.target" => format!(r#"{{"node.name":"{name}.output"}}"#),
                 "node.hidden" => "true",
+                // Spotify's stream is 44.1 kHz, and so is the bridge's
+                // audio. PipeWire reads a node's suggested graph rate from
+                // this property, and wants it as a fraction, 1/44100. The
+                // suggestion holds only where the rate is among those the
+                // daemon allows and switching to it would not interrupt a
+                // device: a graph already running at 48 kHz may stay at
+                // 48 kHz.
+                "node.rate" => format!("1/{RATE}"),
                 "audio.position" => "[ FL FR ]",
             },
         )?;
         let mut output_properties = properties! {
-            "media.type" => "Audio", "media.category" => "Playback", "media.role" => "Music",
+            // Like the built-in player, this stream's mixer volume belongs to the app.
+            "media.type" => "Audio", "media.category" => "Playback",
+            "application.name" => crate::sink::MIXER_APP_NAME,
+            "application.icon-name" => crate::sink::MIXER_ICON_NAME,
+            "node.description" => crate::sink::MIXER_APP_NAME,
             // This is ordinary playback, not the stream of a smart filter:
             // WirePlumber must not chain it through other private inputs.
             "node.name" => format!("{name}.output"), "node.group" => name,
+            // The input's suggested rate, asked of this node too: it is
+            // the one that joins the graph holding the device.
+            "node.rate" => format!("1/{RATE}"),
             "audio.position" => "[ FL FR ]",
         };
         if let Some(target) = output_target {
             output_properties.insert("target.object", target);
             output_properties.insert("node.dont-fallback", "true");
         }
-        let output = pw::stream::StreamRc::new(core, "Soloist output", output_properties)?;
-        let readiness = Rc::new((Cell::new(0u8), RefCell::new(Some(ready))));
-        let ready_input = readiness.clone();
+        let output =
+            pw::stream::StreamRc::new(core, crate::sink::MIXER_MEDIA_NAME, output_properties)?;
+        let ready_input = RefCell::new(Some(ready));
         let input_state = state.clone();
         let in_audio = audio.clone();
         let in_format = audio.clone();
@@ -1668,13 +1960,9 @@ mod pipewire {
                 if matches!(
                     new,
                     pw::stream::StreamState::Paused | pw::stream::StreamState::Streaming
-                ) {
-                    ready_input.0.set(ready_input.0.get() | 1);
-                    if ready_input.0.get() == 3
-                        && let Some(ready) = ready_input.1.borrow_mut().take()
-                    {
-                        let _ = ready.send(());
-                    }
+                ) && let Some(ready) = ready_input.borrow_mut().take()
+                {
+                    let _ = ready.send(());
                 }
             })
             .param_changed(move |_, _, id, param| {
@@ -1719,7 +2007,6 @@ mod pipewire {
                 }
             }))
             .register()?;
-        let ready_output = readiness;
         let output_state = state.clone();
         let out_audio = audio.clone();
         let volume = state.clone();
@@ -1730,17 +2017,6 @@ mod pipewire {
             .state_changed(move |_, _, _, new| {
                 if let pw::stream::StreamState::Error(error) = &new {
                     output_state.fail(format!("output stream error: {error}"));
-                }
-                if matches!(
-                    new,
-                    pw::stream::StreamState::Paused | pw::stream::StreamState::Streaming
-                ) {
-                    ready_output.0.set(ready_output.0.get() | 2);
-                    if ready_output.0.get() == 3
-                        && let Some(ready) = ready_output.1.borrow_mut().take()
-                    {
-                        let _ = ready.send(());
-                    }
                 }
             })
             .param_changed(move |_, _, id, param| {
@@ -1790,59 +2066,35 @@ mod pipewire {
                 *chunk.size_mut() = size as u32;
             }))
             .register()?;
-        let mut format = spa::param::audio::AudioInfoRaw::new();
-        format.set_format(spa::param::audio::AudioFormat::F32LE);
-        format.set_channels(2);
-        let mut format_properties: Vec<spa::pod::Property> = format.into();
-        // Keep all EQ bands below Nyquist. PipeWire can still convert this
-        // stream for a low-rate device such as a hands-free Bluetooth output.
-        format_properties.push(spa::pod::Property::new(
-            spa::param::format::FormatProperties::AudioRate.as_raw(),
-            spa::pod::Value::Choice(spa::pod::ChoiceValue::Int(spa::utils::Choice(
-                spa::utils::ChoiceFlags::empty(),
-                spa::utils::ChoiceEnum::Range {
-                    default: 48_000,
-                    min: 44_100,
-                    max: 384_000,
-                },
-            ))),
-        ));
-        let value = spa::pod::Value::Object(spa::pod::Object {
-            type_: spa::utils::SpaTypes::ObjectParamFormat.as_raw(),
-            id: spa::param::ParamType::EnumFormat.as_raw(),
-            properties: format_properties,
-        });
-        let bytes = spa::pod::serialize::PodSerializer::serialize(
-            std::io::Cursor::new(Vec::new()),
-            &value,
-        )?
-        .0
-        .into_inner();
+        let bytes = stream_format()?;
         let mut params = [spa::pod::Pod::from_bytes(&bytes)
             .ok_or_else(|| anyhow::anyhow!("Invalid audio format"))?];
         // RT_PROCESS runs both `process` callbacks on PipeWire's realtime data
         // thread, in the graph's own time. No node.latency is set: it could
         // only slow the whole graph for everyone, the lowest request wins,
         // and it adds to the delay that lyrics and the clock must follow.
-        let flags = pw::stream::StreamFlags::MAP_BUFFERS
+        let input_flags = pw::stream::StreamFlags::MAP_BUFFERS
             | pw::stream::StreamFlags::INACTIVE
             | pw::stream::StreamFlags::RT_PROCESS;
-        input.connect(spa::utils::Direction::Input, None, flags, &mut params)?;
-        output.connect(
-            spa::utils::Direction::Output,
-            None,
-            flags | pw::stream::StreamFlags::AUTOCONNECT,
-            &mut params,
-        )?;
+        // Connect the output stream only while playing (and active, never
+        // INACTIVE). Leaving an inactive Stream/Output/Audio node connected
+        // makes pipewire-pulse expose a stalled PulseAudio sink input that
+        // hangs monitor captures such as Discord's soundshare until timeout.
+        let output_flags = pw::stream::StreamFlags::MAP_BUFFERS
+            | pw::stream::StreamFlags::RT_PROCESS
+            | pw::stream::StreamFlags::AUTOCONNECT;
+        input.connect(spa::utils::Direction::Input, None, input_flags, &mut params)?;
+        let output_format_bytes = bytes;
         let done = mainloop.clone();
         let was_playing = Cell::new(false);
+        let output_connected = Cell::new(false);
         let active_input = input.clone();
         let active_output = output.clone();
         let timer_audio = audio.clone();
         let timer_input = input_id;
         let timer_gate = gate;
         let foreign_since = Cell::new(None);
-        let unlinked = RefCell::new(HashSet::new());
+        let strangers = RefCell::new(Strangers::default());
         let refused = Cell::new(0u32);
         let reported = Cell::new(Instant::now());
         let timer = mainloop.loop_().add_timer(move |_| {
@@ -1882,15 +2134,14 @@ mod pipewire {
                     // the output. Soloist's own link is left alone.
                     timer_audio.clear();
                     let graph = graph.borrow();
-                    for link in graph.foreign_links(input_node, child) {
-                        if unlinked.borrow_mut().insert(link) {
-                            log::warn!(
-                                "Removing a link into Soloist's private input from {}",
-                                graph.link_source(link)
-                            );
-                            if let Err(error) = registry.destroy_global(link).into_result() {
-                                log::warn!("PipeWire refused to remove the link: {error}");
-                            }
+                    let links = graph.foreign_links(input_node, child);
+                    for link in strangers.borrow_mut().due(&links, Instant::now()) {
+                        log::warn!(
+                            "Removing a link into Soloist's private input from {}",
+                            graph.link_source(link)
+                        );
+                        if let Err(error) = registry.destroy_global(link).into_result() {
+                            log::warn!("PipeWire refused to remove the link: {error}");
                         }
                     }
                     let since = foreign_since.get().unwrap_or_else(std::time::Instant::now);
@@ -1911,15 +2162,73 @@ mod pipewire {
             }
             if route != Route::Foreign {
                 foreign_since.set(None);
+                strangers.borrow_mut().due(&[], Instant::now());
             }
             let playing = state.playing.load(Ordering::Acquire);
-            if was_playing.get() != playing {
+            if was_playing.get() != playing || output_connected.get() != playing {
                 if !playing {
                     timer_audio.clear();
                 }
-                if active_input.set_active(playing).is_ok()
-                    && active_output.set_active(playing).is_ok()
-                {
+                let input_ok = active_input.set_active(playing).is_ok();
+                let output_ok = if playing {
+                    if output_connected.get()
+                        && matches!(
+                            active_output.state(),
+                            pw::stream::StreamState::Connecting
+                                | pw::stream::StreamState::Paused
+                                | pw::stream::StreamState::Streaming
+                        )
+                    {
+                        true
+                    } else if active_output.state() == pw::stream::StreamState::Unconnected {
+                        match spa::pod::Pod::from_bytes(&output_format_bytes) {
+                            Some(pod) => {
+                                let mut params = [pod];
+                                match active_output.connect(
+                                    spa::utils::Direction::Output,
+                                    None,
+                                    output_flags,
+                                    &mut params,
+                                ) {
+                                    Ok(()) => {
+                                        output_connected.set(true);
+                                        true
+                                    }
+                                    Err(error) => {
+                                        state
+                                            .fail(format!("output stream connect failed: {error}"));
+                                        done.quit();
+                                        return;
+                                    }
+                                }
+                            }
+                            None => {
+                                state.fail("invalid output audio format");
+                                done.quit();
+                                return;
+                            }
+                        }
+                    } else {
+                        state.fail(format!(
+                            "unexpected output stream state while starting playback: {:?}",
+                            active_output.state()
+                        ));
+                        done.quit();
+                        return;
+                    }
+                } else if active_output.state() == pw::stream::StreamState::Unconnected {
+                    output_connected.set(false);
+                    true
+                } else {
+                    match active_output.disconnect() {
+                        Ok(()) => {
+                            output_connected.set(false);
+                            true
+                        }
+                        Err(_) => false,
+                    }
+                };
+                if input_ok && output_ok {
                     was_playing.set(playing);
                     refused.set(0);
                 } else if refused.replace(refused.get() + 1) >= ACTIVATE_TRIES {
@@ -1985,6 +2294,24 @@ mod pipewire {
             assert!(!connection_lost(0, -2));
             assert!(!connection_lost(28, -32));
             assert!(!connection_lost(28, -2));
+        }
+
+        /// `audio.position` on the streams doesn't reach the format they
+        /// offer, so the positions must be in it (#1542).
+        #[test]
+        fn the_streams_offer_front_left_and_right() {
+            let bytes = stream_format().unwrap();
+            let mut info = spa::param::audio::AudioInfoRaw::new();
+            info.parse(spa::pod::Pod::from_bytes(&bytes).unwrap())
+                .unwrap();
+            assert_eq!(info.channels(), 2);
+            assert_eq!(
+                info.position()[..2],
+                [
+                    spa::sys::SPA_AUDIO_CHANNEL_FL,
+                    spa::sys::SPA_AUDIO_CHANNEL_FR
+                ]
+            );
         }
 
         #[test]
@@ -2077,6 +2404,54 @@ mod pipewire {
                 let _ = process.wait();
             }
             assert_eq!(found, (true, false));
+        }
+
+        /// Wine's test stream on every sink waits until it is linked and has
+        /// a format. Removed at once, it hung a game's start for 40 s (#1265).
+        #[test]
+        fn a_foreign_link_stands_a_moment_then_goes_once() {
+            let mut strangers = Strangers::default();
+            let now = Instant::now();
+            assert!(strangers.due(&[6, 7], now).is_empty());
+            let later = now + FOREIGN_GRACE / 2;
+            assert!(strangers.due(&[6, 7, 8], later).is_empty());
+            let after = now + FOREIGN_GRACE;
+            assert_eq!(strangers.due(&[6, 7, 8], after), vec![6, 7]);
+            assert!(
+                strangers.due(&[6, 7, 8], after).is_empty(),
+                "each is asked to go once"
+            );
+            assert_eq!(strangers.due(&[6, 8], later + FOREIGN_GRACE), vec![8]);
+            // A link that went and an id used again starts over.
+            assert!(strangers.due(&[], after).is_empty());
+            assert!(strangers.due(&[6], after + FOREIGN_GRACE).is_empty());
+        }
+
+        #[test]
+        fn only_a_sink_or_a_sound_card_shows_pipewire_playing_audio() {
+            use pw::types::ObjectType;
+            let audio = |kind, class, name| plays_audio(&kind, class, name);
+            assert!(audio(
+                ObjectType::Node,
+                "Audio/Sink",
+                "alsa_output.pci-0000_00_1f.3.analog-stereo"
+            ));
+            assert!(audio(ObjectType::Node, "Audio/Duplex", "pro-audio"));
+            assert!(
+                audio(ObjectType::Device, "Audio/Device", "alsa_card.pci"),
+                "a card counts while its sinks are still coming up"
+            );
+            // PipeWire running beside PulseAudio, for video only (#1217).
+            assert!(!audio(ObjectType::Node, "", "Dummy-Driver"));
+            assert!(!audio(ObjectType::Node, "", "Freewheel-Driver"));
+            assert!(!audio(ObjectType::Node, "Video/Source", "v4l2_input"));
+            assert!(!audio(ObjectType::Device, "Video/Device", "v4l2_device"));
+            assert!(!audio(ObjectType::Node, "Stream/Output/Audio", "game"));
+            assert!(
+                !audio(ObjectType::Node, "Audio/Sink", "spotifast.soloist.0123"),
+                "a private input plays nothing"
+            );
+            assert!(!audio(ObjectType::Link, "Audio/Sink", "anything"));
         }
 
         #[test]
@@ -2844,6 +3219,10 @@ mod pipewire {
             feed: tokio::task::JoinHandle<()>,
         }
         impl Private {
+            const SOURCE_PROPS: &str = r#"media.title = "Soloist test tone" media.class = Stream/Output/Audio
+                    channelmix.lock-volumes = false node.dont-fallback = false
+                    node.dont-move = false node.linger = false # end of user properties"#;
+
             async fn open() -> Self {
                 use std::process::Stdio;
                 use tokio::io::AsyncWriteExt;
@@ -2890,7 +3269,7 @@ mod pipewire {
                         "1024",
                         "-",
                     ])
-                    .env("PIPEWIRE_PROPS", child_props(""))
+                    .env("PIPEWIRE_PROPS", child_props(Self::SOURCE_PROPS))
                     .stdin(Stdio::piped())
                     .stdout(Stdio::null())
                     .stderr(Stdio::null())
@@ -2925,7 +3304,7 @@ mod pipewire {
                         "soloist::audio::pipewire::tests::irregular_source",
                     ])
                     .env("SOLOIST_STAND_IN_TARGET", &bridge.name)
-                    .env("PIPEWIRE_PROPS", child_props(""))
+                    .env("PIPEWIRE_PROPS", child_props(Self::SOURCE_PROPS))
                     .env("PIPEWIRE_CONFIG_NAME", "client-nort.conf")
                     .stdout(std::process::Stdio::null())
                     .kill_on_drop(true);
@@ -2993,6 +3372,103 @@ mod pipewire {
             assert!(!private.bridge.routed());
             private.bridge.update(&json!({"status":"playing"}));
             private.wait_routed().await;
+            private.finish().await;
+        }
+
+        #[tokio::test]
+        #[ignore = "requires private PipeWire with WirePlumber, pipewire-pulse, pw-dump, pactl and SOLOIST_AUDIO_TEST_OUTPUT"]
+        async fn only_processed_playback_is_listed_by_pulse() {
+            let private = Private::open().await;
+
+            let graph = tokio::process::Command::new("pw-dump")
+                .output()
+                .await
+                .unwrap();
+            assert!(graph.status.success());
+            let graph: serde_json::Value = serde_json::from_slice(&graph.stdout).unwrap();
+            let source = graph
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|node| {
+                    node["type"] == "PipeWire:Interface:Node"
+                        && node["info"]["props"]["target.object"] == private.bridge.name
+                })
+                .expect("the native playback node targets this test's bridge");
+            let props = &source["info"]["props"];
+            let source_serial = props["object.serial"].as_u64().unwrap();
+            assert_eq!(props["media.title"], "Soloist test tone");
+            assert_eq!(props["media.class"], "Stream/Output/Audio/Internal");
+            for key in [
+                "channelmix.lock-volumes",
+                "node.dont-fallback",
+                "node.dont-move",
+                "node.linger",
+            ] {
+                assert_eq!(props[key], true, "{key}");
+            }
+
+            let pulse = tokio::process::Command::new("pactl")
+                .args(["--format=json", "list", "sink-inputs"])
+                .output()
+                .await
+                .unwrap();
+            assert!(pulse.status.success());
+            let pulse: serde_json::Value = serde_json::from_slice(&pulse.stdout).unwrap();
+            let streams = pulse.as_array().unwrap();
+            let output_name = format!("{}.output", private.bridge.name);
+            assert!(
+                streams
+                    .iter()
+                    .any(|stream| stream["properties"]["node.name"] == output_name),
+                "processed output missing from Pulse playback: {pulse}"
+            );
+            // pipewire-pulse uses the object serial as its stream index
+            assert!(
+                streams
+                    .iter()
+                    .all(|stream| stream["index"] != source_serial),
+                "internal source visible in Pulse playback: {pulse}"
+            );
+
+            private.finish().await;
+        }
+
+        /// A Soloist on libpulse reads only the environment (#1347). It has to
+        /// reach the private input too, and its stream's own volume must not
+        /// be applied before the equalizer.
+        #[tokio::test]
+        #[ignore = "requires private PipeWire with WirePlumber, pipewire-pulse, pacat and SOLOIST_AUDIO_TEST_OUTPUT"]
+        async fn a_pulse_client_takes_the_route_from_its_environment() {
+            use tokio::io::AsyncWriteExt;
+            let mut private = Private::open().await;
+            private.source.kill().await.unwrap();
+            tokio::time::sleep(Duration::from_millis(500)).await;
+            let mut source = tokio::process::Command::new("pacat");
+            source
+                .args(["--playback", "--raw", "--format=float32le"])
+                .args(["--rate=48000", "--channels=2", "--volume=32768"])
+                .env("PULSE_SINK", &private.bridge.name)
+                .env("PULSE_PROP", pulse_props(""))
+                .stdin(std::process::Stdio::piped())
+                .kill_on_drop(true);
+            private.source = source.spawn().unwrap();
+            private.bridge.child(private.source.id().unwrap());
+            let mut stdin = private.source.stdin.take().unwrap();
+            private.feed = tokio::spawn(async move {
+                let tone = tone(48_000, 48_000);
+                while stdin.write_all(&tone).await.is_ok() {}
+            });
+            tokio::time::sleep(Duration::from_secs(2)).await;
+            let peak = private
+                .bridge
+                .config
+                .tap
+                .window(512, 0)
+                .iter()
+                .fold(0.0, |peak: f32, sample| peak.max(sample.abs()));
+            assert!((peak - 0.1).abs() < 0.01, "a full-level tone: {peak}");
+            assert!(!private.bridge.failed(), "{:?}", private.bridge.fault());
             private.finish().await;
         }
 
@@ -3340,6 +3816,10 @@ mod pipewire {
                 input["info"]["props"]["media.class"], "Audio/Sink",
                 "Soloist only selects sink devices, even though pw-play also accepts streams"
             );
+            assert_eq!(
+                input["info"]["props"]["node.rate"], "1/44100",
+                "the route suggests its own 44.1 kHz to the graph, as a fraction"
+            );
             let mut source = tokio::process::Command::new("pw-play")
                 .args([
                     "--target",
@@ -3355,7 +3835,12 @@ mod pipewire {
                     "2",
                     "-",
                 ])
-                .env("PIPEWIRE_PROPS", "{ channelmix.lock-volumes = true }")
+                .env(
+                    "PIPEWIRE_PROPS",
+                    child_props(
+                        "node.name = spotifast_test_soloist media.class = Stream/Output/Audio",
+                    ),
+                )
                 .stdin(Stdio::piped())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
@@ -3376,11 +3861,45 @@ mod pipewire {
                 .unwrap();
             let graph: serde_json::Value = serde_json::from_slice(&graph.stdout).unwrap();
             let nodes = graph.as_array().unwrap();
+            let child = nodes
+                .iter()
+                .find(|node| node["info"]["props"]["node.name"] == "spotifast_test_soloist")
+                .expect("Soloist stand-in stream registered");
+            assert_eq!(
+                child["info"]["props"]["media.class"],
+                "Stream/Output/Audio/Internal"
+            );
+            let output_name = format!("{}.output", bridge.name);
+            assert!(
+                !nodes
+                    .iter()
+                    .any(|node| node["info"]["props"]["node.name"]
+                        == format!("{}.output", other.name)),
+                "paused bridge must not expose an inactive output sink input"
+            );
+            other.update(&json!({"status":"playing", "volume":0, "is_active":true}));
+            tokio::time::sleep(Duration::from_millis(250)).await;
+            let graph = tokio::process::Command::new("pw-dump")
+                .output()
+                .await
+                .unwrap();
+            let graph: serde_json::Value = serde_json::from_slice(&graph.stdout).unwrap();
+            let nodes = graph.as_array().unwrap();
             let other_output = nodes
                 .iter()
                 .find(|node| node["info"]["props"]["node.name"] == format!("{}.output", other.name))
-                .expect("second output registered")["id"]
-                .clone();
+                .expect("second output registered");
+            assert_eq!(
+                other_output["info"]["props"]["node.rate"], "1/44100",
+                "the output suggests the route's rate where it joins the graph"
+            );
+            let props = &other_output["info"]["props"];
+            assert_eq!(props["media.class"], "Stream/Output/Audio");
+            assert_eq!(props["application.name"], "Spotifast");
+            assert_eq!(props["application.icon-name"], "spotifast");
+            assert_eq!(props["media.name"], "Spotify playback");
+            assert_eq!(props["node.description"], "Spotifast");
+            let other_output = other_output["id"].clone();
             let links: Vec<_> = nodes
                 .iter()
                 .filter(|node| node["info"]["props"]["link.output.node"] == other_output)
@@ -3399,9 +3918,25 @@ mod pipewire {
                     "automatic output selection must never choose a private route"
                 );
             }
+            other.update(&json!({"status":"paused"}));
+            tokio::time::sleep(Duration::from_millis(250)).await;
+            let graph = tokio::process::Command::new("pw-dump")
+                .output()
+                .await
+                .unwrap();
+            let graph: serde_json::Value = serde_json::from_slice(&graph.stdout).unwrap();
+            assert!(
+                !graph
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|node| node["info"]["props"]["node.name"]
+                        == format!("{}.output", other.name)),
+                "pausing must disconnect the output stream"
+            );
             bridge.update(&json!({"status":"playing", "volume":0, "is_active":true}));
             tokio::time::sleep(Duration::from_secs(1)).await;
-            assert!(!bridge.failed());
+            assert!(!bridge.failed(), "{:?}", bridge.fault());
             assert!(bridge.routed(), "route must match the owned child's PID");
             assert!(!other.routed());
             assert!(!other.failed(), "private routes must not chain together");
@@ -3415,13 +3950,15 @@ mod pipewire {
                 (tap_peak - 0.2).abs() < 0.01,
                 "zero-volume post-EQ tap: {tap_peak}"
             );
-            async fn capture(output: &str) -> f32 {
+            async fn capture(target: &str, monitor_sink: bool) -> f32 {
                 let child = tokio::process::Command::new("pw-record")
                     .args([
                         "--target",
-                        output,
+                        target,
                         "--properties",
-                        "{ stream.capture.sink=true node.dont-fallback=true }",
+                        &format!(
+                            "{{ stream.capture.sink={monitor_sink} node.dont-fallback=true }}"
+                        ),
                         "--raw",
                         "--format",
                         "f32",
@@ -3455,11 +3992,11 @@ mod pipewire {
                 assert!(output.stderr.is_empty());
                 peak(&output.stdout)
             }
-            let silent = capture(&output).await;
-            assert_eq!(silent, 0.0, "zero volume must silence the native output");
+            let silent = capture(&output_name, false).await;
+            assert_eq!(silent, 0.0, "zero volume must silence application capture");
             bridge.update(&json!({"volume":50}));
             tokio::time::sleep(Duration::from_millis(150)).await;
-            let half = capture(&output).await;
+            let half = capture(&output_name, false).await;
             assert!(
                 (half - 0.025).abs() < 0.005,
                 "processed output at 50%: {half}"
@@ -3469,7 +4006,7 @@ mod pipewire {
             assert!(tap.window(512, 0).iter().all(|v| *v == 0.0));
             bridge.update(&json!({"status":"playing", "volume":100}));
             tokio::time::sleep(Duration::from_millis(250)).await;
-            let full = capture(&output).await;
+            let full = capture(&output, true).await;
             assert!((full - 0.2).abs() < 0.01, "resumed output: {full}");
             println!(
                 "Native private route: zero={silent}, half={half}, full={full}, pre-volume tap={tap_peak}"
@@ -3517,6 +4054,59 @@ mod pipewire {
             tokio::time::sleep(Duration::from_millis(150)).await;
             assert!(state.stop.load(Ordering::Acquire));
             assert!(tap.window(512, 0).iter().all(|v| *v == 0.0));
+        }
+
+        /// What the private instance plays audio through, as the caller set
+        /// it up: `SOLOIST_PROBE_EXPECT` is `audio`, `silent` or `absent`.
+        #[test]
+        #[ignore = "requires a private PipeWire instance and SOLOIST_PROBE_EXPECT"]
+        fn the_probe_tells_a_pipewire_without_audio_apart() {
+            assert!(std::env::var("PIPEWIRE_RUNTIME_DIR").is_ok());
+            let expected = match std::env::var("SOLOIST_PROBE_EXPECT").as_deref() {
+                Ok("audio") => Server::Audio,
+                Ok("silent") => Server::Silent,
+                Ok("absent") => Server::Absent,
+                other => panic!("SOLOIST_PROBE_EXPECT: {other:?}"),
+            };
+            assert_eq!(probe(), expected);
+        }
+
+        /// A Pulse client's test stream on the private input, as Wine opens
+        /// one on every sink (#1265), gets to play and finish by itself.
+        #[tokio::test]
+        #[ignore = "requires a private PipeWire instance with pipewire-pulse, pacat and SOLOIST_AUDIO_TEST_OUTPUT"]
+        async fn a_pulse_test_stream_on_the_input_finishes() {
+            let private = Private::open().await;
+            let started = Instant::now();
+            let mut test = tokio::process::Command::new("pacat")
+                .args([
+                    "--playback",
+                    "--device",
+                    &private.bridge.name,
+                    "--raw",
+                    "--format=float32le",
+                    "--rate=48000",
+                    "--channels=2",
+                ])
+                .stdin(std::process::Stdio::piped())
+                .kill_on_drop(true)
+                .spawn()
+                .unwrap();
+            {
+                use tokio::io::AsyncWriteExt;
+                let mut stdin = test.stdin.take().unwrap();
+                stdin.write_all(&vec![0; 48_000 * 8 / 10]).await.unwrap();
+            }
+            let finished = tokio::time::timeout(Duration::from_secs(10), test.wait()).await;
+            assert!(
+                matches!(finished, Ok(Ok(status)) if status.success()),
+                "the test stream hung: {finished:?}"
+            );
+            assert!(started.elapsed() < Duration::from_secs(3));
+            // Soloist's own route comes back once it has gone.
+            private.wait_routed().await;
+            assert!(!private.bridge.failed());
+            private.finish().await;
         }
     }
 }

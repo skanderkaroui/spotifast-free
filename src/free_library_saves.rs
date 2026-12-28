@@ -20,11 +20,16 @@ pub async fn handle(
         async move { answer(pending.await).map(|_| ()) }
     };
     Some(match request {
-        ApiRequest::SetSaved { uris, saved } => ApiResponse::SavedChanged {
-            uris: uris.clone(),
-            saved: *saved,
-            result: send(library_change_query(uris, *saved)).await,
-        },
+        ApiRequest::SetSaved { uris, saved } => {
+            let result = send(library_change_query(uris, *saved)).await;
+            ApiResponse::SavedChanged {
+                uris: uris.clone(),
+                saved: *saved,
+                // One web player mutation covers the entire selection.
+                done: if result.is_ok() { uris.len() } else { 0 },
+                result,
+            }
+        }
         ApiRequest::FollowPlaylist { id, follow } => ApiResponse::PlaylistFollowChanged {
             id: id.clone(),
             followed: *follow,

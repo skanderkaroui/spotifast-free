@@ -31,7 +31,7 @@ Spotifast follows each platform's conventions. On Linux:
 | Account-scoped playlist page cache | `~/.cache/spotifast/playlists/<account-id>/` | Always |
 | Account-scoped playlist list | `~/.cache/spotifast/library/` | Always |
 | Account-scoped Home shelves | `~/.cache/spotifast/home/` | Always |
-| Last run's log | `~/.local/state/spotifast/spotifast.log` | Always |
+| Last run's log | `~/.local/state/spotifast/spotifast.log`, at most 10 MiB, with the lines before them in `spotifast.1.log` | Always |
 | Crash log | `~/.local/state/spotifast/panic.log` | Always |
 
 Starting with your computer (Settings > Playback on this computer) is kept
@@ -91,10 +91,18 @@ not protect a usable session from arbitrary code running as the same user;
 Linux protection also depends on the desktop keyring's configuration.
 
 On Linux, enable and unlock a Secret Service provider such as GNOME Keyring or
-KWallet to remember a new sign-in. Flatpak is allowed to talk to
-`org.freedesktop.secrets` for this purpose. An unavailable or locked store
+KWallet to remember a new sign-in. The Flatpak cannot reach that shared
+keyring. It asks the Secret portal for a key kept for Spotifast alone, and
+seals each grant with it in `credential-storage` in the state folder. That
+needs a Secret portal backend for the keyring, such as oo7-portal or the one
+GNOME Keyring installs; a running keyring alone is not enough. If the Flatpak forgets every
+sign-in on restart, check that `xdg-desktop-portal` has a Secret backend for
+your desktop. A Flatpak that remembered a sign-in in the keyring asks for it
+once more. An unavailable or locked store
 produces an error without blocking the interface. A new sign-in can still be
-used for this session, with no new plaintext fallback file.
+used for this session, with no new plaintext fallback file. So can a Soloist
+key: Spotifast says it could not save it, plays with it until it quits, and
+asks for it again after a restart.
 
 On Windows, grants are saved with Enterprise persistence, which survives a
 restart. Since 0.13.2, if Credential Manager refuses that, or keeps the grant
@@ -159,6 +167,10 @@ prefix instead of requesting the same pages again. Spotifast validates the
 cache against Spotify's playlist snapshot and reported song count before
 showing it. A cache with a mismatched count is replaced by live rows even if
 its snapshot matches, so stale cached songs cannot choose the playback order.
+The saved songs show while Spotify's answer is still on its way or
+was refused, for instance by a rate limit. You can play them, as a plain list
+of the songs shown. They cannot be moved or removed, and are not saved again,
+until Spotify confirms them.
 Successful playlist edits keep that loaded prefix and save it under Spotify's
 new snapshot after all pending writes have succeeded. Pending edits remain
 visible immediately, but are not saved as confirmed playlist rows. A failed
@@ -276,7 +288,8 @@ that section directly. Loaded windows stay in memory while the page is retained;
 returning to one does not download it again. Unavailable entries keep their row
 positions. Playlist edits and refreshes invalidate other cached windows because
 their server positions may have changed. Only contiguous playlist prefixes are
-saved on disk.
+saved on disk. Liked Songs works the same way: songs read further
+down stay in memory, and the saved file holds the songs from the top.
 
 Since 0.10.0, large playlist pages no longer show a **Go to song**
 control; drag the scrollbar to reach a distant song instead. Filtering or
@@ -463,8 +476,11 @@ the page and brings its window forward; otherwise the app starts on it. The
 desktop's handler for `spotify:` links runs exactly this.
 
 Attach `spotifast.log` from the state directory to bug reports. It contains
-the last run's output, including extra lines from `spotifast -v`. After a
-crash, attach `panic.log` too.
+the last run's output, including extra lines from `spotifast -v`. It is kept
+under 10 MiB: past that, it becomes `spotifast.1.log` and a new one starts,
+so attach `spotifast.1.log` too when there is one from the same run. A log
+over 100 MiB that an older version left is deleted when Spotifast starts.
+After a crash, attach `panic.log` too.
 
 ## Demo mode
 
@@ -476,9 +492,10 @@ settings.
 and `--demo-show` adds surfaces on top of it: a comma separated list of
 `queue`, `playing-next`, `devices`, `home-loading`, `audio-outputs`, `shortcuts`, `premium`, `create`, `duplicate`, `light`, `system-light`, `system-dark`,
 `focus`, `winamp`, `playlist`, `eq`, `eq-shade`, `compact`, `update`, `personal-app`, `slow-banner`, `audio-key-banner`,
-`collection-loading`, `shuffle-selected`, `shuffle-started`, `library-list`,
+`collection-loading`, `album-discs`, `shuffle-selected`, `shuffle-started`, `library-list`,
 `library-list-narrow`, `library-list-wide`, `library-grid`, `library-grid-narrow`,
 `library-grid-wide`, `eq-user-presets`, `start-in-tray`, `rtl`, `player-bar-spectrum`, `player-bar-waveform`,
+`player-bar-playing-pending`,
 `lyrics-fullscreen-view`, `lyrics-fullscreen-instrumental`, `signed-out`, `connecting`,
 `waiting-for-browser`, `sign-in-returning`, `sign-in-malformed`, `sign-in-shared-retired`,
 `sign-in-unknown-client`, `sign-in-not-allowed`, `shared-grant`, and `own-app`. The Library variants show the list or cover grid with
@@ -486,10 +503,11 @@ a normal, narrow, or wide sidebar and collapsed artwork for matching captures.
 `shuffle-selected` and `shuffle-started` capture the selected-mode and
 playback-started outcomes of a collection Shuffle click. `update` shows a sample
 update badge for checking its layout. `update-aur`, `update-homebrew`,
-`update-copr`, `update-nixos`, `update-deb`, `update-rpm`, `update-flatpak` and
+`update-apt`, `update-copr`, `update-nixos`, `update-deb`, `update-flatpak` and
 `update-appimage` open the update window of a copy that can't update itself,
 installed that way. `update-ready` opens it with a download ready to install,
-and `settings-updates` filters Settings down to **Update automatically**. `personal-app` shows the introduction to
+`settings-updates` filters Settings down to **Update automatically**, and
+`settings-equalizer` to the equalizer, with a preset applied. `personal-app` shows the introduction to
 registering Spotifast for a listener on a shared grant, and `slow-banner` the
 banner suggesting it when Spotify slows the shared sign-in down. `audio-key-banner` shows the banner for a song
 whose audio key Spotify refused. `audio-outputs` opens the device picker with sample audio
@@ -509,6 +527,8 @@ explicit `--demo-data` directory, its `config/settings.json` and
 `config/themes` supply them.
 `player-bar-spectrum` and `player-bar-waveform` play a fixed, music-like
 sound on this computer with that player bar visualizer on.
+`player-bar-playing-pending` plays a song on this computer while another play
+waits for the engine, as at launch while a restored song resumes.
 `lyrics-fullscreen-view` and `lyrics-fullscreen-instrumental` draw full-screen
 lyrics, with words or without, at the window's own size.
 `eq-user-presets` saves a sample equalizer preset and puts it in use.
@@ -516,6 +536,8 @@ lyrics, with words or without, at the window's own size.
 demo mode never reads or changes the real login entry.
 `rtl` gives the first songs of `playlist:pl1` invented Hebrew and Arabic
 titles, some mixed with English, numbers, and brackets.
+`album-discs` puts the songs of `album:alb0` on two discs, to show the disc
+headings.
 `collection-loading` keeps known collection metadata and placeholder artwork
 visible while replacing the page content, with unfinished controls disabled.
 `home-loading` shows Home while its shelves are still loading.
@@ -742,7 +764,10 @@ existing user files are preserved. Selecting Dark or Light is sufficient to stop
 ## Spotify Soloist
 
 **Settings → Spotify Soloist** offers the optional Spotify player. The
-`soloist_enabled` preference defaults to false. Its personal key lives in the
+`soloist_enabled` preference defaults to false. `soloist_quality` is `null` for
+Spotify's default, or 2, 3, 4 or 5 for Normal, High, Very high or Lossless;
+`soloist_normalize` defaults to true. Both reach Soloist through its own
+preference files before each start. Its personal key lives in the
 system credential store, never in settings. Under the state directory,
 `soloist/builds/` holds downloaded executables, license notices and build
 records; `soloist/accounts/` holds private, account-scoped pairing state and a

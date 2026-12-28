@@ -18,9 +18,9 @@ about privacy, updates and playback limitations.
 remembered across launches and updates; existing Soloist listeners continue
 straight into the app. An interrupted setup resumes on the next launch.
 Soloist is Spotify's separate software, downloaded from Spotify when you
-choose to enable it. It supports lossless playback; its current API does
-not report the audio format actually delivered, so Spotifast does not show
-a lossless indicator or offer an unsupported quality selector.
+choose to enable it. It supports lossless playback. Its API does not report
+the audio format actually delivered, but its log does: while it plays here, the
+player bar shows what Soloist reports under the playing song's artist.
 
 ## Setup
 
@@ -44,9 +44,13 @@ same advice as this section, and it opens by itself after a while. Try the
 Spotify desktop app first, with a song playing: the device often appears only
 then, and some people find that the phone and web apps do not list it until it
 has been chosen once. A firewall, VPN or guest Wi-Fi can also hide it, because
-Spotify's apps find Soloist over the local network. On Linux with UFW, allow
-Soloist's TCP port (`sudo ss -tlnp | grep soloist` shows it) from your local
-network. On a network that keeps devices apart, join this computer to your
+Spotify's apps find Soloist over the local network. On Linux with UFW, which
+Omarchy turns on, your phone can see Soloist but not reach it until it is
+paired: pair from the Spotify desktop app on this computer, which the firewall
+does not stop. Or allow, from your local network, the port listed for
+`0.0.0.0` by `ss -tlnp | grep soloist` (Soloist's other port does not matter);
+it changes each time Soloist starts. Once paired, every device lists Soloist
+through your account. On a network that keeps devices apart, join this computer to your
 phone's hotspot and pair once there: only the first pairing needs local
 discovery. Restarting the computer has also helped some people.
 
@@ -72,7 +76,8 @@ audio route is established, even while paused. This is automatic and separate
 from account verification. Shared controls for the tray, startup and Spotifast updates remain
 under **Application**. **Settings → Spotify Soloist** holds its rows: status,
 with the one action that helps when it needs you, version and expiry, audio
-quality, **Spotify access** and **Turn off Soloist**, with a link to this guide.
+quality, **Normalize volume**, **Spotify access** and **Turn off Soloist**, with
+a link to this guide.
 Setup itself stays in setup: with Soloist off, **Set up Soloist** there tries
 your saved key first and asks for one only if it has none.
 At launch, starting and account verification use the same loading screen as
@@ -81,6 +86,10 @@ status, for a few seconds at most. If it takes longer, the app opens and a
 banner carries on. Playback commands, including shortcuts, are unavailable
 until the device is verified; they never start the built-in player as a
 fallback.
+
+The built-in player's session connects first, and Spotify may hand it the last
+song by itself. Once Soloist is verified, Spotifast moves that song to Soloist.
+Playback that Spotify reports on another device stays where it is.
 
 Setup is for setting up. Once you have finished it, nothing Soloist does takes
 the app away, and it is never reopened except by your own choice. If Soloist
@@ -117,8 +126,9 @@ may prevent the downloaded program from running or reaching the audio service.
 ## Updates
 
 Soloist builds expire **90 days after their build date**, rather than after
-installation. Spotifast reads the build date from the executable. During its
-last 30 days it checks daily, while running, for a fresh download. It stages
+installation. Spotifast reads the build date from the executable. While
+running, it checks weekly for a fresh download, and daily during the build's
+last 30 days. It stages
 the replacement without interrupting music, then applies it when the player
 is inactive or Spotifast restarts. A paused active session also waits, to
 preserve its queue. If Spotify has not published a usable replacement, the
@@ -128,14 +138,19 @@ available.
 A build Spotifast has not run here before is on trial until it plays or keeps
 running for five minutes. If it crashes twice in a row before then, after it
 has started, Spotifast stops using it on this computer and goes back to the
-build it replaced, which stays installed until the new one has proved itself.
-A clean exit, an expired build or a stop Spotifast asked for never counts. When
-there is no earlier build to go back to, as on a new installation, Soloist's
-status asks you to use the built-in player until Spotify publishes a new
-build. Spotifast never starts the crashing build again: while it runs an
-earlier build it checks daily for a newer one, and each time Soloist starts
-without a working build it checks Spotify's server, then tries any build other
-than the one that crashed.
+build it replaced, which stays installed. A build that has worked here gets
+one more chance: if it later crashes soon after starting three times in a row,
+before it plays, without a good run between, it is treated the same way. A
+clean exit, an expired build or a stop Spotifast asked for never counts. When
+there is no earlier build to go back to, as on a new installation, Spotifast
+first checks Spotify's server for a different build and tries it; if there is
+none, Soloist's status asks you to use the built-in player until Spotify
+publishes a new build. Spotifast never starts the crashing build again: while
+it runs an earlier build it checks daily for a newer one, and each time
+Soloist starts without a working build it checks Spotify's server, then tries
+any build other than the one that crashed. Besides an update waiting to be
+applied, Spotifast keeps two builds installed: the one it runs and the one
+before it.
 
 Downloads come directly from `soloist-builds.spotifycdn.com` over HTTPS.
 Spotifast does not bundle or mirror Spotify's executable. Archive extraction
@@ -147,8 +162,41 @@ not currently publish a checksum manifest for independent verification.
 
 Volume, shuffle and repeat use the normal player controls. Soloist's
 [public API](https://developer.spotify.com/documentation/soloist/reference/websocket-api)
-does not currently expose preferences for quality, normalization, autoplay,
-gapless playback or crossfade. Its
+does not expose playback preferences, but at startup Soloist reads the Spotify
+client's preference keys from its data folder. Before each start Spotifast writes
+`audio.play_bitrate_enumeration` and
+`audio.play_bitrate_non_metered_enumeration` for **Audio quality** (Normal,
+High, Very high or Lossless; **Spotify's default** writes neither), and
+`audio.normalize_v2` for **Normalize volume**, into `settings/prefs` and every
+`settings/Users/*/prefs`, keeping their other lines. A change in Settings
+restarts Soloist about half a second after the last one, and the song it was
+playing carries on. If Spotify cannot hand that song back, as when it came
+from a plain list of songs, Spotifast starts it again from where it had got
+to.
+
+Spotify is moving these choices from Soloist's data folder to its own
+servers, where the device menu in Spotify's apps sets them, and Soloist then
+ignores the keys. So Spotifast also stores a change of **Audio quality** or
+**Normalize volume** there, for its own Soloist device only, once Soloist and
+the playback session are both connected (**Spotify access** in Settings
+authorizes that session). It stores each choice once, so a later one made in a
+Spotify app stays until you change Spotifast's again. A song Soloist has in its
+cache can keep the quality it was saved in.
+
+Lossless needs an
+account that includes it. Soloist logs a normalization mode and gain for every
+song even with normalization off; its output is then unscaled. Autoplay,
+gapless playback and crossfade are not exposed.
+
+The line under the artist in the player bar shows the codec Soloist reports for
+the playing song with its bit depth and sample rate, such as `FLAC 24/44.1`, or the
+bitrate for a lossy stream, such as `Vorbis 160`. Lossless shows in the accent
+colour. The bit depth follows from Spotify's quality tier and the file's
+bitrate. Hovering it lists the bitrate, the quality tier, the decoded
+and output formats and whether normalization is on. It appears only while
+Soloist on this computer plays.
+
+Its
 [startup options](https://developer.spotify.com/documentation/soloist/reference/command-line)
 include a cache-size limit and a PipeWire output on Linux; Spotifast does not
 yet expose those as Soloist preferences.
@@ -161,6 +209,29 @@ restarts the player, as described under Setup.
 Starting a collection at a chosen row goes
 through the existing Spotify playback request, retaining its context and
 position; it does not skip through earlier songs or shorten the playlist.
+Liked Songs is the exception: Soloist cannot load it as a context, so
+Spotifast hands it a list of the Liked Songs loaded so far, starting on the
+chosen song even with shuffle on. It starts at once instead of waiting for a
+large library to load, and loads more pages behind the song for the next play.
+The list holds up to 1,500 songs: the ones from the chosen song on, or with
+shuffle on, songs drawn from all the loaded ones. With shuffle on, Spotifast
+sends the start request first and enables shuffle afterwards, so starting the
+list does not reset shuffle to off; the chosen song remains the starting song.
+Spotify then reports no context for that play, and the list stops at its end.
+Liked Songs started before any song has loaded, such as from the sidebar right
+after launch, starts once the first ones arrive, unless you pause, skip or
+choose a device first. If more cannot be loaded, such as offline, Spotifast
+plays the songs it has and says why the rest are missing. Sorted or filtered
+Liked Songs views still play their shown rows as a plain list, capped at 500
+songs from the chosen row.
+When none can be loaded, Spotifast says why instead of playing.
+A song played on its own, such as one from a search or the `play-uri` and
+`play-search` commands, goes to Soloist's
+documented `play` command with that song's URI while **Autoplay** is on, so
+Spotify loads it as a context of its own and continues with similar songs
+when it ends, as local playback does. With Shuffle Play, Spotifast turns
+shuffle on first. With Autoplay off, or a song resumed partway through, the
+play keeps the Spotify playback request, and the song stops at its end.
 
 Lyrics also keep their existing sources. Spotify's own lyrics are tried when
 the separate librespot session is signed in, even while Soloist plays. Soloist
@@ -173,6 +244,12 @@ activity panel also offers this approval when its connection is missing.
 Temporary LRCLIB overloads are retried, then search is tried if the exact lookup
 is still unavailable. Previously cached lyrics remain available during an
 outage; a failed request is never saved as "no lyrics".
+
+Soloist names only the first songs of its queue and sends the rest as bare
+song links. While the separate librespot session is signed in to the same
+account, Spotifast looks those songs up there in one batched read and keeps
+them for later reads, so every queued song shows its title, artist and
+length. Without that session, the unnamed songs show as they arrive.
 
 Soloist exposes queue additions and reads, but no public command to remove,
 reorder, clear or insert at the front of its queue. Those editing controls
@@ -189,6 +266,19 @@ copy is converted to 44.1 kHz. Visualizers receive audio after EQ and before
 volume, so zero volume still animates. Spotify's reported volume controls the
 final output gain, including changes made from another Spotify client. A slider
 moved in Spotifast or a skin is heard at once, and Soloist is told behind it.
+Soloist takes the volume of each audio stream it opens as its own, usually
+full, so a level it reports in the first two seconds of a song is answered
+with the level you left it at rather than kept. So is a full level in the two
+seconds after a pause, when PipeWire may first tell it the stream's volume.
+
+The system mixer shows the processed output as **Spotifast** (**Spotify
+playback**) while music plays; pausing takes it away, so an app that captures
+audio never waits for a silent stream. Choose that stream if your
+screen-sharing app lets you select an app's audio. PipeWire's PulseAudio
+compatibility layer lists only the processed stream for app capture. A tool
+that explicitly targets the private processing sink can still hear audio before
+EQ and volume. The desktop's output volume can also apply after a capture, so
+use Spotifast's volume to set the level you share.
 
 The route holds about 60 ms of audio, or two graph cycles if those are longer,
 so a late wake-up in Soloist doesn't become a dropout. When that margin runs
@@ -203,7 +293,10 @@ PipeWire's own data loops, which rtkit runs at its maximum of 20. Spotifast
 starts Soloist with a 200 ms realtime CPU limit (`RLIMIT_RTTIME`), which rtkit
 requires: an audio thread that ran that long without sleeping would be stopped
 by the kernel, and Spotifast would start Soloist again, rather than let it hold
-a CPU. `spotifast.log` says when that happens.
+a CPU. `spotifast.log` says when that happens. A computer that already allows
+realtime threads less than that keeps its own limit, because only an
+administrator could raise it. Where it allows none at all, Soloist still
+starts, its audio threads stay out of realtime, and playback carries on.
 
 Spotifast checks what each thread really runs at rather than trusting rtkit's
 answer. rtkit allows only so many requests in a burst, and a browser starting
@@ -216,18 +309,27 @@ refused, and again when all of them are raised.
 Anything that goes wrong on the route is counted and goes to
 `spotifast.log` at most every 10 seconds.
 
-The route uses native PipeWire streams and the system's default output. It
-needs no extra command-line tools, virtual audio driver, or persistent audio
-configuration. The private input is not a default device or a system-wide
-filter. No microphone or system mix is captured, and samples are never saved
-to disk. Pausing clears buffered samples; closing Soloist removes the route.
-If PipeWire is unavailable at startup, Soloist uses its ordinary output and
-EQ and visualizer controls stay hidden. A route that fails during playback
+The route uses native PipeWire streams and the system's default output. Both
+of its nodes suggest 44.1 kHz as the rate of the graphs they join. PipeWire
+follows a suggestion only when the requested rate is among the ones its
+settings allow and switching rates would not interrupt a device, so a graph
+that is already running at 48 kHz may stay at 48 kHz. It needs no extra
+command-line tools, virtual audio driver, or persistent audio configuration.
+The private input is not a default device or a system-wide filter. No
+microphone or system mix is captured, and samples are never saved to disk.
+Pausing clears buffered samples; closing Soloist removes the route.
+If PipeWire is unavailable at startup, or runs without any sound card or
+output of its own (beside PulseAudio, for screen sharing and cameras), Soloist
+uses its ordinary output and EQ and visualizer controls stay hidden. In the
+second case Spotifast keeps Soloist off PipeWire, which would otherwise take
+its audio where nothing plays it. A route that fails during playback
 does not stop the player: Spotifast rebuilds the route up to three times while
 Soloist keeps running, and restarts the player as described under Setup only
 if that does not work. Only Soloist's own audio reaches the EQ, the visualizers
-and the output: if PipeWire links anything else into the private input,
-Spotifast removes the link, and the input is silent until it has gone.
+and the output: if PipeWire links anything else into the private input
+and the link is still there a second later, Spotifast removes it, and the
+input is silent until it has gone. The second lets programs that try every
+output at startup, as Wine and Proton games do, finish their test.
 
 Linux without PipeWire keeps Soloist's direct output, without EQ or visualizers.
 The Mac and Windows routes are described below. Local files and full queue
@@ -244,9 +346,14 @@ Regular builds include native process capture on macOS 14.2 or newer and
 Windows build 20348 or newer (including Windows 11). On Mac, allow **System Audio
 Recording** for Spotifast, then play a song: a private Core Audio tap passes
 only Spotifast's Soloist child through its EQ, limiter and visualizers,
-including MilkDrop. Until capture receives audio, Soloist's ordinary output
-continues. Denying permission leaves ordinary playback available. Once routed,
-an output-device or sample-rate change stops the player, and Spotifast
+including MilkDrop. The tap reads Soloist on the default output's stream that
+holds the pair of channels the device plays stereo on, and keeps that pair. A
+stereo mixdown would fold every channel of a multichannel interface into two at
+a fraction of their level, about 22 dB down on a 24-output interface. A mono
+output, or a stereo pair split across two streams, still uses the mixdown.
+Until capture receives audio, Soloist's ordinary output continues. Denying
+permission leaves ordinary playback available. Once routed, an output-device,
+sample-rate or speaker-configuration change stops the player, and Spotifast
 restarts it.
 
 On Windows, WASAPI captures only the owned Soloist process and its children
@@ -278,7 +385,9 @@ Spotifast restarts it.
 
 Spotify's player starts at a level of its own every launch, so Spotifast keeps
 the level you left it at and gives it back once the player is signed in. This
-is saved in the session file.
+is saved in the session file. On Mac, Spotifast's slider keeps that level and
+the output level together, so the handover to capture plays what the slider
+shows whichever side of it the slider moved.
 
 Windows capture comes after Soloist's volume, so Spotifast undoes Soloist's
 volume curve for the visualizers: they keep their level as the volume falls.
@@ -296,8 +405,12 @@ those names alone do not establish an integration.
 
 ## Credentials, privacy and terms
 
-What Soloist prints goes to `soloist-output.log` in its private folder for your
-account, with your key removed, and each start replaces the file. It is not
+Soloist runs with `--verbose`, which names each file it opens. What it prints
+goes to `soloist-output.log` in its private folder for your account, with your
+key, your account name, your home folder, long identifiers and URL queries
+replaced. Each start replaces the file and keeps the one before it as
+`soloist-output.previous.log`. On Linux Spotifast reads it through
+a terminal, which makes Soloist write each line as it happens. It is not
 part of `spotifast.log`. Read it before sharing it: it comes from Spotify's
 program, and Spotifast cannot say what else it contains.
 

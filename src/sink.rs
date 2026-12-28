@@ -62,6 +62,10 @@ const REFILL: Duration = Duration::from_millis(20);
 /// stream that has failed or stopped playing finishes no chunk to wake it.
 const QUEUE_WAIT: Duration = Duration::from_millis(50);
 
+/// How long an open output may fail to reopen before playback stops. A
+/// notification can invalidate the device for a moment (#1547).
+const REOPEN_GRACE: Duration = Duration::from_secs(2);
+
 /// Maximum time `stop` waits for the queue to drain.
 const DRAIN_TIMEOUT: Duration = Duration::from_secs(2);
 
@@ -102,7 +106,19 @@ pub struct AudioControl {
     waiting_for_track: AtomicBool,
     reset_output: AtomicBool,
     reset_processing: AtomicBool,
+    /// The player thread waits on the output (opening it, or for room in
+    /// its queue) rather than on audio from the network.
+    output_busy: AtomicBool,
     buffer_ms: u32,
+}
+
+/// Marks the output busy until dropped.
+struct OutputBusy<'a>(&'a AtomicBool);
+
+impl Drop for OutputBusy<'_> {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::SeqCst);
+    }
 }
 
 #[derive(Default)]
@@ -118,6 +134,7 @@ impl AudioControl {
             waiting_for_track: AtomicBool::new(false),
             reset_output: AtomicBool::new(false),
             reset_processing: AtomicBool::new(false),
+            output_busy: AtomicBool::new(false),
             buffer_ms: buffer_ms.clamp(*BUFFER_MS_RANGE.start(), *BUFFER_MS_RANGE.end()),
         })
     }
@@ -173,6 +190,18 @@ impl AudioControl {
     /// Opens the write gate once librespot has left the old decoder behind.
     pub fn track_changed(&self) {
         self.waiting_for_track.store(false, Ordering::SeqCst);
+    }
+
+    /// Whether the player thread is waiting on the output right now. A slow
+    /// Bluetooth device opening, or an output that stopped taking sound,
+    /// keeps the player quiet without the network being at fault.
+    pub fn output_busy(&self) -> bool {
+        self.output_busy.load(Ordering::SeqCst)
+    }
+
+    fn busy(&self) -> OutputBusy<'_> {
+        self.output_busy.store(true, Ordering::SeqCst);
+        OutputBusy(&self.output_busy)
     }
 
     /// Releases the gate if the requested replacement stopped instead.
@@ -465,6 +494,8 @@ pub struct RodioSink {
     buffer_ms: u32,
     control: Arc<AudioControl>,
     open: Opener,
+    /// When the open output started failing to reopen. See [`REOPEN_GRACE`].
+    reopen_failed: Option<Instant>,
 }
 
 struct Output {
@@ -570,7 +601,7 @@ impl Output {
                 Reason::Stalled => log::warn!(
                     "the audio output stopped playing; opened it again: {device} at {sample_rate} Hz"
                 ),
-                Reason::Failed | Reason::DefaultChanged | Reason::Resumed => {
+                Reason::Failed | Reason::DefaultChanged | Reason::Resumed | _ => {
                     log::info!("audio output reopened ({reason:?}): {device} at {sample_rate} Hz")
                 }
             },
@@ -700,6 +731,7 @@ impl RodioSink {
             buffer_ms,
             control,
             open: open_output,
+            reopen_failed: None,
         }
     }
 
@@ -721,16 +753,27 @@ impl RodioSink {
 
     /// Opens the output if it is not open, and has it ask for sound.
     fn open_if_needed(&mut self) -> Result<(), OpenError> {
+        let control = Arc::clone(&self.control);
+        let _busy = control.busy();
         // librespot's player thread decodes and queues every packet; ahead
         // of ordinary work, a busy or swapping machine keeps it waiting less
         // than the queue lasts (#88, #785). Once per thread, then free.
         fastframe_audio::raise_feeder_priority();
         match &mut self.output {
-            Some(output) => {
-                if output.run(&self.control)? {
-                    self.applied_volume = -1.0;
+            Some(output) => match output.run(&self.control) {
+                Ok(replaced) if !output.failed() => {
+                    reopen_expired(&mut self.reopen_failed, true, Instant::now());
+                    if replaced {
+                        self.applied_volume = -1.0;
+                    }
                 }
-            }
+                Err(error) => {
+                    if reopen_expired(&mut self.reopen_failed, false, Instant::now()) {
+                        return Err(error);
+                    }
+                }
+                Ok(_) => {}
+            },
             None => {
                 let mut output =
                     (self.open)(self.device.as_deref(), self.buffer_ms, &self.control)?;
@@ -782,6 +825,8 @@ impl Sink for RodioSink {
 
     /// Never fails: librespot exits the process when a sink cannot stop.
     fn stop(&mut self) -> SinkResult<()> {
+        // The next play is a new attempt, not a failure left over from before.
+        self.reopen_failed = None;
         if let Some(output) = &mut self.output {
             // The drain below plays the queue out, so the ramp is cut to
             // what is in it. During steady playback that is the whole
@@ -876,21 +921,27 @@ impl Sink for RodioSink {
         // decoded into memory at once. A full queue sleeps until rodio has
         // played `REFILL` of it, then is topped up in one go.
         let refill = u64::from(output.sample_rate) * REFILL.as_millis() as u64 / 1_000;
+        let control = Arc::clone(&self.control);
+        let _busy = control.busy();
         while queue_is_full(output.queued.frames(), output.sample_rate) {
             // Headphones that connect, a new default output, a device that
             // went away or a stream that stopped asking for sound: the
             // output moves to the one to use now and the music carries on.
-            // Only an output that will not open stops it.
+            // A notification can make the first try fail (#1547). Only an
+            // output that stays down stops playback.
             match output.run(&self.control) {
                 Ok(replaced) if !output.failed() => {
+                    reopen_expired(&mut self.reopen_failed, true, Instant::now());
                     if replaced {
                         self.applied_volume = -1.0;
                     }
                 }
-                Ok(_) | Err(_) => {
-                    let message = "The audio output stopped working".to_string();
-                    (self.on_error)(message.clone());
-                    return Err(SinkError::OnWrite(message));
+                _ => {
+                    if reopen_expired(&mut self.reopen_failed, false, Instant::now()) {
+                        let message = "The audio output stopped working".to_string();
+                        (self.on_error)(message.clone());
+                        return Err(SinkError::OnWrite(message));
+                    }
                 }
             }
             if !queue_is_full(output.queued.frames(), output.sample_rate) {
@@ -998,16 +1049,18 @@ impl From<fastframe_audio::OpenError> for OpenError {
     }
 }
 
-/// The stream's name in the system's volume mixer, under the app's.
-const MEDIA_NAME: &str = "Spotify playback";
+/// How the playback streams appear in system mixers.
+pub(crate) const MIXER_APP_NAME: &str = crate::i18n::APP_NAME;
+pub(crate) const MIXER_ICON_NAME: &str = "spotifast";
+pub(crate) const MIXER_MEDIA_NAME: &str = "Spotify playback";
 
 /// Names Spotifast, with the desktop entry's icon, in the system's volume
 /// mixer (PipeWire and PulseAudio) for every output opened afterwards. Call
 /// once at startup, before any output is listed or opened.
 pub fn name_in_mixers() {
     let _ = fastframe_audio::set_app_info(fastframe_audio::AppInfo {
-        name: crate::i18n::APP_NAME.to_owned(),
-        icon: Some("spotifast".to_owned()),
+        name: MIXER_APP_NAME.to_owned(),
+        icon: Some(MIXER_ICON_NAME.to_owned()),
     });
 }
 
@@ -1030,7 +1083,7 @@ fn output_options(device: fastframe_audio::Device, buffer_ms: u32) -> OutputOpti
         // Fixed while the stream is open, so not the song title. No role:
         // the sound server would share a role's remembered volume with
         // every other app playing music.
-        media_name: Some(MEDIA_NAME.to_owned()),
+        media_name: Some(MIXER_MEDIA_NAME.to_owned()),
         ..OutputOptions::default()
     }
 }
@@ -1088,10 +1141,49 @@ fn open_output(
     Ok(output)
 }
 
+/// Whether an output that is down (`up` is false) has been down since
+/// `since` for [`REOPEN_GRACE`]. Coming back clears the wait. Giving up
+/// clears it too, so the next play starts another one.
+fn reopen_expired(since: &mut Option<Instant>, up: bool, now: Instant) -> bool {
+    if up {
+        *since = None;
+        return false;
+    }
+    let fresh = since.is_none();
+    let started = *since.get_or_insert(now);
+    if fresh {
+        log::warn!("the audio output failed; playback continues while it reopens");
+    }
+    let expired = now.saturating_duration_since(started) >= REOPEN_GRACE;
+    if expired {
+        *since = None;
+    }
+    expired
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::sync::Mutex;
+
+    /// #1547: a moment without a device keeps playback. It stops only once
+    /// the device has stayed gone for the whole grace, and a recovery
+    /// starts that wait over.
+    #[test]
+    fn playback_survives_a_short_output_failure() {
+        let start = Instant::now();
+        let mut since = None;
+        assert!(!reopen_expired(&mut since, false, start));
+        assert!(!reopen_expired(
+            &mut since,
+            false,
+            start + REOPEN_GRACE - Duration::from_millis(1)
+        ));
+        assert!(!reopen_expired(&mut since, true, start));
+        let again = start + Duration::from_secs(3);
+        assert!(!reopen_expired(&mut since, false, again));
+        assert!(reopen_expired(&mut since, false, again + REOPEN_GRACE));
+    }
 
     #[test]
     fn underruns_are_logged_when_they_grow_at_most_every_ten_seconds() {

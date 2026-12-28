@@ -368,6 +368,16 @@ impl Track {
                     .map(|track| format!("linked:{}", track.uri))
             })
     }
+
+    /// Whether this track is the one `uri` asked for: its own URI, or the
+    /// release it was substituted for when the market relinked one.
+    pub fn answers_to(&self, uri: &str) -> bool {
+        self.uri == uri
+            || self
+                .linked_from
+                .as_ref()
+                .is_some_and(|track| track.uri == uri)
+    }
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
@@ -496,6 +506,19 @@ pub struct TrackCount {
     pub total: u32,
 }
 
+/// A member of a Blend playlist, as the playlist's own header names them.
+/// Spotify puts these beside the list, so a Blend's adders need no profile
+/// lookup.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub struct BlendMember {
+    #[serde(default)]
+    pub id: String,
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub image: Option<String>,
+}
+
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 pub struct Playlist {
     #[serde(default)]
@@ -523,6 +546,10 @@ pub struct Playlist {
     pub tracks: Option<TrackCount>,
     #[serde(default, rename = "items")]
     pub items_count: Option<TrackCount>,
+    /// A Blend's members, whose names and pictures the playlist's own
+    /// header carries. Other playlists carry none.
+    #[serde(default)]
+    pub blend_members: Vec<BlendMember>,
     /// How many people saved the playlist. Only the Web API's playlist view
     /// reports it; a header read over the streaming session carries none.
     #[serde(default)]
@@ -588,6 +615,38 @@ impl Playlist {
 
     pub fn owned_by(&self, user_id: &str) -> bool {
         self.owner.id.as_deref() == Some(user_id)
+    }
+
+    /// Whether Spotify itself owns the playlist: its editorial lists and
+    /// the mixes it makes for each listener.
+    pub fn owned_by_spotify(&self) -> bool {
+        self.owner.id.as_deref() == Some("spotify")
+    }
+
+    /// Whether Spotify generates the playlist for each listener: Daily
+    /// Mix, Discover Weekly, Release Radar, On Repeat and the like. Their
+    /// ids carry Spotify's personalised prefixes (`37i9dQZF1E` for the
+    /// mixes, `37i9dQZEVX` for the weekly ones); editorial lists use
+    /// other prefixes. Spotify keeps no saves count for these.
+    pub fn made_for_listener(&self) -> bool {
+        let id = if self.id.is_empty() {
+            self.uri
+                .strip_prefix("spotify:playlist:")
+                .unwrap_or_default()
+        } else {
+            self.id.as_str()
+        };
+        self.owned_by_spotify() && (id.starts_with("37i9dQZF1E") || id.starts_with("37i9dQZEVX"))
+    }
+
+    /// The saves count Spotify itself shows: none for a mix it makes per
+    /// listener, and none where it owns the list and reports no saves.
+    pub fn shown_saves(&self) -> Option<u64> {
+        let total = self.followers.as_ref()?.total;
+        if self.made_for_listener() || (total == 0 && self.owned_by_spotify()) {
+            return None;
+        }
+        Some(total)
     }
 }
 
@@ -833,6 +892,63 @@ impl SearchResults {
         .iter()
         .all(|empty| *empty)
     }
+
+    /// Where the next page of one kind of result starts, for a kind named
+    /// as the search request's `type` names it.
+    pub fn next_offset(&self, kind: &str) -> Option<u32> {
+        match kind {
+            "track" => self.tracks.as_ref()?.next_offset(),
+            "artist" => self.artists.as_ref()?.next_offset(),
+            "album" => self.albums.as_ref()?.next_offset(),
+            "playlist" => self.playlists.as_ref()?.next_offset(),
+            "show" => self.shows.as_ref()?.next_offset(),
+            "episode" => self.episodes.as_ref()?.next_offset(),
+            _ => None,
+        }
+    }
+
+    /// Adds the next page of one kind of result. Spotify may repeat an item
+    /// across pages; it is shown once.
+    pub fn append(&mut self, kind: &str, more: SearchResults) {
+        match kind {
+            "track" => append_page(&mut self.tracks, more.tracks, |item| &item.uri),
+            "artist" => append_page(&mut self.artists, more.artists, |item| &item.uri),
+            "album" => append_page(&mut self.albums, more.albums, |item| &item.uri),
+            "playlist" => append_page(&mut self.playlists, more.playlists, |item| &item.uri),
+            "show" => append_page(&mut self.shows, more.shows, |item| &item.uri),
+            "episode" => append_page(&mut self.episodes, more.episodes, |item| &item.uri),
+            _ => {}
+        }
+    }
+}
+
+/// Joins a later page onto the results so far, which start at offset zero.
+/// The joined page's limit is everything consumed so far, null slots
+/// included, so `next_offset` continues after the later page.
+fn append_page<T>(page: &mut Option<Page<T>>, more: Option<Page<T>>, uri: impl Fn(&T) -> &str) {
+    let (Some(page), Some(more)) = (page.as_mut(), more) else {
+        return;
+    };
+    let consumed = more
+        .offset
+        .saturating_add(more.limit.max(more.items.len() as u32));
+    let seen: std::collections::HashSet<String> = page
+        .items
+        .iter()
+        .map(|item| uri(item).to_string())
+        .collect();
+    let before = page.items.len();
+    page.items.extend(
+        more.items
+            .into_iter()
+            .filter(|item| !seen.contains(uri(item))),
+    );
+    page.offset = 0;
+    page.limit = consumed;
+    page.total = more.total;
+    // A page that adds nothing new ends the list, so a run of withheld or
+    // repeated results cannot keep asking Spotify for page after page.
+    page.next = more.next.filter(|_| page.items.len() > before);
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
@@ -882,6 +998,15 @@ pub struct SnapshotId {
     pub snapshot_id: Option<String>,
 }
 
+/// One of Spotify's playlist reorders: `length` rows from `start` go before
+/// the row at `before`, both positions counted before the move.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RangeMove {
+    pub start: u32,
+    pub length: u32,
+    pub before: u32,
+}
+
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 pub struct ApiErrorBody {
     #[serde(default)]
@@ -902,6 +1027,51 @@ pub struct ApiErrorDetail {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Spotify shows no saves count for the mixes it makes for each
+    /// listener, nor for a list of its own that reports none.
+    #[test]
+    fn a_playlists_saves_show_as_spotify_shows_them() {
+        let playlist = |id: &str, owner: &str, saves: u64| Playlist {
+            id: id.into(),
+            uri: format!("spotify:playlist:{id}"),
+            owner: Owner {
+                id: Some(owner.into()),
+                ..Default::default()
+            },
+            followers: Some(Followers { total: saves }),
+            ..Default::default()
+        };
+        // A Daily Mix and Discover Weekly.
+        assert_eq!(
+            playlist("37i9dQZF1E39vTG3GurFPW", "spotify", 3).shown_saves(),
+            None
+        );
+        assert_eq!(
+            playlist("37i9dQZEVXcJZyENOWUFo7", "spotify", 0).shown_saves(),
+            None
+        );
+        // An editorial list keeps its count, unless it reports none.
+        assert_eq!(
+            playlist("37i9dQZF1DXcBWIGoYBM5M", "spotify", 35_000_000).shown_saves(),
+            Some(35_000_000)
+        );
+        assert_eq!(
+            playlist("37i9dQZF1DX0XUsuxWHRQd", "spotify", 0).shown_saves(),
+            None
+        );
+        // A listener's own playlist shows its count, none included.
+        assert_eq!(playlist("abc", "alice", 0).shown_saves(), Some(0));
+        assert_eq!(
+            playlist("37i9dQZF1E39vTG3GurFPW", "alice", 3).shown_saves(),
+            Some(3)
+        );
+        // An id the Web API left out is read from the uri.
+        let mut mix = playlist("37i9dQZF1E39vTG3GurFPW", "spotify", 3);
+        mix.id.clear();
+        assert!(mix.made_for_listener());
+        assert_eq!(mix.shown_saves(), None);
+    }
 
     #[test]
     fn an_albums_year_reads_a_date_the_way_format_date_does() {
@@ -1127,5 +1297,31 @@ mod tests {
         let playlists = results.playlists.unwrap();
         assert_eq!(playlists.items.len(), 1);
         assert_eq!(playlists.next_offset(), Some(2));
+    }
+
+    #[test]
+    fn a_search_page_that_adds_nothing_new_ends_the_list() {
+        let page = |uris: &[&str], offset: u32| SearchResults {
+            artists: Some(Page {
+                items: uris
+                    .iter()
+                    .map(|uri| Artist {
+                        uri: (*uri).into(),
+                        ..Artist::default()
+                    })
+                    .collect(),
+                limit: 2,
+                offset,
+                next: Some("next page".into()),
+                ..Page::default()
+            }),
+            ..SearchResults::default()
+        };
+        let mut results = page(&["a", "b"], 0);
+        results.append("artist", page(&["b", "c"], 2));
+        assert_eq!(results.next_offset("artist"), Some(4));
+        results.append("artist", page(&["a", "c"], 4));
+        assert_eq!(results.artists.as_ref().unwrap().items.len(), 3);
+        assert_eq!(results.next_offset("artist"), None);
     }
 }

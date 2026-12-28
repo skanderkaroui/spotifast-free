@@ -111,10 +111,107 @@ pub fn dropped_skins(ctx: &egui::Context) -> Vec<PathBuf> {
     })
 }
 
-/// Logical points per skin pixel: a whole number of screen pixels.
+/// Logical points per skin pixel: a whole number of screen pixels, unless
+/// the window straddles two displays whose scales would make it flip
+/// between them (see [`UnitGuard`]).
 fn unit(app: &App, ctx: &egui::Context) -> f32 {
     let pixels_per_point = ctx.pixels_per_point();
-    WinampState::scale(&app.settings, pixels_per_point, &app.winamp.skin) as f32 / pixels_per_point
+    let natural = WinampState::scale(&app.settings, pixels_per_point, &app.winamp.skin) as f32
+        / pixels_per_point;
+    let id = Id::unique(("winamp-unit", ctx.viewport_id()));
+    let (position, now) = ctx.input(|input| {
+        let position = input.viewport().outer_rect.map(|rect| rect.min);
+        (position, input.time)
+    });
+    let mut guard: UnitGuard = ctx.data(|data| data.get_temp(id)).unwrap_or_default();
+    let unit = guard.settle(pixels_per_point, natural, position, now);
+    ctx.data_mut(|data| data.insert_temp(id, guard));
+    unit
+}
+
+/// A scale change that undoes the one before within this many seconds is
+/// the window's own resize moving it across a display seam, not the user.
+const SCALE_FLIP_SECONDS: f64 = 1.0;
+
+/// Keeps a window parked across two differently scaled displays from
+/// resizing forever (#1424).
+///
+/// Fitting the window to a new scale changes its size, and the bigger or
+/// smaller window can then lie mostly on the other display, which brings
+/// the first scale back, and so on, every frame. When a scale change undoes
+/// the previous one that quickly, the window keeps the size it has: the
+/// skin is then drawn at that size on the display that won, perhaps at an
+/// uneven number of screen pixels, until the window is moved, the scale
+/// changes again or the skin's size is changed.
+#[derive(Clone, Copy, Default)]
+struct UnitGuard {
+    /// The points per pixel the unit is for, and the unit.
+    shown: Option<(f32, f32)>,
+    /// The points per pixel before the last change that resized the window,
+    /// and when it changed.
+    before: Option<(f32, f64)>,
+    held: Option<Held>,
+}
+
+#[derive(Clone, Copy)]
+struct Held {
+    pixels_per_point: f32,
+    natural: f32,
+    position: Option<Pos2>,
+}
+
+impl UnitGuard {
+    /// The unit to draw and fit the window with, given the display's scale
+    /// and the unit that scale would have on its own.
+    fn settle(
+        &mut self,
+        pixels_per_point: f32,
+        natural: f32,
+        position: Option<Pos2>,
+        now: f64,
+    ) -> f32 {
+        let same = |a: f32, b: f32| (a - b).abs() < 1e-3;
+        if let Some(held) = self.held {
+            // Wayland reports no positions; there only a new scale or size
+            // lets go.
+            let moved = matches!(
+                (held.position, position),
+                (Some(at), Some(now)) if (at - now).length() > 2.0
+            );
+            if let Some((_, unit)) = self.shown
+                && !moved
+                && same(pixels_per_point, held.pixels_per_point)
+                && same(natural, held.natural)
+            {
+                return unit;
+            }
+            self.held = None;
+            self.before = None;
+            if let Some(shown) = &mut self.shown {
+                shown.0 = held.pixels_per_point;
+            }
+        }
+        let Some((shown, unit)) = self.shown else {
+            self.shown = Some((pixels_per_point, natural));
+            return natural;
+        };
+        if !same(shown, pixels_per_point) && !same(unit, natural) {
+            if let Some((before, at)) = self.before
+                && same(before, pixels_per_point)
+                && now - at < SCALE_FLIP_SECONDS
+            {
+                self.held = Some(Held {
+                    pixels_per_point,
+                    natural,
+                    position,
+                });
+                return unit;
+            }
+            self.before = Some((shown, now));
+        }
+        self.shown = Some((pixels_per_point, natural));
+        natural
+    }
 }
 
 /// Fits the window to the skin after the display scale is known.
@@ -127,7 +224,7 @@ fn fit_window(ctx: &egui::Context, wanted: Vec2) {
     }
     // Retry a rejected size at most once per second; a new one goes at once,
     // or a corner being dragged would move in steps of a second.
-    let asked = Id::new("winamp-fit-asked");
+    let asked = Id::unique("winamp-fit-asked");
     let last: Option<(f64, Vec2)> = ctx.data(|data| data.get_temp(asked));
     let now = ctx.input(|input| input.time);
     if last.is_some_and(|(last, size)| size == wanted && now - last < 1.0) {
@@ -263,7 +360,7 @@ impl View<'_> {
 
     fn interact(&mut self, area: Area, id: &str, sense: Sense) -> Response {
         let rect = self.rect(area);
-        self.ui.interact(rect, Id::new(("winamp", id)), sense)
+        self.ui.interact(rect, Id::unique(("winamp", id)), sense)
     }
 
     /// A button drawn pressed while the pointer holds it down.
@@ -292,7 +389,7 @@ impl View<'_> {
     /// position as a fraction of the thumb's travel.
     fn slider(&mut self, area: Area, id: &str, thumb: u32) -> (Response, SliderEvent) {
         let response = self.interact(area, id, Sense::click_and_drag());
-        let memory = Id::new(("winamp-slider", id));
+        let memory = Id::unique(("winamp-slider", id));
         let dragging = self.ui.data(|data| data.get_temp::<f32>(memory));
         let travel = (area.width - thumb) as f32;
         // egui hands a press near a widget to the closest one, so a click
@@ -300,7 +397,7 @@ impl View<'_> {
         // beside it, clamped to its far left (#804). A slider only moves
         // for a press on its own track.
         let rect = self.rect(area);
-        let grabbed = Id::new(("winamp-slider-grabbed", id));
+        let grabbed = Id::unique(("winamp-slider-grabbed", id));
         if response.drag_started() {
             let on_track = self
                 .ui
@@ -451,7 +548,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
 
     if vis_moving {
         crate::theme::visualiser_frame(&ctx, app.visualiser_fps());
-    } else if now.is_some() {
+    } else if now.is_some() || app.winamp.marquee_scrolling() {
         ctx.request_repaint_after(Duration::from_millis(220));
     }
 }
@@ -877,6 +974,8 @@ pub(super) fn menu<R>(
     popup.style(style).show(|ui| {
         crate::autoscroll::show(
             ui,
+            // egui's own salt for a scroll area that names none.
+            "scroll_area",
             egui::ScrollArea::vertical().max_height(menu_limit(ui)),
             egui::Vec2b::new(false, true),
             contents,
@@ -1304,37 +1403,58 @@ fn marquee(app: &mut App, view: &mut View, now: Option<&NowPlaying>) {
     }
 }
 
+/// How many of the screen's own pixels `skin_pixels` skin pixels cover at
+/// `unit` points each: the size to draw text for a bar that thin, so it is
+/// drawn there rather than shrunk into it.
+fn screen_pixels(ctx: &egui::Context, skin_pixels: u32, unit: f32) -> u32 {
+    (skin_pixels as f32 * unit * ctx.pixels_per_point()).round() as u32
+}
+
+/// Where a line drawn for a bar's height on the screen sits in the bar: one
+/// texel to a screen pixel, its ink centred top to bottom on a whole pixel.
+/// Gives the points a texel covers and the top of the ink.
+fn ink_placement(ctx: &egui::Context, bar: egui::Rect, ink_height: u32) -> (f32, f32) {
+    let pixels_per_point = ctx.pixels_per_point();
+    let spare = ((bar.height() * pixels_per_point - ink_height as f32) / 2.0).round();
+    (1.0 / pixels_per_point, bar.top() + spare / pixels_per_point)
+}
+
 /// A still line of text drawn from the pixel face, for skin areas whose
-/// bitmap font cannot say it: scaled to the area's height, cut at its
-/// edge, tinted in the playlist's colour.
+/// bitmap font cannot say it: drawn at the area's height on the screen,
+/// cut at its edge, tinted in the playlist's colour.
 fn pixel_line(app: &mut App, view: &mut View, text: &str, area: Area) {
     let ctx = view.ui.ctx().clone();
-    let line = app.winamp.playlist_text.line(&ctx, text);
+    let screen_height = screen_pixels(&ctx, area.height, view.unit);
+    let line = app
+        .winamp
+        .playlist_text
+        .line_for_height(&ctx, text, screen_height);
     let (texture, width, height) = (line.texture.id(), line.width, line.height);
     let (ink_top, ink_height) = (line.ink_top, line.ink_height);
     if width == 0 || ink_height == 0 {
         return;
     }
-    let unit = view.unit;
-    // Scale the ink, not the face's padded line, so the glyphs fill the bar.
-    let scale = (area.height as f32 * unit) / ink_height as f32;
-    let drawn = (width as f32 * scale).min(area.width as f32 * unit);
     let rect = view.rect(area);
+    let (texel, top) = ink_placement(&ctx, rect, ink_height);
+    let drawn = (width as f32 * texel).min(rect.width());
     let colour = view.skin.playlist.normal;
     let tint = Color32::from_rgb(colour[0], colour[1], colour[2]);
-    let image = egui::Rect::from_min_size(rect.min, vec2(drawn, area.height as f32 * unit));
+    let image = egui::Rect::from_min_size(
+        egui::pos2(rect.left(), top),
+        vec2(drawn, ink_height as f32 * texel),
+    );
     let uv = egui::Rect::from_min_max(
         egui::pos2(0.0, ink_top as f32 / height as f32),
         egui::pos2(
-            drawn / (width as f32 * scale),
+            drawn / (width as f32 * texel),
             (ink_top + ink_height) as f32 / height as f32,
         ),
     );
     view.ui.painter().image(texture, image, uv, tint);
 }
 
-/// The marquee drawn from the pixel face: the strip is rendered once,
-/// scaled to the marquee's height, and a window of it shown, wrapping
+/// The marquee drawn from the pixel face: the strip is rendered once at
+/// the marquee's height on the screen, and a window of it shown, wrapping
 /// through the gap the way the character marquee does.
 fn marquee_pixels(app: &mut App, view: &mut View, text: &str, offset: usize) {
     let area = layout::MARQUEE;
@@ -1345,17 +1465,20 @@ fn marquee_pixels(app: &mut App, view: &mut View, text: &str, offset: usize) {
         text.to_string()
     };
     let ctx = view.ui.ctx().clone();
-    let line = app.winamp.playlist_text.line(&ctx, &strip);
+    let screen_height = screen_pixels(&ctx, area.height, view.unit);
+    let line = app
+        .winamp
+        .playlist_text
+        .line_for_height(&ctx, &strip, screen_height);
     let (texture, width, height) = (line.texture.id(), line.width, line.height);
     let (ink_top, ink_height) = (line.ink_top, line.ink_height);
     if width == 0 || ink_height == 0 {
         return;
     }
     let unit = view.unit;
-    // Scale the ink, not the face's padded line, so the glyphs fill the bar.
-    let scale = (area.height as f32 * unit) / ink_height as f32;
-    let strip_width = width as f32 * scale;
     let rect = view.rect(area);
+    let (texel, top) = ink_placement(&ctx, rect, ink_height);
+    let strip_width = width as f32 * texel;
     let painter = view.ui.painter_at(rect.intersect(view.ui.clip_rect()));
     let colour = view.skin.playlist.normal;
     let tint = Color32::from_rgb(colour[0], colour[1], colour[2]);
@@ -1374,8 +1497,8 @@ fn marquee_pixels(app: &mut App, view: &mut View, text: &str, offset: usize) {
             break;
         }
         let image = egui::Rect::from_min_size(
-            egui::pos2(left, rect.top()),
-            vec2(strip_width, area.height as f32 * unit),
+            egui::pos2(left, top),
+            vec2(strip_width, ink_height as f32 * texel),
         );
         painter.image(texture, image, uv, tint);
         if !scrolling {
@@ -1638,9 +1761,96 @@ fn shuffle_repeat(app: &mut App, view: &mut View, now: Option<&NowPlaying>) {
     }
 }
 
+/// Whether the Windows Media Player skin's visualisation moves right now.
+#[cfg(all(test, feature = "demo"))]
+pub(crate) fn skin_effect_moving(app: &mut App) -> bool {
+    let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(216.0, 158.0));
+    wmp::effect_shapes(app, rect, 1.0, Instant::now()).1
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Two displays meeting at x = 0: one without scaling on the left, a
+    /// Retina one on the right. A window takes the scale of the display that
+    /// holds most of it, as macOS and Windows decide.
+    fn pixels_per_point(left: f32, width: f32) -> f32 {
+        let on_left = (-left).clamp(0.0, width);
+        if on_left > width - on_left { 1.0 } else { 2.0 }
+    }
+
+    /// Fits a window at `left` frame by frame, each frame with the scale the
+    /// previous frame's size gives it, and returns the widths it had.
+    fn fit_frames(left: f32, skin_scale: f32, frames: usize) -> Vec<f32> {
+        let mut guard = UnitGuard::default();
+        let mut width = layout::WINDOW_WIDTH as f32 * skin_scale / 2.0;
+        let mut widths = Vec::new();
+        for frame in 0..frames {
+            let ppp = pixels_per_point(left, width);
+            let unit = guard.settle(
+                ppp,
+                skin_scale / ppp,
+                Some(pos2(left, 0.0)),
+                frame as f64 / 60.0,
+            );
+            width = layout::WINDOW_WIDTH as f32 * unit;
+            widths.push(width);
+        }
+        widths
+    }
+
+    #[test]
+    fn a_window_across_two_scales_stops_resizing() {
+        // #1424: at 3x, the window is 412 points wide on the Retina display
+        // and 825 on the other, and parked at x = -356 each size puts most of
+        // it on the display that wants the other.
+        let widths = fit_frames(-356.0, 3.0, 120);
+        let last = *widths.last().unwrap();
+        let changes = widths.windows(2).filter(|pair| pair[0] != pair[1]).count();
+        assert!(changes <= 2, "resized {changes} times: {widths:?}");
+        assert!(
+            widths[widths.len() - 60..]
+                .iter()
+                .all(|&width| width == last)
+        );
+    }
+
+    #[test]
+    fn a_window_on_one_display_keeps_whole_pixels() {
+        // Wholly on the Retina display, and wholly off it.
+        assert_eq!(fit_frames(100.0, 3.0, 10), vec![412.5; 10]);
+        assert_eq!(fit_frames(-2000.0, 3.0, 10), vec![825.0; 10]);
+    }
+
+    #[test]
+    fn a_held_window_refits_once_it_moves_or_changes_size() {
+        let mut guard = UnitGuard::default();
+        let at = Some(pos2(-356.0, 0.0));
+        assert_eq!(guard.settle(2.0, 1.5, at, 0.0), 1.5);
+        assert_eq!(guard.settle(1.0, 3.0, at, 0.1), 3.0);
+        // The flip back is the resize's doing: the size stays.
+        assert_eq!(guard.settle(2.0, 1.5, at, 0.2), 3.0);
+        assert_eq!(guard.settle(2.0, 1.5, at, 5.0), 3.0);
+        // A new size from the menu applies at once.
+        assert_eq!(guard.settle(2.0, 1.0, at, 5.1), 1.0);
+
+        let mut guard = UnitGuard::default();
+        guard.settle(2.0, 1.5, at, 0.0);
+        guard.settle(1.0, 3.0, at, 0.1);
+        guard.settle(2.0, 1.5, at, 0.2);
+        // Dragged off the seam onto the Retina display.
+        assert_eq!(guard.settle(2.0, 1.5, Some(pos2(400.0, 0.0)), 3.0), 1.5);
+    }
+
+    #[test]
+    fn a_window_dragged_back_slowly_refits_each_time() {
+        let mut guard = UnitGuard::default();
+        assert_eq!(guard.settle(2.0, 1.5, None, 0.0), 1.5);
+        assert_eq!(guard.settle(1.0, 3.0, None, 1.0), 3.0);
+        assert_eq!(guard.settle(2.0, 1.5, None, 3.0), 1.5);
+        assert_eq!(guard.settle(1.0, 3.0, None, 5.0), 3.0);
+    }
 
     fn now(title: &str, subtitle: &str, duration_ms: u32) -> NowPlaying {
         NowPlaying {

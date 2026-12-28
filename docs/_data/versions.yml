@@ -1,8 +1,9 @@
-current: v0.17.1
+current: v0.20.0
 items:
-  - id: v0.17.1
-    title: v0.17.1
-    url: /download/
+  - id: v0.20.0
+    title: v0.20.0
+    url: https://github.com/skanderkaroui/spotifast-free/releases
+    external: true
   - title: Changelog
-    url: https://github.com/crmne/spotifast/releases
+    url: https://github.com/skanderkaroui/spotifast-free/releases
     external: true

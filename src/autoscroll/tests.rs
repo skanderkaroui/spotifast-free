@@ -93,10 +93,8 @@ impl Fixture {
                     );
                     let output = show(
                         &mut child,
-                        ScrollArea::vertical()
-                            .id_salt(index)
-                            .max_height(220.0)
-                            .animated(false),
+                        index,
+                        ScrollArea::vertical().max_height(220.0).animated(false),
                         egui::Vec2b::new(false, true),
                         |ui| {
                             let response =
@@ -132,7 +130,7 @@ impl Fixture {
                     self.areas.push((output.id, output.inner_rect));
                 }
                 if self.popup {
-                    egui::Area::new(Id::new("popup"))
+                    egui::Area::new(Id::unique("popup"))
                         .order(egui::Order::Foreground)
                         .fixed_pos(egui::pos2(20.0, 60.0))
                         .show(&ctx, |ui| {
@@ -165,11 +163,7 @@ impl Fixture {
     fn offsets(&self) -> Vec<Vec2> {
         self.areas
             .iter()
-            .map(|(id, _)| {
-                egui::scroll_area::State::load(&self.ctx, *id)
-                    .unwrap()
-                    .offset
-            })
+            .map(|(id, _)| super::offset(&self.ctx, *id))
             .collect()
     }
 }
@@ -305,6 +299,7 @@ fn escape_clicks_and_wheel_stop_the_gesture_without_immediately_rearming_it() {
                 delta: egui::vec2(0.0, -20.0),
                 phase: egui::TouchPhase::Move,
                 modifiers: egui::Modifiers::NONE,
+                source: egui::MouseWheelSource::Unknown,
             },
         };
         f.frame(vec![event], true);
@@ -354,12 +349,14 @@ fn a_nested_horizontal_shelf_keeps_its_axis_and_never_scrolls_the_outer_page() {
                 controller.begin(&ctx, true);
                 let outer = show(
                     ui,
-                    ScrollArea::vertical().id_salt("outer").animated(false),
+                    "outer",
+                    ScrollArea::vertical().animated(false),
                     egui::Vec2b::new(false, true),
                     |ui| {
                         let shelf = show(
                             ui,
-                            ScrollArea::horizontal().id_salt("shelf").animated(false),
+                            "shelf",
+                            ScrollArea::horizontal().animated(false),
                             egui::Vec2b::new(true, false),
                             |ui| {
                                 ui.horizontal(|ui| {
@@ -385,7 +382,7 @@ fn a_nested_horizontal_shelf_keeps_its_axis_and_never_scrolls_the_outer_page() {
             },
         );
         output.textures_delta.clear();
-        let offsets = ids.map(|id| egui::scroll_area::State::load(&ctx, id).unwrap().offset);
+        let offsets = ids.map(|id| super::offset(&ctx, id));
         (first, controller.active(), offsets)
     };
     render(vec![]);
@@ -401,6 +398,88 @@ fn a_nested_horizontal_shelf_keeps_its_axis_and_never_scrolls_the_outer_page() {
     assert!(offsets[0].x > 0.0);
     assert_eq!(offsets[0].y, 0.0);
     assert_eq!(offsets[1], Vec2::ZERO);
+}
+
+#[test]
+fn middle_clicking_a_lower_horizontal_shelf_scrolls_that_shelf_not_the_first_overflowing_one() {
+    let ctx = Context::default();
+    let mut controller = Autoscroll::default();
+    let mut frame = 0;
+    let mut render = |events| {
+        frame += 1;
+        let mut ids = [Id::NULL; 3];
+        let mut second_card = Pos2::ZERO;
+        let mut output = ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(500.0, 420.0))),
+                events,
+                time: Some(frame as f64 / 60.0),
+                ..Default::default()
+            },
+            |ui| {
+                controller.begin(&ctx, true);
+                let outer = show(
+                    ui,
+                    "outer",
+                    ScrollArea::vertical().animated(false),
+                    egui::Vec2b::new(false, true),
+                    |ui| {
+                        for (shelf_idx, salt) in ["first-shelf", "second-shelf"].iter().enumerate()
+                        {
+                            let shelf = show(
+                                ui,
+                                *salt,
+                                ScrollArea::horizontal().animated(false),
+                                egui::Vec2b::new(true, false),
+                                |ui| {
+                                    ui.horizontal(|ui| {
+                                        for index in 0..12 {
+                                            let response = ui.add_sized(
+                                                [160.0, 60.0],
+                                                egui::Button::new(format!("{salt} {index}")),
+                                            );
+                                            row(ui, &response);
+                                            if shelf_idx == 1 && index == 0 {
+                                                second_card = response.rect.center();
+                                            }
+                                        }
+                                    });
+                                },
+                            );
+                            ids[shelf_idx] = shelf.id;
+                            ui.add_space(16.0);
+                        }
+                        ui.allocate_space(egui::vec2(200.0, 900.0));
+                    },
+                );
+                ids[2] = outer.id;
+                controller.finish(&ctx, true);
+            },
+        );
+        output.textures_delta.clear();
+        let offsets = ids.map(|id| super::offset(&ctx, id));
+        (second_card, controller.active(), offsets)
+    };
+    render(vec![]);
+    let (anchor, _, _) = render(vec![]);
+    let (_, active, _) = render(vec![
+        egui::Event::PointerMoved(anchor),
+        button(anchor, egui::PointerButton::Middle, true),
+    ]);
+    assert!(active);
+    render(vec![button(anchor, egui::PointerButton::Middle, false)]);
+    let (_, active, offsets) = render(vec![egui::Event::PointerMoved(
+        anchor + egui::vec2(120.0, 0.0),
+    )]);
+    assert!(active);
+    assert_eq!(
+        offsets[0],
+        Vec2::ZERO,
+        "the upper overflowing shelf must stay still"
+    );
+    assert!(offsets[1].x > 0.0, "the clicked lower shelf must scroll");
+    assert_eq!(offsets[1].y, 0.0);
+    assert_eq!(offsets[2], Vec2::ZERO);
 }
 
 #[test]

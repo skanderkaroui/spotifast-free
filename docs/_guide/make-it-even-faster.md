@@ -12,6 +12,9 @@ position once per sort instead of repeatedly searching the full saved order.
 This reduces the work each frame needs for large libraries while preserving
 your chosen sort, pins, and folders.
 
+Saved episodes and podcast pages prepare only the episode rows in view. This
+keeps redraw work small even when thousands of episodes are loaded.
+
 The main window draws as needed and uses the platform's frame pacing. The
 player bar and mini player visualizers draw at the **Frame rate** chosen in
 Settings > Appearance, 60 by default; a lower rate uses less power. The
@@ -39,6 +42,10 @@ own among them. [How it connects](/how-it-connects/) explains which connection
 each feature uses.
 
 Spotify allows a registration like yours ten search results at a time for each type.
+The All tab shows that first set; choose Songs, Artists, Albums, Playlists,
+Podcasts or Episodes to see more of that kind as you scroll. Spotify leaves
+its own playlists, such as its curated ones, out of a search from a
+registration like yours, so a set of playlists can hold fewer than ten.
 
 ## If you signed in before 0.14.2 {#shared-app}
 

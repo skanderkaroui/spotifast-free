@@ -135,6 +135,10 @@ const RELEASE_NOTES_URL: &str = concat!(
     env!("CARGO_PKG_VERSION")
 );
 
+/// fastframe's site, opened by About's fastframe button. fastframe is the
+/// shared desktop layer Spotifast is built on, so it is named there by name.
+const FASTFRAME_URL: &str = "https://fastframe.dev";
+
 fn section_matches(needle: &str, title: &str, rows: &[RowText<'_>]) -> bool {
     let needle = needle.trim().to_lowercase();
     rows.iter().any(|row| row.matches(&needle, title))
@@ -250,7 +254,7 @@ fn setting_slider<N: egui::emath::Numeric>(
 /// Forget the search text, so a flow that lands on a specific row (like
 /// the Personal App setup) always finds that row visible and focusable.
 pub(crate) fn clear_search(ctx: &egui::Context) {
-    ctx.data_mut(|data| data.remove::<String>(egui::Id::new(SETTINGS_FILTER_ID)));
+    ctx.data_mut(|data| data.remove::<String>(egui::Id::unique(SETTINGS_FILTER_ID)));
 }
 const PROXY_DIRTY_ID: &str = "proxy-settings-dirty";
 
@@ -442,7 +446,7 @@ pub(super) fn spotify_access_control(app: &mut App, ui: &mut egui::Ui) {
     } else {
         ui.horizontal_wrapped(|ui| {
             if busy {
-                ui.add(egui::Spinner::new().size(14.0).color(palette.secondary));
+                theme::spinner(ui, 14.0, palette.secondary);
             }
             let galley = crate::bidi::layout(
                 ui.painter(),
@@ -471,28 +475,28 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     ui.add_space(4.0);
     #[cfg(feature = "demo")]
     if let Some(filter) = app.winamp.demo_settings_filter.take() {
-        ui.data_mut(|data| data.insert_temp(egui::Id::new(SETTINGS_FILTER_ID), filter));
+        ui.data_mut(|data| data.insert_temp(egui::Id::unique(SETTINGS_FILTER_ID), filter));
     }
     let mut filter = ui
-        .data(|data| data.get_temp::<String>(egui::Id::new(SETTINGS_FILTER_ID)))
+        .data(|data| data.get_temp::<String>(egui::Id::unique(SETTINGS_FILTER_ID)))
         .unwrap_or_default();
     widgets::search_field(
         ui,
         &palette,
         app.locale,
-        egui::Id::new("settings-search-field"),
+        egui::Id::unique("settings-search-field"),
         &mut filter,
         &gettext(locale, "Search settings"),
         ui.available_width().min(400.0),
     );
     let needle = filter.trim().to_lowercase();
-    ui.data_mut(|data| data.insert_temp(egui::Id::new(SETTINGS_FILTER_ID), filter));
+    ui.data_mut(|data| data.insert_temp(egui::Id::unique(SETTINGS_FILTER_ID), filter));
     ui.add_space(4.0);
-    let dirty_id = egui::Id::new(PLAYBACK_DIRTY_ID);
+    let dirty_id = egui::Id::unique(PLAYBACK_DIRTY_ID);
     let mut playback_dirty = ui
         .data(|data| data.get_temp::<bool>(dirty_id))
         .unwrap_or(false);
-    let proxy_dirty_id = egui::Id::new(PROXY_DIRTY_ID);
+    let proxy_dirty_id = egui::Id::unique(PROXY_DIRTY_ID);
     let mut proxy_dirty = ui
         .data(|data| data.get_temp::<bool>(proxy_dirty_id))
         .unwrap_or(false);
@@ -641,7 +645,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
             }
             // What is typed stays a draft while it is empty: clearing the
             // field must not forget the app the session signs in with.
-            let draft_id = egui::Id::new("personal-web-client-id-draft");
+            let draft_id = egui::Id::unique("personal-web-client-id-draft");
             let mut client_id = ui
                 .data(|data| data.get_temp::<String>(draft_id))
                 .unwrap_or_else(|| app.settings.web_client_id.clone().unwrap_or_default());
@@ -655,7 +659,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                             ui,
                             app.locale,
                             egui::TextEdit::singleline(&mut client_id)
-                                .id(egui::Id::new("personal-web-client-id"))
+                                .id(egui::Id::unique("personal-web-client-id"))
                                 .hint_text(
                                     egui::RichText::new(gettext(locale, "Client ID"))
                                         .color(palette.dim),
@@ -667,7 +671,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                     })
                     .inner;
                 if ui
-                    .data_mut(|data| data.remove_temp::<bool>(egui::Id::new(PERSONAL_APP_FOCUS_ID)))
+                    .data_mut(|data| {
+                        data.remove_temp::<bool>(egui::Id::unique(PERSONAL_APP_FOCUS_ID))
+                    })
                     .unwrap_or(false)
                 {
                     response.scroll_to_me(Some(Align::Center));
@@ -1368,6 +1374,12 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 theme_buttons_width,
                 |ui| {
                     ui.with_layout(Layout::top_down(Align::Max), |ui| {
+                        // The setting row lays its control out with no
+                        // vertical spacing, so the buttons would touch the
+                        // menu above them: keep them as far below it as
+                        // they are apart.
+                        let gap = 6.0;
+                        ui.spacing_mut().item_spacing.y = gap;
                         let selected = app
                             .settings
                             .custom_theme
@@ -1409,7 +1421,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                             });
                         response.response.widget_info(|| {
                             let mut info = egui::WidgetInfo::labeled(
-                                egui::WidgetType::ComboBox,
+                                egui::Role::ComboBox,
                                 ui.is_enabled(),
                                 theme_title.as_ref(),
                             );
@@ -1419,7 +1431,6 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                         // The guide to writing a theme sits beside the folder
                         // it goes in, and above it when both do not fit.
                         let (guide, folder) = (&theme_guide, &themes_folder);
-                        let gap = 6.0;
                         let mut buttons = |ui: &mut egui::Ui| {
                             if theme::soft_button(ui, &palette, Some(Icon::Globe), guide, false)
                                 .clicked()
@@ -1447,7 +1458,6 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                                 buttons(ui);
                             });
                         } else {
-                            ui.spacing_mut().item_spacing.y = gap;
                             buttons(ui);
                         }
                     });
@@ -2062,7 +2072,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                     }
                     #[cfg(any(test, feature = "demo"))]
                     if app.demo_windows_controls {
-                        let id = egui::Id::new("demo-winamp-taskbar-focus");
+                        let id = egui::Id::unique("demo-winamp-taskbar-focus");
                         if !ui.data(|data| data.get_temp::<bool>(id)).unwrap_or(false) {
                             response.scroll_to_me(Some(Align::Center));
                             ui.data_mut(|data| data.insert_temp(id, true));
@@ -2523,7 +2533,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     let about = gettext(locale, "About");
     let built_with = gettext(
         locale,
-        "Built with Rust, egui, and librespot. Not affiliated with Spotify.",
+        "Built with Rust, egui, fastframe, and librespot. Not affiliated with Spotify.",
     );
     let check_for_updates = gettext(locale, "Check for updates");
     let checking = gettext(locale, "Checking…");
@@ -2537,7 +2547,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         ),
         RowText::new(
             format!("{check_for_updates} {checking} {release_notes}"),
-            format!("{keyboard_shortcuts} {source_code}"),
+            format!("{keyboard_shortcuts} {source_code} fastframe"),
         ),
     ];
     if section_matches(&needle, &about, &about_rows) {
@@ -2597,6 +2607,12 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 {
                     ui.ctx()
                         .open_url(egui::OpenUrl::new_tab(env!("CARGO_PKG_REPOSITORY")));
+                }
+                // fastframe is a name, so the label stays untranslated.
+                if theme::soft_button(ui, &palette, Some(Icon::ExternalLink), "fastframe", false)
+                    .clicked()
+                {
+                    app.actions.push(Action::OpenUrl(FASTFRAME_URL.to_owned()));
                 }
             });
             ui.add_space(14.0);
@@ -2793,7 +2809,7 @@ fn pair_picker(app: &mut App, ui: &mut egui::Ui, base: fastframe_theme::Base, na
             }
         });
     response.response.widget_info(|| {
-        let mut info = egui::WidgetInfo::labeled(egui::WidgetType::ComboBox, ui.is_enabled(), name);
+        let mut info = egui::WidgetInfo::labeled(egui::Role::ComboBox, ui.is_enabled(), name);
         info.current_text_value = Some(selected.to_string());
         info
     });
@@ -2831,7 +2847,7 @@ fn language_picker(app: &mut App, ui: &mut egui::Ui) {
     let name = gettext(locale, "Language");
     response.response.widget_info(|| {
         let mut info =
-            egui::WidgetInfo::labeled(egui::WidgetType::ComboBox, ui.is_enabled(), name.as_ref());
+            egui::WidgetInfo::labeled(egui::Role::ComboBox, ui.is_enabled(), name.as_ref());
         info.current_text_value = Some(selected.to_string());
         info
     });
@@ -3095,6 +3111,86 @@ mod tests {
             app.actions
                 .iter()
                 .any(|action| matches!(action, Action::DeleteEqPreset(name) if name == "AirPods"))
+        );
+        app.backend.shutdown();
+    }
+
+    /// About names fastframe, and a search for it finds the button that
+    /// opens fastframe.dev.
+    #[test]
+    fn about_links_to_fastframe() {
+        use crate::model::Action;
+        use egui::accesskit::{Action as AccessibleAction, ActionRequest, TreeId};
+        let root = std::env::temp_dir().join(format!(
+            "spotifast-about-fastframe-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .expect("clock")
+                .as_nanos()
+        ));
+        let mut app = crate::app::App::new(
+            &crate::backend::Waker::default(),
+            crate::paths::AppDirs {
+                config: root.join("config"),
+                state: root.join("state"),
+                cache: root.join("cache"),
+            },
+            crate::settings::Settings::default(),
+            crate::app::AppOptions {
+                media_controls: false,
+                restore_sign_in: false,
+                tray: false,
+                autostart: false,
+            },
+        );
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        crate::theme::install(&ctx);
+        ctx.data_mut(|data| {
+            data.insert_temp(
+                egui::Id::unique(super::SETTINGS_FILTER_ID),
+                "fastframe".to_owned(),
+            );
+        });
+        let frame = |app: &mut crate::app::App, events| {
+            app.actions.clear();
+            let mut output = ctx.run_ui(
+                egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        egui::vec2(800.0, 800.0),
+                    )),
+                    events,
+                    ..Default::default()
+                },
+                |ui| super::show(app, ui),
+            );
+            output.textures_delta.clear();
+            output.platform_output.accesskit_update.unwrap()
+        };
+        frame(&mut app, vec![]);
+        let tree = frame(&mut app, vec![]);
+        let (id, _) = tree
+            .nodes
+            .iter()
+            .find(|(_, node)| node.label() == Some("fastframe"))
+            .expect("a fastframe button in About");
+        frame(
+            &mut app,
+            vec![egui::Event::AccessKitActionRequest(ActionRequest {
+                target_tree: TreeId::ROOT,
+                target_node: *id,
+                action: AccessibleAction::Click,
+                data: None,
+            })],
+        );
+        assert!(
+            app.actions.iter().any(
+                |action| matches!(action, Action::OpenUrl(url) if url == "https://fastframe.dev")
+            ),
+            "{:?}",
+            app.actions
         );
         app.backend.shutdown();
     }

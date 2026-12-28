@@ -104,7 +104,8 @@ pub enum Operation {
 /// playlist the shared app would have been asked for: other people's, which
 /// no personal app may read, and the account's own when it has no personal
 /// app. A personal app keeps its own playlists, which it reads quickly and
-/// with every field.
+/// with every field; only a sorted table's bulk pages go to the session
+/// first, in `backend::handle`.
 fn session_serves(operation: Operation, personal_ready: bool) -> bool {
     if matches!(
         operation,
@@ -193,6 +194,7 @@ pub struct ApiGateway {
     shared: Session,
     personal: Session,
     playlist_access: Mutex<HashMap<PlaylistId, PlaylistAccess>>,
+    playlist_items_mutation: Arc<tokio::sync::Mutex<()>>,
 }
 
 impl ApiGateway {
@@ -202,7 +204,12 @@ impl ApiGateway {
             shared: Session::new(http.clone(), activity.clone(), ApiProfile::SHARED),
             personal: Session::new(http, activity, ApiProfile::PERSONAL),
             playlist_access: Mutex::new(HashMap::new()),
+            playlist_items_mutation: Arc::new(tokio::sync::Mutex::new(())),
         }
+    }
+
+    pub(crate) fn playlist_items_mutation_lock(&self) -> Arc<tokio::sync::Mutex<()>> {
+        Arc::clone(&self.playlist_items_mutation)
     }
 
     fn session(&self, source: ApiSource) -> &Session {
@@ -454,7 +461,10 @@ mod tests {
     /// Rejects a token whose provider changed while resolution was pending.
     #[tokio::test]
     async fn home_context_grant_stays_bound_to_the_playback_account() {
-        let gateway = ApiGateway::new(reqwest::Client::new(), Arc::new(NetActivity::default()));
+        let gateway = ApiGateway::new(
+            crate::http::plain_client(),
+            Arc::new(NetActivity::default()),
+        );
         gateway.begin_verification(ApiSource::Shared, provider("home-alice", ApiSource::Shared));
         gateway
             .install(ApiSource::Shared, AccountId::new("alice"))
@@ -480,7 +490,10 @@ mod tests {
 
     #[tokio::test]
     async fn shared_requests_wait_while_a_personal_session_is_already_ready() {
-        let gateway = ApiGateway::new(reqwest::Client::new(), Arc::new(NetActivity::default()));
+        let gateway = ApiGateway::new(
+            crate::http::plain_client(),
+            Arc::new(NetActivity::default()),
+        );
         gateway.set_state(ApiSource::Shared, SessionState::Authorizing);
         gateway.begin_verification(
             ApiSource::Personal,
@@ -511,7 +524,10 @@ mod tests {
 
     #[tokio::test]
     async fn sign_out_cancels_waiting_requests_even_if_sign_in_finishes_before_they_wake() {
-        let gateway = ApiGateway::new(reqwest::Client::new(), Arc::new(NetActivity::default()));
+        let gateway = ApiGateway::new(
+            crate::http::plain_client(),
+            Arc::new(NetActivity::default()),
+        );
         gateway.begin_verification(ApiSource::Shared, provider("old-shared", ApiSource::Shared));
         let old_client = gateway.verification_client(ApiSource::Shared);
         let mut waiting = Box::pin(gateway.client_for(Operation::PlaylistLibrary));
@@ -542,7 +558,7 @@ mod tests {
             cache: path.join("cache"),
         });
         TokenProvider::Web(super::super::client::WebTokens::new(
-            reqwest::Client::new(),
+            crate::http::plain_client(),
             crate::auth::StoredToken::default(),
             store.lease(if source == ApiSource::Shared {
                 crate::credentials::Slot::Shared
@@ -586,7 +602,10 @@ mod tests {
     /// read over the playback session instead (#698, #816).
     #[tokio::test]
     async fn the_shared_app_is_available_only_verified_and_not_cooling_down() {
-        let gateway = ApiGateway::new(reqwest::Client::new(), Arc::new(NetActivity::default()));
+        let gateway = ApiGateway::new(
+            crate::http::plain_client(),
+            Arc::new(NetActivity::default()),
+        );
         assert!(!gateway.shared_available().await, "not signed in");
         gateway.begin_verification(
             ApiSource::Shared,
@@ -608,7 +627,10 @@ mod tests {
     /// Popular tracks use local playback even when a personal Web API app is ready.
     #[test]
     fn artist_popular_tracks_can_use_the_playback_session_with_or_without_personal_access() {
-        let gateway = ApiGateway::new(reqwest::Client::new(), Arc::new(NetActivity::default()));
+        let gateway = ApiGateway::new(
+            crate::http::plain_client(),
+            Arc::new(NetActivity::default()),
+        );
         assert!(gateway.session_serves(Operation::ArtistTopTracks));
         assert!(session_serves(Operation::ArtistTopTracks, true));
         assert_eq!(
@@ -676,7 +698,10 @@ mod tests {
     /// to shared access. A shared grant still signed in keeps its share.
     #[tokio::test]
     async fn without_a_shared_grant_the_personal_app_answers_everything() {
-        let gateway = ApiGateway::new(reqwest::Client::new(), Arc::new(NetActivity::default()));
+        let gateway = ApiGateway::new(
+            crate::http::plain_client(),
+            Arc::new(NetActivity::default()),
+        );
         gateway.begin_verification(
             ApiSource::Personal,
             provider("only-personal", ApiSource::Personal),
@@ -718,7 +743,7 @@ mod tests {
     #[tokio::test]
     async fn a_request_waiting_on_shared_access_that_never_comes_goes_to_the_personal_app() {
         let gateway = Arc::new(ApiGateway::new(
-            reqwest::Client::new(),
+            crate::http::plain_client(),
             Arc::new(NetActivity::default()),
         ));
         gateway.set_state(ApiSource::Shared, SessionState::Authorizing);
@@ -785,7 +810,10 @@ mod tests {
 
     #[test]
     fn dual_sessions_require_the_same_account() {
-        let gateway = ApiGateway::new(reqwest::Client::new(), Arc::new(NetActivity::default()));
+        let gateway = ApiGateway::new(
+            crate::http::plain_client(),
+            Arc::new(NetActivity::default()),
+        );
         gateway.begin_verification(ApiSource::Shared, provider("shared", ApiSource::Shared));
         gateway
             .install(ApiSource::Shared, AccountId::new("same"))

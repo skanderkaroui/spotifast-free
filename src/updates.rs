@@ -280,8 +280,8 @@ fn route(
                 download: file(&name),
             })
         }
-        Manager::Flatpak if release_file && arch == "x86_64" => {
-            let name = format!("spotifast-v{version}-x86_64.flatpak");
+        Manager::Flatpak if release_file => {
+            let name = format!("spotifast-v{version}-{arch}.flatpak");
             Some(Route::FlatpakBundle {
                 command: format!("flatpak install --user {}", saved(&name)),
                 download: file(&name),
@@ -377,6 +377,30 @@ mod tests {
         ) -> anyhow::Result<fastframe_update::Response> {
             panic!("cache tests must never send a request")
         }
+    }
+
+    /// Spotifast Free is not in upstream's package repository: no update
+    /// notice may send a Free copy to upstream's installer or releases,
+    /// which would replace it with Spotifast.
+    #[test]
+    fn updates_never_point_at_upstream_spotifast() {
+        let source = include_str!("updates.rs")
+            .split("mod tests {")
+            .next()
+            .unwrap();
+        let window = include_str!("ui/update.rs");
+        // Built from parts so the fork rename check finds no upstream name here.
+        let repository = format!("{}/spotifast", "crmne");
+        for code in [source, window, include_str!("demo.rs")] {
+            for upstream in [
+                "spotifast.rocks/install",
+                repository.as_str(),
+                "pkgs.plenty.is",
+            ] {
+                assert!(!code.contains(upstream), "{upstream}");
+            }
+        }
+        assert!(DOWNLOADS.starts_with("https://github.com/skanderkaroui/spotifast-free/"));
     }
 
     #[test]
@@ -629,16 +653,23 @@ mod tests {
             flatpak.command(),
             Some("flatpak install --user ~/Downloads/spotifast-v0.18.0-x86_64.flatpak")
         );
-        // The release has no ARM Flatpak.
+        let flatpak_arm = route(
+            managed(Manager::Flatpak, "flatpak update rocks.spotifast.Spotifast"),
+            "0.18.0",
+            "aarch64",
+            no_vendor,
+            saved,
+        )
+        .unwrap();
         assert_eq!(
-            route(
-                managed(Manager::Flatpak, "flatpak update rocks.spotifast.Spotifast"),
-                "0.18.0",
-                "aarch64",
-                no_vendor,
-                saved
-            ),
-            None
+            flatpak_arm.download(),
+            Some(
+                "https://github.com/skanderkaroui/spotifast-free/releases/download/v0.18.0/spotifast-v0.18.0-aarch64.flatpak"
+            )
+        );
+        assert_eq!(
+            flatpak_arm.command(),
+            Some("flatpak install --user ~/Downloads/spotifast-v0.18.0-aarch64.flatpak")
         );
     }
 
