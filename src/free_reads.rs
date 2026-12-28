@@ -727,6 +727,7 @@ pub(crate) fn playlist_header(data: &Value) -> Option<Playlist> {
                 .and_then(|owner| str_at(owner, "/uri"))
                 .map(str::to_owned),
         },
+        web_members: crate::free_profiles::members(data),
         tracks: u32_at(data, "/content/totalCount").map(|total| TrackCount { total }),
         ..Playlist::default()
     })

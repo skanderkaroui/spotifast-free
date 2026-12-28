@@ -592,6 +592,12 @@
     // profile view reads user-profile-view/v3/profile/<username>; with no
     // playlists, artists or episodes asked it is the name and picture). Read
     // as JSON, as Spotify's desktop client and librespot read it.
+    publicProfile: (q) => {
+      if (typeof q?.user !== 'string' || !USERNAME.test(q.user) || ['.', '..'].includes(q.user)) return null;
+      const base = `https://spclient.wg.spotify.com/user-profile-view/v3/profile/${encodeURIComponent(q.user)}`;
+      if (q.tab === 'profile') return `${base}?playlist_limit=10&artist_limit=10&episode_limit=10&market=from_token`;
+      return ['followers', 'following'].includes(q.tab) ? `${base}/${q.tab}?market=from_token` : null;
+    },
     profile: (username) => (typeof username === 'string' && USERNAME.test(username)
       ? `https://spclient.wg.spotify.com/user-profile-view/v3/profile/${encodeURIComponent(username)}?playlist_limit=0&artist_limit=0&episode_limit=0`
       : null),

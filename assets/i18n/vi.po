@@ -4542,3 +4542,35 @@ msgstr "Đang lưu diễn"
 #: src/ui/artist_sections.rs:42
 msgid "Merch"
 msgstr "Sản phẩm"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "Cộng tác viên"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "Chủ sở hữu"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "Người đóng góp"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "Người theo dõi"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "Đang theo dõi"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "Danh sách phát công khai"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "Không có nội dung để hiển thị."
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "Không thể tải hồ sơ."

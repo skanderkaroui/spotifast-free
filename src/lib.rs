@@ -33,6 +33,7 @@ pub mod free_player;
 pub mod free_playlist_edits;
 #[cfg(free_helper)]
 pub mod free_podcasts;
+pub mod free_profiles;
 #[cfg(free_helper)]
 pub mod free_reads;
 #[cfg(free_helper)]

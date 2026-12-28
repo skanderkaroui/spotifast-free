@@ -4601,3 +4601,35 @@ msgstr "Turnede"
 #: src/ui/artist_sections.rs:42
 msgid "Merch"
 msgstr "Sanatçı ürünleri"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "Ortak çalışanlar"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "Sahip"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "Katkıda bulunan"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "Takipçiler"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "Takip edilenler"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "Herkese açık çalma listeleri"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "Gösterilecek bir şey yok."
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "Profil yüklenemedi."

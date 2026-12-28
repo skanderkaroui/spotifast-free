@@ -20,6 +20,7 @@ pub mod new_releases;
 pub mod palette;
 pub mod player_bar;
 mod prerelease;
+mod profile;
 pub mod queue;
 pub mod radio;
 mod recommended_songs;
@@ -424,6 +425,7 @@ fn central(app: &mut App, ui: &mut egui::Ui) {
                                 Page::Album(id) => collection::album(app, ui, &id),
                                 Page::Artist(id) => artist::show(app, ui, &id),
                                 Page::ArtistLikedSongs(id) => artist::liked_songs(app, ui, &id),
+                                Page::Profile(id, tab) => profile::show(app, ui, &id, tab),
                                 Page::Show(id) => show::show(app, ui, &id),
                                 Page::Radio(seed) => radio::radio(app, ui, &seed),
                                 Page::Queue => queue::page(app, ui),

@@ -1729,6 +1729,20 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
             }
             "shortcuts" => app.dialog = Some(Dialog::Shortcuts),
             #[cfg(free_helper)]
+            "public-profile" => {
+                use crate::free_profiles::{Tab, parse};
+                let body: serde_json::Value =
+                    serde_json::from_str(include_str!("testdata/free/profile-page.json"))
+                        .expect("recorded profile");
+                app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+                let page = Page::Profile("person".into(), Tab::Overview);
+                app.public_profile = Some((
+                    page.clone(),
+                    Loadable::from_result(parse(&body["profile"], "person", Tab::Overview)),
+                ));
+                app.open(page);
+            }
+            #[cfg(free_helper)]
             "artist-sections" => {
                 app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
                 if let Some(page) = app.artist_pages.get_mut("art0") {

@@ -4615,3 +4615,35 @@ msgstr "Op tournee"
 #: src/ui/artist_sections.rs:42
 msgid "Merch"
 msgstr "Merchandise"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "Medewerkers"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "Eigenaar"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "Medewerker"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "Volgers"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "Volgend"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "Openbare playlists"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "Niets om weer te geven."
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "Het profiel kon niet worden geladen."

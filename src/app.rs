@@ -958,6 +958,7 @@ pub struct App {
     pub artist_pages: HashMap<String, ArtistPage>,
     /// Never reset on page eviction or account reset, so old replies cannot match.
     artist_top_tracks_generation: u64,
+    pub public_profile: Option<(Page, Loadable<crate::free_profiles::Profile>)>,
     pub show_pages: HashMap<String, ShowPage>,
     /// Radio pages by the seed's URI.
     pub radio_pages: HashMap<String, RadioPage>,
@@ -1855,6 +1856,7 @@ impl App {
             album_pages: HashMap::new(),
             artist_pages: HashMap::new(),
             artist_top_tracks_generation: 0,
+            public_profile: None,
             show_pages: HashMap::new(),
             radio_pages: HashMap::new(),
             hidden_songs: HashMap::new(),
@@ -4679,6 +4681,7 @@ impl App {
                     self.ensure_loaded(Page::Show(id));
                 }
             }
+            Page::Profile(id, tab) => self.ensure_loaded(Page::Profile(id, tab)),
             Page::Radio(seed) => {
                 let incomplete = self
                     .radio_pages
@@ -4779,6 +4782,7 @@ impl App {
         self.album_unplayable.clear();
         self.play_count_reads.clear();
         self.play_count_generation = self.play_count_generation.wrapping_add(1);
+        self.public_profile = None;
         self.show_pages.clear();
         self.album_types_requested.clear();
         self.audiobook_shows.clear();
@@ -7867,6 +7871,20 @@ impl App {
                     self.request_contains(vec![format!("spotify:show:{id}")]);
                 }
             }
+            Page::Profile(user, tab) => {
+                let key = Page::Profile(user.clone(), tab);
+                if self.free_web_player()
+                    && self.network_reachable
+                    && crate::free_profiles::valid_user(&user)
+                    && self
+                        .public_profile
+                        .as_ref()
+                        .is_none_or(|(page, state)| page != &key || state.needs_load())
+                {
+                    self.public_profile = Some((key, Loadable::Loading));
+                    self.backend.api(ApiRequest::PublicProfile { user, tab });
+                }
+            }
             Page::Radio(seed) => {
                 if self.network_reachable {
                     self.load_radio(&seed);
@@ -8802,6 +8820,7 @@ impl App {
                 }
                 self.radio_pages.remove(seed);
             }
+            Page::Profile(..) => self.public_profile = None,
             Page::Queue => self.queue = Loadable::NotLoaded,
             _ => {}
         }
@@ -11712,6 +11731,13 @@ impl App {
                     }
                 }
             }
+            ApiResponse::PublicProfile { user, tab, result } => {
+                if let Some((key, state)) = &mut self.public_profile
+                    && *key == Page::Profile(user, tab)
+                {
+                    *state = Loadable::from_result(result);
+                }
+            }
             ApiResponse::TrackCredits { uri, result } => {
                 if let Some(Dialog::Credits {
                     uri: shown,
@@ -12187,6 +12213,9 @@ impl App {
     // ---- navigation ------------------------------------------------------------
 
     pub fn open(&mut self, page: Page) {
+        if matches!(page, Page::Profile(..)) && !self.free_web_player() {
+            return;
+        }
         self.pending_link = None;
         self.linked_song = None;
         self.prerelease_request = None;

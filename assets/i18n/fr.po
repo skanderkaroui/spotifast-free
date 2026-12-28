@@ -4653,3 +4653,35 @@ msgstr "En tournée"
 #: src/ui/artist_sections.rs:42
 msgid "Merch"
 msgstr "Produits dérivés"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "Collaborateurs"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "Propriétaire"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "Contributeur"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "Abonnés"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "Abonnements"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "Playlists publiques"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "Rien à afficher."
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "Impossible de charger le profil."

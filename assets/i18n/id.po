@@ -4547,3 +4547,35 @@ msgstr "Sedang tur"
 #: src/ui/artist_sections.rs:42
 msgid "Merch"
 msgstr "Merchandise"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "Kolaborator"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "Pemilik"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "Kontributor"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "Pengikut"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "Mengikuti"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "Playlist publik"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "Tidak ada yang ditampilkan."
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "Profil tidak dapat dimuat."

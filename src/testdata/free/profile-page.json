@@ -1,0 +1,23 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "profile": {
+  "uri": "spotify:user:person",
+  "name": "Person 1",
+  "followers_count": 12,
+  "following_count": 5,
+  "public_playlists": [
+   {
+    "uri": "spotify:playlist:playlist00000000000001",
+    "name": "Playlist 1"
+   }
+  ]
+ },
+ "list": {
+  "profiles": [
+   {
+    "uri": "spotify:user:listener",
+    "name": "Person 2"
+   }
+  ]
+ }
+}

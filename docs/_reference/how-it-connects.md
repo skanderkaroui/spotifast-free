@@ -21,6 +21,10 @@ also carries the biography, artist playlists, Featuring and Discovered on
 shelves, concert dates and merchandise. Empty sections stay hidden. Concerts
 link to Spotify and merchandise links open its shop, without buying anything.
 
+A Free playlist owner or listed collaborator opens their public profile. The helper
+reads the public playlists and follower counts. Opening Followers or Following
+reads just that list, not the profiles of everyone in it. No permissions change.
+
 After sign-in, the one-time player setup leads with [Spotify Soloist](/soloist/)
 on supported platforms. This also appears for existing built-in listeners
 after updating. Its personal key and pairing are separate from the grants

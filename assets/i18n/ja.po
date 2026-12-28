@@ -4589,3 +4589,35 @@ msgstr "ツアー情報"
 #: src/ui/artist_sections.rs:42
 msgid "Merch"
 msgstr "グッズ"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "コラボレーター"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "オーナー"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "共同編集者"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "フォロワー"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "フォロー中"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "公開プレイリスト"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "表示する内容はありません。"
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "プロフィールを読み込めませんでした。"

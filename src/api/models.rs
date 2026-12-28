@@ -557,6 +557,8 @@ pub struct Playlist {
     /// header carries. Other playlists carry none.
     #[serde(default)]
     pub blend_members: Vec<BlendMember>,
+    #[serde(skip)]
+    pub web_members: Vec<crate::free_profiles::Member>,
     /// How many people saved the playlist. Only the Web API's playlist view
     /// reports it; a header read over the streaming session carries none.
     #[serde(default)]

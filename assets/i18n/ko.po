@@ -4531,3 +4531,35 @@ msgstr "투어 일정"
 #: src/ui/artist_sections.rs:42
 msgid "Merch"
 msgstr "굿즈"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "공동 작업자"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "소유자"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "참여자"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "팔로워"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "팔로잉"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "공개 플레이리스트"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "표시할 내용이 없습니다."
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "프로필을 불러올 수 없습니다."

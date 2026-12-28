@@ -402,6 +402,10 @@ pub enum ApiRequest {
         groups: String,
         offset: u32,
     },
+    PublicProfile {
+        user: String,
+        tab: crate::free_profiles::Tab,
+    },
     TrackCredits {
         uri: String,
     },
@@ -707,6 +711,11 @@ pub enum ApiResponse {
         groups: String,
         offset: u32,
         result: ApiResult<Page<Album>>,
+    },
+    PublicProfile {
+        user: String,
+        tab: crate::free_profiles::Tab,
+        result: ApiResult<crate::free_profiles::Profile>,
     },
     TrackCredits {
         uri: String,
@@ -6423,6 +6432,7 @@ fn operation_for(api: &ApiGateway, request: &ApiRequest) -> Operation {
         | ApiRequest::Show { .. }
         | ApiRequest::ShowEpisodes { .. }
         | ApiRequest::HomeEpisodes { .. }
+        | ApiRequest::PublicProfile { .. }
         | ApiRequest::TrackCredits { .. }
         | ApiRequest::RecommendedSongs { .. }
         | ApiRequest::Track { .. }
@@ -7711,6 +7721,11 @@ async fn handle(
             id,
             groups,
             offset,
+        },
+        ApiRequest::PublicProfile { user, tab } => ApiResponse::PublicProfile {
+            user,
+            tab,
+            result: Err(ApiError::NotSignedIn),
         },
         ApiRequest::TrackCredits { uri } => ApiResponse::TrackCredits {
             uri,

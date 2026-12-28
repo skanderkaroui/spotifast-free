@@ -4643,3 +4643,35 @@ msgstr "На гастролях"
 #: src/ui/artist_sections.rs:42
 msgid "Merch"
 msgstr "Мерч"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "Співавтори"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "Власник"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "Співавтор"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "Підписники"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "Підписки"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "Публічні плейлісти"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "Немає вмісту для показу."
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "Не вдалося завантажити профіль."

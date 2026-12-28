@@ -42,3 +42,4 @@ src/ui/discovery.rs
 src/ui/credits.rs
 src/ui/recommended_songs.rs
 src/ui/artist_sections.rs
+src/ui/profile.rs

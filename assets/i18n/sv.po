@@ -4577,3 +4577,35 @@ msgstr "På turné"
 #: src/ui/artist_sections.rs:42
 msgid "Merch"
 msgstr "Merch"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "Medarbetare"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "Ägare"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "Medverkande"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "Följare"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "Följer"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "Offentliga spellistor"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "Inget att visa."
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "Det gick inte att läsa in profilen."

@@ -4436,3 +4436,35 @@ msgstr "巡演中"
 #: src/ui/artist_sections.rs:42
 msgid "Merch"
 msgstr "周边商品"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "协作者"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "所有者"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "贡献者"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "关注者"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "正在关注"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "公开歌单"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "没有可显示的内容。"
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "无法加载个人资料。"

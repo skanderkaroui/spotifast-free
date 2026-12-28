@@ -4640,3 +4640,35 @@ msgstr "Auf Tour"
 #: src/ui/artist_sections.rs:42
 msgid "Merch"
 msgstr "Merch"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "Mitwirkende"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "Eigentümer"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "Mitwirkender"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "Follower"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "Gefolgte Profile"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "Öffentliche Playlists"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "Keine Inhalte vorhanden."
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "Profil konnte nicht geladen werden."

@@ -134,6 +134,7 @@ pub enum Page {
     Artist(String),
     ArtistLikedSongs(String),
     Show(String),
+    Profile(String, crate::free_profiles::Tab),
     /// Spotify's radio seeded by a song, playlist, album, or artist, by the
     /// seed's URI.
     Radio(String),
@@ -161,6 +162,7 @@ impl Page {
             Page::Album(id) => format!("album:{id}"),
             Page::Artist(id) => format!("artist:{id}"),
             Page::ArtistLikedSongs(id) => format!("artist-liked:{id}"),
+            Page::Profile(id, tab) => format!("{}:{id}", tab.key()),
             Page::Show(id) => format!("show:{id}"),
             Page::Radio(seed) => format!("radio:{seed}"),
             Page::Queue => "queue".into(),
@@ -189,6 +191,18 @@ impl Page {
                     "album" => Page::Album(id.into()),
                     "artist" => Page::Artist(id.into()),
                     "artist-liked" => Page::ArtistLikedSongs(id.into()),
+                    "profile" | "followers" | "following"
+                        if crate::free_profiles::valid_user(id) =>
+                    {
+                        Page::Profile(
+                            id.into(),
+                            match kind {
+                                "followers" => crate::free_profiles::Tab::Followers,
+                                "following" => crate::free_profiles::Tab::Following,
+                                _ => crate::free_profiles::Tab::Overview,
+                            },
+                        )
+                    }
                     "show" => Page::Show(id.into()),
                     "radio" if crate::util::station_uri(id).is_some() => Page::Radio(id.into()),
                     _ => return None,

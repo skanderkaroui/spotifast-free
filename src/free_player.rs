@@ -36,6 +36,13 @@ pub async fn handle(
                 .await
                 .and_then(|v| crate::free_recommendations::parse(&v)),
         },
+        ApiRequest::PublicProfile { user, tab } => ApiResponse::PublicProfile {
+            user: user.clone(),
+            tab: *tab,
+            result: read(serde_json::json!({"publicProfile":{"user":user,"tab":tab.key()}}))
+                .await
+                .and_then(|v| crate::free_profiles::parse(&v, user, *tab)),
+        },
         ApiRequest::TrackCredits { uri } => ApiResponse::TrackCredits {
             uri: uri.clone(),
             result: read(crate::free_credits::query(uri))

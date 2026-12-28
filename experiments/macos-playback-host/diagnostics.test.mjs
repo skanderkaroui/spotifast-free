@@ -807,6 +807,16 @@ for (const name of fixtureNames) {
   assert.equal(asked[0].headers.accept, 'application/json');
   const answers = out.filter((event) => event.event === 'query');
   assert.deepEqual(answers.map((a) => [a.id, a.status]), [[1, 200], [2, 400]]);
+  for (const tab of ['profile','followers','following']) {
+    await page.window.__spotifastQuery(3, { publicProfile:{user:'friend.1',tab} });
+    const suffix = tab === 'profile' ? '?playlist_limit=10&artist_limit=10&episode_limit=10&market=from_token' : `/${tab}?market=from_token`;
+    assert.equal(asked.at(-1).url, `https://spclient.wg.spotify.com/user-profile-view/v3/profile/friend.1${suffix}`);
+  }
+  for (const [user,tab] of [['..','profile'],['a/b','profile'],['friend.1','../other']]) {
+    await page.window.__spotifastQuery(4, { publicProfile:{user,tab} });
+    assert.equal(out.at(-1).status, 400);
+  }
+  assert.equal(asked.length,4);
   console.log('ok: a profile is read for the username asked only');
 }
 
