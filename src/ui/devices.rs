@@ -652,7 +652,9 @@ pub fn popup(app: &mut App, ctx: &egui::Context) {
                         }
                     },
                 );
-                if app.local_ready && !hide_builtin {
+                // Free's sound plays in Spotify's web player, on the system's
+                // own output; the choice here cannot reach it.
+                if app.local_ready && !hide_builtin && app.capabilities().engine_settings {
                     output_picker(app, ui);
                 }
             });
