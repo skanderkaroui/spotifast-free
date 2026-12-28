@@ -3027,7 +3027,7 @@ mod tests {
         }
     }
 
-    #[cfg(free_helper)]
+    #[cfg(all(free_helper, feature = "demo"))]
     #[test]
     fn library_plus_keeps_direct_creation_on_premium_and_offers_both_on_free() {
         use egui::accesskit::{Action as AccessibleAction, Role};
@@ -3068,7 +3068,7 @@ mod tests {
         }
     }
 
-    #[cfg(free_helper)]
+    #[cfg(all(free_helper, feature = "demo"))]
     #[test]
     fn free_folder_actions_live_on_the_folder_in_list_and_grid() {
         use egui::accesskit::Role;
@@ -3110,7 +3110,7 @@ mod tests {
         }
     }
 
-    #[cfg(free_helper)]
+    #[cfg(all(free_helper, feature = "demo"))]
     #[test]
     fn free_library_uses_the_native_shelves_and_search() {
         use egui::accesskit::{Action as AccessibleAction, Role};
@@ -5437,7 +5437,7 @@ mod tests {
         app.backend.shutdown();
     }
 
-    #[cfg(free_helper)]
+    #[cfg(all(free_helper, feature = "demo"))]
     #[test]
     fn profile_privacy_follows_appearance_and_is_searchable_on_free() {
         let (ctx, mut app) = accessible_app("settings-profile-privacy");
