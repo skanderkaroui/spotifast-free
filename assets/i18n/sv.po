@@ -4728,3 +4728,19 @@ msgstr "Redigera inloggningsmetoder"
 #: src/ui/settings.rs:593
 msgid "Import music from other apps"
 msgstr "Importera musik från andra appar"
+
+#: src/ui/topbar.rs:943
+msgid "Profile"
+msgstr "Profil"
+
+#: src/ui/topbar.rs:972
+msgid "Upgrade to Premium"
+msgstr "Uppgradera till Premium"
+
+#: src/ui/topbar.rs:975
+msgid "Support"
+msgstr "Support"
+
+#: src/ui/topbar.rs:977
+msgid "Download Spotify"
+msgstr "Ladda ned Spotify"

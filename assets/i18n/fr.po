@@ -4804,3 +4804,19 @@ msgstr "Modifier les méthodes de connexion"
 #: src/ui/settings.rs:593
 msgid "Import music from other apps"
 msgstr "Importer de la musique depuis d’autres applications"
+
+#: src/ui/topbar.rs:943
+msgid "Profile"
+msgstr "Profil"
+
+#: src/ui/topbar.rs:972
+msgid "Upgrade to Premium"
+msgstr "Passer à Premium"
+
+#: src/ui/topbar.rs:975
+msgid "Support"
+msgstr "Assistance"
+
+#: src/ui/topbar.rs:977
+msgid "Download Spotify"
+msgstr "Télécharger Spotify"

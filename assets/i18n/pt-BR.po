@@ -4754,3 +4754,19 @@ msgstr "Editar métodos de login"
 #: src/ui/settings.rs:593
 msgid "Import music from other apps"
 msgstr "Importar músicas de outros aplicativos"
+
+#: src/ui/topbar.rs:943
+msgid "Profile"
+msgstr "Perfil"
+
+#: src/ui/topbar.rs:972
+msgid "Upgrade to Premium"
+msgstr "Assinar o Premium"
+
+#: src/ui/topbar.rs:975
+msgid "Support"
+msgstr "Suporte"
+
+#: src/ui/topbar.rs:977
+msgid "Download Spotify"
+msgstr "Baixar o Spotify"

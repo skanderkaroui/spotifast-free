@@ -417,7 +417,7 @@ msgstr ""
 msgid "Normalization"
 msgstr ""
 
-#: src/ui/queue.rs:80 src/ui/queue.rs:227
+#: src/ui/queue.rs:80 src/ui/queue.rs:227 src/ui/topbar.rs:819
 msgid "Recent"
 msgstr ""
 
@@ -527,7 +527,7 @@ msgstr ""
 msgid "No timed lyrics for this track."
 msgstr ""
 
-#: src/ui/friends.rs:53 src/ui/topbar.rs:699
+#: src/ui/friends.rs:53 src/ui/topbar.rs:703
 msgid "Listening activity"
 msgstr ""
 
@@ -629,7 +629,7 @@ msgid "Go to podcast"
 msgstr ""
 
 #: src/ui/widgets.rs:1589 src/ui/widgets.rs:1786 src/ui/prerelease.rs:288
-#: src/ui/discovery.rs:147
+#: src/ui/topbar.rs:812 src/ui/discovery.rs:147
 msgid "Copy link"
 msgstr ""
 
@@ -646,6 +646,7 @@ msgid "Artist and song title"
 msgstr ""
 
 #: src/ui/widgets.rs:1632 src/ui/widgets.rs:1794 src/ui/prerelease.rs:292
+#: src/ui/topbar.rs:804
 msgid "Open in Spotify"
 msgstr ""
 
@@ -1407,7 +1408,7 @@ msgid "Authorize"
 msgstr ""
 
 #: src/ui/settings.rs:471 src/ui/keys.rs:469 src/ui/palette.rs:129
-#: src/ui/topbar.rs:600 src/ui/topbar.rs:661
+#: src/ui/topbar.rs:604 src/ui/topbar.rs:665
 msgid "Settings"
 msgstr ""
 
@@ -1439,11 +1440,11 @@ msgstr ""
 msgid "Open folder"
 msgstr ""
 
-#: src/ui/settings.rs:592 src/ui/topbar.rs:520
+#: src/ui/settings.rs:592 src/ui/topbar.rs:520 src/ui/topbar.rs:770
 msgid "Account"
 msgstr ""
 
-#: src/ui/settings.rs:593 src/ui/topbar.rs:618
+#: src/ui/settings.rs:593 src/ui/topbar.rs:622
 msgid "Sign out"
 msgstr ""
 
@@ -1513,7 +1514,7 @@ msgstr ""
 msgid "Connected as {username}"
 msgstr ""
 
-#: src/ui/settings.rs:710 src/window.rs:34
+#: src/ui/settings.rs:710 src/ui/topbar.rs:792 src/window.rs:34
 msgid "Open page"
 msgstr ""
 
@@ -2252,7 +2253,7 @@ msgid "Check for updates"
 msgstr ""
 
 #: src/ui/settings.rs:2611 src/ui/dialogs.rs:192 src/ui/keys.rs:479
-#: src/ui/topbar.rs:608
+#: src/ui/topbar.rs:612
 msgid "Keyboard shortcuts"
 msgstr ""
 
@@ -2442,7 +2443,7 @@ msgstr ""
 msgid "Open its list of devices and choose:"
 msgstr ""
 
-#: src/ui/soloist.rs:584 src/ui/soloist.rs:900 src/ui/topbar.rs:712
+#: src/ui/soloist.rs:584 src/ui/soloist.rs:900 src/ui/topbar.rs:716
 msgid "Waiting for Spotify…"
 msgstr ""
 
@@ -3925,31 +3926,47 @@ msgstr ""
 msgid "What do you want to play?"
 msgstr ""
 
-#: src/ui/topbar.rs:650
+#: src/ui/topbar.rs:654
 msgid ""
 "Spotifast is offline. Reconnecting automatically when connection returns."
 msgstr ""
 
-#: src/ui/topbar.rs:680
+#: src/ui/topbar.rs:684
 msgid "MilkDrop visualiser (Ctrl+Shift+K)"
 msgstr ""
 
-#: src/ui/topbar.rs:681
+#: src/ui/topbar.rs:685
 msgid "MilkDrop visualiser (Cmd+Shift+K)"
 msgstr ""
 
-#: src/ui/topbar.rs:710
+#: src/ui/topbar.rs:714
 msgid "Updating your library…"
 msgstr ""
 
-#: src/ui/topbar.rs:711
+#: src/ui/topbar.rs:715
 msgid "Checking for updates…"
 msgstr ""
 
 #. Translators: {version} is a version number such as 1.2.0.
-#: src/ui/topbar.rs:739
+#: src/ui/topbar.rs:743
 #, rust-format
 msgid "Version {version} is available."
+msgstr ""
+
+#: src/ui/topbar.rs:785
+msgid "Profile"
+msgstr ""
+
+#: src/ui/topbar.rs:827
+msgid "Upgrade to Premium"
+msgstr ""
+
+#: src/ui/topbar.rs:830
+msgid "Support"
+msgstr ""
+
+#: src/ui/topbar.rs:832
+msgid "Download Spotify"
 msgstr ""
 
 #: src/ui/update.rs:53

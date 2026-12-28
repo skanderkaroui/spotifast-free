@@ -361,7 +361,7 @@ Winamp skins do not yet have equivalent accessibility coverage.
 
 ## Free account links
 
-In Settings, **Edit login methods** and **Import music from other apps** open Spotify in your browser.
+In Settings, **Edit login methods** and **Import music from other apps** open Spotify in your browser. The account menu opens your Spotify account or Recent. Under **Profile**, choose **Open page** for your public profile in Spotifast Free, **Open in Spotify** for the web page, or **Copy link** to share it.
 
 ## Keyboard shortcuts
 

@@ -4794,3 +4794,19 @@ msgstr "Змінити способи входу"
 #: src/ui/settings.rs:593
 msgid "Import music from other apps"
 msgstr "Імпортувати музику з інших застосунків"
+
+#: src/ui/topbar.rs:943
+msgid "Profile"
+msgstr "Профіль"
+
+#: src/ui/topbar.rs:972
+msgid "Upgrade to Premium"
+msgstr "Перейти на Premium"
+
+#: src/ui/topbar.rs:975
+msgid "Support"
+msgstr "Підтримка"
+
+#: src/ui/topbar.rs:977
+msgid "Download Spotify"
+msgstr "Завантажити Spotify"

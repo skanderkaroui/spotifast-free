@@ -593,6 +593,10 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                         });
                         let ui = menu;
                         super::widgets::menu_separator(ui, &palette);
+                        if app.free_web_player() {
+                            free_account_menu(ui, app, &palette);
+                            super::widgets::menu_separator(ui, &palette);
+                        }
                         if super::widgets::menu_item(
                             ui,
                             &palette,
@@ -753,6 +757,85 @@ fn capitalize(text: &str) -> String {
     match chars.next() {
         Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
         None => String::new(),
+    }
+}
+
+/// The web account menu's links leave sign-in and account edits to Spotify.
+fn free_account_menu(ui: &mut fastframe_ui::MenuUi<'_>, app: &mut App, palette: &Palette) {
+    let locale = app.locale;
+    if super::widgets::menu_item(
+        ui,
+        palette,
+        Some(Icon::ExternalLink),
+        &gettext(locale, "Account"),
+    ) {
+        app.actions.push(Action::OpenUrl(
+            "https://www.spotify.com/account/overview/".into(),
+        ));
+    }
+    if let Some(id) = app.user.as_ref().map(|u| &u.id).filter(|id| !id.is_empty()) {
+        let profile = format!(
+            "https://open.spotify.com/user/{}",
+            crate::link::user_id_segment(id)
+        );
+        super::widgets::menu_submenu(
+            ui,
+            palette,
+            Some(Icon::User),
+            &gettext(locale, "Profile"),
+            |ui| {
+                if crate::free_profiles::valid_user(id)
+                    && super::widgets::menu_item(
+                        ui,
+                        palette,
+                        Some(Icon::User),
+                        &gettext(locale, "Open page"),
+                    )
+                {
+                    app.actions.push(Action::Open(Page::Profile(
+                        id.clone(),
+                        crate::free_profiles::Tab::Overview,
+                    )));
+                }
+                if super::widgets::menu_item(
+                    ui,
+                    palette,
+                    Some(Icon::ExternalLink),
+                    &gettext(locale, "Open in Spotify"),
+                ) {
+                    app.actions.push(Action::OpenUrl(profile.clone()));
+                }
+                if super::widgets::menu_item(
+                    ui,
+                    palette,
+                    Some(Icon::Copy),
+                    &gettext(locale, "Copy link"),
+                ) {
+                    app.actions.push(Action::CopyText(profile));
+                }
+            },
+        );
+    }
+    if super::widgets::menu_item(ui, palette, Some(Icon::Clock), &gettext(locale, "Recent")) {
+        app.actions.extend([
+            Action::Open(Page::Queue),
+            Action::SetQueueTab(crate::model::QueueTab::Recents),
+        ]);
+    }
+    for (label, url) in [
+        (
+            gettext(locale, "Upgrade to Premium"),
+            "https://www.spotify.com/premium/",
+        ),
+        (gettext(locale, "Support"), "https://support.spotify.com/"),
+        (
+            gettext(locale, "Download Spotify"),
+            "https://spotify.com/download",
+        ),
+    ] {
+        if super::widgets::menu_item(ui, palette, Some(Icon::ExternalLink), &label) {
+            app.actions.push(Action::OpenUrl(url.into()));
+        }
     }
 }
 

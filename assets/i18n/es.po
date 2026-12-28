@@ -4770,3 +4770,19 @@ msgstr "Editar métodos de inicio de sesión"
 #: src/ui/settings.rs:593
 msgid "Import music from other apps"
 msgstr "Importar música de otras aplicaciones"
+
+#: src/ui/topbar.rs:943
+msgid "Profile"
+msgstr "Perfil"
+
+#: src/ui/topbar.rs:972
+msgid "Upgrade to Premium"
+msgstr "Pasar a Premium"
+
+#: src/ui/topbar.rs:975
+msgid "Support"
+msgstr "Ayuda"
+
+#: src/ui/topbar.rs:977
+msgid "Download Spotify"
+msgstr "Descargar Spotify"

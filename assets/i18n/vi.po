@@ -4693,3 +4693,19 @@ msgstr "Chỉnh sửa phương thức đăng nhập"
 #: src/ui/settings.rs:593
 msgid "Import music from other apps"
 msgstr "Nhập nhạc từ ứng dụng khác"
+
+#: src/ui/topbar.rs:943
+msgid "Profile"
+msgstr "Hồ sơ"
+
+#: src/ui/topbar.rs:972
+msgid "Upgrade to Premium"
+msgstr "Nâng cấp lên Premium"
+
+#: src/ui/topbar.rs:975
+msgid "Support"
+msgstr "Hỗ trợ"
+
+#: src/ui/topbar.rs:977
+msgid "Download Spotify"
+msgstr "Tải Spotify xuống"

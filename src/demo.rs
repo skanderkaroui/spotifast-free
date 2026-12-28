@@ -2657,6 +2657,76 @@ mod tests {
         }
     }
 
+    #[cfg(all(feature = "demo", target_os = "macos"))]
+    #[test]
+    fn free_account_menu_leaves_premium_alone() {
+        use egui::accesskit::{Action as Input, Role};
+        for (free, open_profile) in [(false, false), (true, false), (true, true)] {
+            let (ctx, mut app) = accessible_app("account-menu-free");
+            if free {
+                apply_flags(&mut app, None, Some("free-account"));
+            }
+            let frame = |app: &mut App, events| {
+                let mut output = ctx.run_ui(
+                    egui::RawInput {
+                        screen_rect: Some(egui::Rect::from_min_size(
+                            egui::Pos2::ZERO,
+                            egui::vec2(1240.0, 800.0),
+                        )),
+                        events,
+                        ..Default::default()
+                    },
+                    |ui| crate::ui::topbar::show(app, ui),
+                );
+                output.textures_delta.clear();
+                output.platform_output.accesskit_update.unwrap()
+            };
+            frame(&mut app, vec![]);
+            let tree = frame(&mut app, vec![]);
+            let avatar = accessible_node(&tree, "Carmine", Role::Button);
+            frame(
+                &mut app,
+                vec![accessible_action(avatar, Input::Click, None)],
+            );
+            let menu = frame(&mut app, vec![]);
+            for label in [
+                "Account",
+                "Recent",
+                "Profile",
+                "Support",
+                "Upgrade to Premium",
+                "Download Spotify",
+            ] {
+                assert_eq!(
+                    menu.nodes.iter().any(|(_, n)| n.label() == Some(label)),
+                    free,
+                    "{label}"
+                );
+            }
+            if open_profile {
+                let profile = accessible_node(&menu, "Profile", Role::Button);
+                frame(
+                    &mut app,
+                    vec![accessible_action(profile, Input::Click, None)],
+                );
+                let submenu = frame(&mut app, vec![]);
+                let open = accessible_node(&submenu, "Open page", Role::Button);
+                frame(&mut app, vec![accessible_action(open, Input::Click, None)]);
+                assert!(app.actions.iter().any(|a| matches!(a,
+                    Action::Open(Page::Profile(id, crate::free_profiles::Tab::Overview)) if id == "demo"
+                )));
+            } else if free {
+                let support = accessible_node(&menu, "Support", Role::Button);
+                frame(
+                    &mut app,
+                    vec![accessible_action(support, Input::Click, None)],
+                );
+                assert!(app.actions.iter().any(|a| matches!(a, crate::model::Action::OpenUrl(url) if url == "https://support.spotify.com/")));
+            }
+            app.backend.shutdown();
+        }
+    }
+
     #[cfg(feature = "demo")]
     #[test]
     fn free_account_links_open_spotify_in_the_browser_only_on_free() {
