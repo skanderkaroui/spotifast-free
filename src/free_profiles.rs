@@ -79,8 +79,10 @@ pub fn parse(v: &serde_json::Value, user: &str, tab: Tab) -> Result<Profile, cra
                 .as_str()
                 .filter(|url| url.starts_with("https://i.scdn.co/image/"))
                 .map(str::to_owned);
-            profile.followers = v["followers_count"].as_u64();
-            profile.following = v["following_count"].as_u64();
+            if v["show_follows"].as_bool() != Some(false) {
+                profile.followers = v["followers_count"].as_u64();
+                profile.following = v["following_count"].as_u64();
+            }
             v["public_playlists"]
                 .as_array()
                 .map(Vec::as_slice)
@@ -138,6 +140,10 @@ mod tests {
             serde_json::from_str(include_str!("testdata/free/profile-page.json")).unwrap();
         let p = parse(&v["profile"], "person", Tab::Overview).unwrap();
         assert_eq!(p.name, "Person 1");
+        let mut hidden = v["profile"].clone();
+        hidden["show_follows"] = json!(false);
+        let hidden = parse(&hidden, "person", Tab::Overview).unwrap();
+        assert!(hidden.followers.is_none() && hidden.following.is_none());
         assert!(matches!(&p.rows[0].1, Page::Playlist(_)));
         assert!(parse(&v["profile"], "other", Tab::Overview).is_err());
         let list = parse(&v["list"], "person", Tab::Followers).unwrap();
