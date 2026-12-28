@@ -761,7 +761,7 @@ fn paint_expanded_art(app: &mut App, ui: &mut egui::Ui, rect: Rect) {
 /// collapsed folders remain reachable. Liked Songs belongs to the account.
 fn playlist_rows(app: &App, sort: LibrarySort, needle: &str, entries: &mut Vec<Entry>) {
     let liked = liked_entry(app);
-    if needle.is_empty() || liked.name.to_lowercase().contains(needle) {
+    if needle.is_empty() || crate::util::search_key(&liked.name).contains(needle) {
         entries.push(liked);
     }
     let user_id = app.user_id().filter(|id| !id.is_empty());
@@ -782,7 +782,7 @@ fn playlist_rows(app: &App, sort: LibrarySort, needle: &str, entries: &mut Vec<E
             if app.settings.library_by_you && !user_id.is_some_and(|id| playlist.owned_by(id)) {
                 continue;
             }
-            if !needle.is_empty() && !playlist.name.to_lowercase().contains(needle) {
+            if !needle.is_empty() && !crate::util::search_key(&playlist.name).contains(needle) {
                 continue;
             }
             entries.push(playlist_entry(
@@ -1288,7 +1288,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
         }
     }
 
-    let needle = app.library.filter.trim().to_lowercase();
+    let needle = crate::util::search_key(app.library.filter.trim());
     let mut entries: Vec<Entry> = Vec::new();
     let art = EntryArt::of(app);
     let mut loading = false;
@@ -1307,11 +1307,11 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
             for saved in &app.library.albums.items {
                 let album = &saved.album;
                 if !needle.is_empty()
-                    && !album.name.to_lowercase().contains(&needle)
+                    && !crate::util::search_key(&album.name).contains(&needle)
                     && !album
                         .artists
                         .iter()
-                        .any(|a| a.name.to_lowercase().contains(&needle))
+                        .any(|a| crate::util::search_key(&a.name).contains(&needle))
                 {
                     continue;
                 }
@@ -1344,7 +1344,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
         }
         Filter::Artists => {
             for artist in &app.library.artists.items {
-                if !needle.is_empty() && !artist.name.to_lowercase().contains(&needle) {
+                if !needle.is_empty() && !crate::util::search_key(&artist.name).contains(&needle) {
                     continue;
                 }
                 entries.push(Entry {
@@ -1376,7 +1376,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
             let name = gettext(locale, "Episodes");
             if app.free_web_player()
                 && app.web_account.pins.pinnable.contains_key(episodes)
-                && name.to_lowercase().contains(&needle)
+                && crate::util::search_key(&name).contains(&needle)
             {
                 entries.push(Entry {
                     name: name.into_owned(),
@@ -1402,7 +1402,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
                 if app.audiobook_shows.contains(&show.uri) {
                     continue;
                 }
-                if !needle.is_empty() && !show.name.to_lowercase().contains(&needle) {
+                if !needle.is_empty() && !crate::util::search_key(&show.name).contains(&needle) {
                     continue;
                 }
                 entries.push(Entry {
@@ -2634,6 +2634,65 @@ mod ordering_tests {
             &mut entries,
         );
         entries
+    }
+
+    #[cfg(free_helper)]
+    #[test]
+    fn free_library_folds_accents_locally_without_changing_the_typed_filter() {
+        use crate::free_account::{EPISODES, Permission};
+
+        let mut app = app("library-accents");
+        app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+        app.locale = Locale::French;
+        app.library.playlists.get_mut().unwrap()[0].name = "Beyoncé".into();
+        // Pins and shelves are already loaded, so typing needs no requests.
+        app.web_account.requested = true;
+        app.web_account
+            .pins
+            .pinnable
+            .insert(EPISODES.into(), Permission::Allowed);
+        for (shelf, prefix, suffix, expected, hidden) in [
+            (Filter::Playlists, "  Bé", "YONCE  ", "Beyoncé", "Alpha"),
+            (Filter::Podcasts, "epi", "sodes", "Épisodes", "Rework"),
+        ] {
+            app.library.filter.clear();
+            app.actions.clear();
+            let ctx = egui::Context::default();
+            ctx.enable_accesskit();
+            theme::install(&ctx);
+            ctx.data_mut(|data| {
+                data.insert_temp(egui::Id::unique("sidebar-filter"), shelf);
+                data.insert_temp(egui::Id::unique("sidebar-show-search"), true);
+            });
+            let frame = |app: &mut App, time, events| {
+                let mut output = ctx.run_ui(
+                    egui::RawInput {
+                        time: Some(time),
+                        events,
+                        ..Default::default()
+                    },
+                    |ui| contents(app, ui, None),
+                );
+                output.textures_delta.clear();
+                assert!(app.actions.is_empty(), "filtering must stay local");
+                output.platform_output.accesskit_update.unwrap()
+            };
+            frame(&mut app, 0.0, vec![]);
+            ctx.memory_mut(|memory| memory.request_focus(egui::Id::unique("sidebar-search")));
+            frame(&mut app, 0.1, vec![egui::Event::Text(prefix.into())]);
+            assert_eq!(app.library.filter, prefix);
+            let tree = frame(&mut app, 0.2, vec![egui::Event::Text(suffix.into())]);
+            let shown = |name: &str| {
+                tree.nodes.iter().any(|(_, node)| {
+                    node.role() == egui::accesskit::Role::Button && node.label() == Some(name)
+                })
+            };
+            assert!(shown(expected));
+            assert!(!shown(hidden));
+            frame(&mut app, 2.0, vec![]); // Past the old server search debounce.
+            assert_eq!(app.library.filter, format!("{prefix}{suffix}"));
+        }
+        app.backend.shutdown();
     }
 
     /// Verify that ownership filtering composes with search and pins while
