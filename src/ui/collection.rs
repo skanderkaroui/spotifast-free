@@ -101,7 +101,12 @@ pub(super) fn hero(app: &mut App, ui: &mut egui::Ui, hero: Hero<'_>) {
     hero_with_collaborators(app, ui, hero, None);
 }
 
-fn hero_with_collaborators(app: &mut App, ui: &mut egui::Ui, hero: Hero<'_>, shared: Option<&str>) {
+fn hero_with_collaborators(
+    app: &mut App,
+    ui: &mut egui::Ui,
+    hero: Hero<'_>,
+    shared: Option<(&str, Option<&str>)>,
+) {
     let palette = app.palette;
     let art = app.backend.art().clone();
     let softened = hero
@@ -237,18 +242,20 @@ fn hero_with_collaborators(app: &mut App, ui: &mut egui::Ui, hero: Hero<'_>, sha
                         response.on_hover_text(tooltip);
                     }
                 }
-                if let Some(id) = shared {
+                if let Some((id, contributors)) = shared {
                     theme::text(ui, "•", theme::regular(13.5), palette.secondary);
-                    if theme::link(
+                    let link = theme::link(
                         ui,
                         gettext(app.locale, "Collaborators"),
                         theme::semibold(13.5),
                         palette.text,
-                    )
-                    .clicked()
-                    {
+                    );
+                    if link.clicked() {
                         app.actions
                             .push(Action::ShowDialog(Dialog::SharedWith(id.into())));
+                    }
+                    if let Some(names) = contributors {
+                        link.on_hover_text(names);
                     }
                 }
             });
@@ -3238,12 +3245,29 @@ pub fn playlist(app: &mut App, ui: &mut egui::Ui, id: &str) {
             if let Some(saves) = playlist.shown_saves() {
                 byline.push((saves_text(app.locale, saves), None));
             }
+            // A Blend is made together, but only Spotify writes to it, so it
+            // is no collaborative playlist anyone could add to.
+            let collaborative =
+                playlist.collaborative || (made_together && !spotify_owned(owner_id));
+            let shared = collaborative
+                || page
+                    .access
+                    .data
+                    .as_ref()
+                    .map_or(playlist.web_members.len(), |data| data.members.len())
+                    > 1;
+            let mut contributors = None;
             if !others.is_empty() {
                 let named: Vec<String> = others
                     .iter()
                     .filter_map(|id| app.user_names.get(*id)?.clone())
                     .collect();
-                byline.push((contributors_text(app.locale, &named, others.len()), None));
+                let summary = contributors_text(app.locale, &named, others.len());
+                if app.free_web_player() && shared {
+                    contributors = Some(summary);
+                } else {
+                    byline.push((summary, None));
+                }
             }
             let count_text = if page.items.is_complete() {
                 songs_and_duration(app.locale, count, duration_ms)
@@ -3259,21 +3283,11 @@ pub fn playlist(app: &mut App, ui: &mut egui::Ui, id: &str) {
                 false,
                 HeroArt::of(app),
             );
-            // A Blend is made together, but only Spotify writes to it, so it
-            // is no collaborative playlist anyone could add to.
-            let collaborative =
-                playlist.collaborative || (made_together && !spotify_owned(owner_id));
-            let shared = collaborative
-                || page
-                    .access
-                    .data
-                    .as_ref()
-                    .map_or(playlist.web_members.len(), |data| data.members.len())
-                    > 1;
             let sharing = (app.free_web_player() && (app.can_edit_playlist(playlist) || shared))
                 .then_some(super::playlist_access::Sharing {
                     state: &page.access,
                     in_byline: shared,
+                    contributors,
                 });
             playlist_hero(
                 app,
@@ -3821,7 +3835,7 @@ fn playlist_hero<'a>(
         },
         sharing
             .filter(|s| s.in_byline)
-            .map(|_| playlist.id.as_str()),
+            .map(|s| (playlist.id.as_str(), s.contributors.as_deref())),
     );
 }
 
@@ -7899,6 +7913,7 @@ mod tests {
             let closed = view.settled();
             assert!(has(&closed, "Collaborators"));
             for label in [
+                "with Kasia and Sam",
                 "Playlist access",
                 "Shared with",
                 "Sam",

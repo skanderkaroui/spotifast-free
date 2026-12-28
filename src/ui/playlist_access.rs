@@ -12,6 +12,7 @@ use crate::theme::{self, Icon};
 pub(super) struct Sharing<'a> {
     pub state: &'a State,
     pub in_byline: bool,
+    pub contributors: Option<String>,
 }
 
 fn privacy_label(locale: Locale, level: Level) -> Cow<'static, str> {
