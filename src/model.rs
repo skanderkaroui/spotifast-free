@@ -134,6 +134,7 @@ pub enum Page {
     Artist(String),
     ArtistLikedSongs(String),
     Show(String),
+    Profile(String, crate::free_profiles::Tab),
     /// Spotify's radio seeded by a song, playlist, album, or artist, by the
     /// seed's URI.
     Radio(String),
@@ -161,6 +162,7 @@ impl Page {
             Page::Album(id) => format!("album:{id}"),
             Page::Artist(id) => format!("artist:{id}"),
             Page::ArtistLikedSongs(id) => format!("artist-liked:{id}"),
+            Page::Profile(id, tab) => format!("{}:{id}", tab.key()),
             Page::Show(id) => format!("show:{id}"),
             Page::Radio(seed) => format!("radio:{seed}"),
             Page::Queue => "queue".into(),
@@ -189,6 +191,19 @@ impl Page {
                     "album" => Page::Album(id.into()),
                     "artist" => Page::Artist(id.into()),
                     "artist-liked" => Page::ArtistLikedSongs(id.into()),
+                    "profile" | "playlists" | "followers" | "following"
+                        if crate::free_profiles::valid_user(id) =>
+                    {
+                        Page::Profile(
+                            id.into(),
+                            match kind {
+                                "playlists" => crate::free_profiles::Tab::Playlists,
+                                "followers" => crate::free_profiles::Tab::Followers,
+                                "following" => crate::free_profiles::Tab::Following,
+                                _ => crate::free_profiles::Tab::Overview,
+                            },
+                        )
+                    }
                     "show" => Page::Show(id.into()),
                     "radio" if crate::util::station_uri(id).is_some() => Page::Radio(id.into()),
                     _ => return None,
@@ -976,6 +991,8 @@ pub struct SearchState {
 
 #[derive(Default)]
 pub struct PlaylistPage {
+    pub recommended: Loadable<Vec<Track>>,
+    pub recommendations_pending: Option<u64>,
     pub generation: u64,
     /// Generation that produced the rows, which may lag during refresh.
     pub items_generation: u64,
@@ -1146,6 +1163,8 @@ pub struct RadioPage {
 pub struct ShowPage {
     pub show: Loadable<Show>,
     pub episodes: PagedList<Episode>,
+    pub chapters: PagedList<crate::free_books::Chapter>,
+    pub related: Loadable<Vec<(String, String)>>,
 }
 
 /// A table's sort, chosen by clicking a column heading.
@@ -1252,6 +1271,11 @@ pub struct DragEntry {
 
 #[derive(Clone, Debug)]
 pub enum Dialog {
+    Credits {
+        uri: String,
+        title: String,
+        credits: Loadable<crate::free_credits::Credits>,
+    },
     /// A page's header cover, enlarged. Clicking anywhere or Esc closes it.
     CoverArt {
         /// The largest artwork Spotify has.
@@ -1324,6 +1348,7 @@ pub enum LyricsPosition {
 /// Actions emitted while drawing and applied afterward to avoid borrow conflicts.
 #[derive(Clone, Debug)]
 pub enum Action {
+    RequestRecommendedSongs(String),
     Open(Page),
     /// Opens the radio of a song shown in a list, after caching the row's
     /// song so the page has its name and cover (#644).
@@ -1536,6 +1561,10 @@ pub enum Action {
     OpenUrl(String),
     /// Read page metadata after drawing, with the existing per-URI retry guard.
     RequestPlayCounts(String),
+    ReadNowArtist {
+        track: String,
+        artist: String,
+    },
     SetPrereleaseSaved {
         uri: String,
         saved: bool,

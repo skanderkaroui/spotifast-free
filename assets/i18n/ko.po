@@ -4475,3 +4475,127 @@ msgstr "팔로우하는 크리에이터의 새 작품이 없습니다."
 
 msgid "No results"
 msgstr "검색 결과 없음"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "크레딧 보기"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "크레딧"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "크레딧을 불러올 수 없습니다."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "표시된 참여자가 없습니다."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "출처"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "추천곡"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "추천곡을 불러올 수 없습니다."
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "추천곡이 없습니다."
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "아티스트 소개"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "아티스트 플레이리스트"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "이 아티스트가 참여한 플레이리스트"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "이 아티스트를 발견한 플레이리스트"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "투어 일정"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "굿즈"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "공동 작업자"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "소유자"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "참여자"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "팔로워"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "팔로잉"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "공개 플레이리스트"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "표시할 내용이 없습니다."
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "프로필을 불러올 수 없습니다."
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "오디오북"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "낭독자"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "이 오디오북은 현재 계정에 포함되어 있지 않습니다."
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "챕터"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "잠김"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "표시된 챕터가 없습니다."
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "챕터 더 불러오기"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "비슷한 오디오북"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "비슷한 팟캐스트"

@@ -4574,3 +4574,127 @@ msgstr "У авторов, на которых вы подписаны, нет �
 
 msgid "No results"
 msgstr "Нет результатов"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "Посмотреть авторов"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "Над треком работали"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "Не удалось загрузить сведения об авторах."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "Участники не указаны."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "Источники"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "Рекомендуемые треки"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "Не удалось загрузить рекомендуемые треки."
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "Нет рекомендуемых треков."
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "Об исполнителе"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "Плейлисты исполнителя"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "С участием исполнителя"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "Где слушают"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "На гастролях"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "Мерч"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "Соавторы"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "Владелец"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "Соавтор"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "Подписчики"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "Подписки"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "Открытые плейлисты"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "Здесь пока ничего нет."
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "Не удалось загрузить профиль."
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "Аудиокнига"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "Чтецы"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "Эта аудиокнига не входит в ваш тариф."
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "Главы"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "Недоступно"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "Главы не указаны."
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "Загрузить ещё главы"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "Похожие аудиокниги"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "Похожие подкасты"

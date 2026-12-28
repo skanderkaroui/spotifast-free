@@ -200,6 +200,23 @@ pub enum ApiRequest {
         serial: u64,
         offset: u32,
     },
+    BookChapters {
+        id: String,
+        offset: u32,
+    },
+    RelatedShows {
+        id: String,
+        book: bool,
+    },
+    NowArtist {
+        track: String,
+        artist: String,
+    },
+    RecommendedSongs {
+        id: String,
+        generation: u64,
+        skip: Vec<String>,
+    },
     Me,
     Devices,
     PlaybackState {
@@ -397,6 +414,13 @@ pub enum ApiRequest {
         groups: String,
         offset: u32,
     },
+    PublicProfile {
+        user: String,
+        tab: crate::free_profiles::Tab,
+    },
+    TrackCredits {
+        uri: String,
+    },
     RelatedArtists {
         id: String,
     },
@@ -500,6 +524,24 @@ pub enum ApiResponse {
         serial: u64,
         offset: u32,
         result: ApiResult<crate::discovery::Sheet>,
+    },
+    BookChapters {
+        id: String,
+        offset: u32,
+        result: ApiResult<Page<crate::free_books::Chapter>>,
+    },
+    RelatedShows {
+        id: String,
+        result: ApiResult<Vec<(String, String)>>,
+    },
+    NowArtist {
+        track: String,
+        result: ApiResult<Artist>,
+    },
+    RecommendedSongs {
+        id: String,
+        generation: u64,
+        result: ApiResult<Vec<Track>>,
     },
     Me(ApiResult<User>),
     Devices(ApiResult<Vec<Device>>),
@@ -694,6 +736,15 @@ pub enum ApiResponse {
         groups: String,
         offset: u32,
         result: ApiResult<Page<Album>>,
+    },
+    PublicProfile {
+        user: String,
+        tab: crate::free_profiles::Tab,
+        result: ApiResult<crate::free_profiles::Profile>,
+    },
+    TrackCredits {
+        uri: String,
+        result: ApiResult<crate::free_credits::Credits>,
     },
     RelatedArtists {
         id: String,
@@ -6406,6 +6457,12 @@ fn operation_for(api: &ApiGateway, request: &ApiRequest) -> Operation {
         | ApiRequest::Show { .. }
         | ApiRequest::ShowEpisodes { .. }
         | ApiRequest::HomeEpisodes { .. }
+        | ApiRequest::BookChapters { .. }
+        | ApiRequest::RelatedShows { .. }
+        | ApiRequest::NowArtist { .. }
+        | ApiRequest::PublicProfile { .. }
+        | ApiRequest::TrackCredits { .. }
+        | ApiRequest::RecommendedSongs { .. }
         | ApiRequest::Track { .. }
         | ApiRequest::Episode { .. } => Operation::Catalog,
     }
@@ -6779,7 +6836,7 @@ mod free_live {
             },
             ApiRequest::ArtistAlbums {
                 id: daft.clone(),
-                groups: "album,single".into(),
+                groups: crate::model::DiscographyFilter::Albums.groups().into(),
                 offset: 0,
             },
             ApiRequest::RelatedArtists { id: daft },
@@ -6956,13 +7013,12 @@ async fn handle_free(
             id: id.clone(),
             groups: groups.clone(),
             offset: *offset,
-            result: read(free::discography_query(
-                &format!("spotify:artist:{id}"),
-                *offset,
-                50,
-            ))
-            .await
-            .and_then(|body| free::discography(&body, *offset)),
+            result: async {
+                let releases = crate::free_releases::Releases::for_groups(groups)?;
+                let body = read(releases.query(&format!("spotify:artist:{id}"), *offset)).await?;
+                releases.parse(&body, *offset)
+            }
+            .await,
         },
         ApiRequest::Search { query, serial } | ApiRequest::SearchCatalogue { query, serial } => {
             use free::SearchKind;
@@ -7694,6 +7750,24 @@ async fn handle(
             groups,
             offset,
         },
+        ApiRequest::PublicProfile { user, tab } => ApiResponse::PublicProfile {
+            user,
+            tab,
+            result: Err(ApiError::NotSignedIn),
+        },
+        ApiRequest::NowArtist { track, .. } => ApiResponse::NowArtist {
+            track,
+            result: Err(ApiError::NotSignedIn),
+        },
+        ApiRequest::TrackCredits { uri } => ApiResponse::TrackCredits {
+            uri,
+            result: Err(ApiError::NotSignedIn),
+        },
+        ApiRequest::RecommendedSongs { id, generation, .. } => ApiResponse::RecommendedSongs {
+            id,
+            generation,
+            result: Err(ApiError::NotSignedIn),
+        },
         ApiRequest::RelatedArtists { id } => ApiResponse::RelatedArtists {
             result: routed!(related_artists(&id)),
             id,
@@ -7729,6 +7803,15 @@ async fn handle(
             result: routed!(album_tracks(&id, offset, 50)),
             offset,
             request,
+        },
+        ApiRequest::BookChapters { id, offset } => ApiResponse::BookChapters {
+            id,
+            offset,
+            result: Err(ApiError::NotSignedIn),
+        },
+        ApiRequest::RelatedShows { id, .. } => ApiResponse::RelatedShows {
+            id,
+            result: Err(ApiError::NotSignedIn),
         },
         ApiRequest::Show { id } => ApiResponse::Show {
             result: routed!(show(&id)),

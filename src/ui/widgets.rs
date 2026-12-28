@@ -1485,6 +1485,16 @@ fn item_menu_at(
                     track: Box::new(track.clone()),
                 });
             }
+            if app.free_web_player()
+                && uri.starts_with("spotify:track:")
+                && menu_item(ui, &palette, None, &gettext(locale, "View credits"))
+            {
+                app.actions.push(Action::ShowDialog(Dialog::Credits {
+                    uri: uri.clone(),
+                    title: label.clone(),
+                    credits: crate::model::Loadable::Loading,
+                }));
+            }
             let artists: Vec<&ArtistRef> = track
                 .artists
                 .iter()

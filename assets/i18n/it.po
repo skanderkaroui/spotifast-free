@@ -4563,3 +4563,127 @@ msgstr "Nessuna novità dai creator che segui."
 
 msgid "No results"
 msgstr "Nessun risultato"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "Visualizza riconoscimenti"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "Riconoscimenti"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "Impossibile caricare i riconoscimenti."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "Nessun collaboratore indicato."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "Fonti"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "Brani consigliati"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "Impossibile caricare i brani consigliati."
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "Nessun brano consigliato."
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "Informazioni sull’artista"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "Playlist dell’artista"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "Con questo artista"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "Scoperto su"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "In tournée"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "Merchandising"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "Collaboratori"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "Proprietario"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "Collaboratore"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "Follower"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "Profili seguiti"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "Playlist pubbliche"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "Nessun contenuto da mostrare."
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "Impossibile caricare il profilo."
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "Audiolibro"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "Narratori"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "Questo audiolibro non è incluso nel tuo account."
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "Capitoli"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "Bloccato"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "Nessun capitolo indicato."
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "Carica altri capitoli"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "Altri audiolibri simili"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "Altri podcast simili"

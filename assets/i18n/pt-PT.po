@@ -4562,3 +4562,127 @@ msgstr "Não há novos lançamentos dos criadores que segues."
 
 msgid "No results"
 msgstr "Sem resultados"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "Ver créditos"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "Créditos"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "Não foi possível carregar os créditos."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "Não há colaboradores indicados."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "Fontes"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "Músicas recomendadas"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "Não foi possível carregar as músicas recomendadas."
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "Não há músicas recomendadas."
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "Sobre o artista"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "Playlists do artista"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "Com este artista"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "Descoberto em"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "Em digressão"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "Artigos do artista"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "Colaboradores"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "Proprietário"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "Colaborador"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "Seguidores"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "A seguir"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "Playlists públicas"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "Nada para mostrar."
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "Não foi possível carregar o perfil."
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "Audiolivro"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "Narradores"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "Este audiolivro não está incluído na tua conta."
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "Capítulos"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "Bloqueado"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "Não há capítulos indicados."
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "Carregar mais capítulos"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "Mais audiolivros como este"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "Mais podcasts como este"

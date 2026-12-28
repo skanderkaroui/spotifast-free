@@ -3202,7 +3202,10 @@ pub fn playlist(app: &mut App, ui: &mut egui::Ui, id: &str) {
             let owner_id = playlist.owner.id.as_deref();
             let others = other_adders(owner_id, &page.contributors, &user_id);
             let made_together = playlist.collaborative || !others.is_empty();
-            let mut byline = vec![(owner_name(app, playlist).to_string(), None)];
+            let owner_page = owner_id
+                .filter(|id| app.free_web_player() && crate::free_profiles::valid_user(id))
+                .map(|id| Page::Profile(id.into(), crate::free_profiles::Tab::Overview));
+            let mut byline = vec![(owner_name(app, playlist).to_string(), owner_page)];
             if let Some(saves) = playlist.shown_saves() {
                 byline.push((saves_text(app.locale, saves), None));
             }
@@ -3232,6 +3235,25 @@ pub fn playlist(app: &mut App, ui: &mut egui::Ui, id: &str) {
             let collaborative =
                 playlist.collaborative || (made_together && !spotify_owned(owner_id));
             playlist_hero(app, ui, playlist, images, byline, collaborative);
+            if app.free_web_player() && playlist.web_members.len() > 1 {
+                ui.collapsing(gettext(app.locale, "Collaborators"), |ui| {
+                    for member in &playlist.web_members {
+                        ui.horizontal(|ui| {
+                            if ui.link(&member.name).clicked() {
+                                app.actions.push(Action::Open(Page::Profile(
+                                    member.username.clone(),
+                                    crate::free_profiles::Tab::Overview,
+                                )))
+                            }
+                            if member.owner {
+                                ui.weak(gettext(app.locale, "Owner"));
+                            } else if member.contributor {
+                                ui.weak(gettext(app.locale, "Contributor"));
+                            }
+                        });
+                    }
+                });
+            }
             let owned = playlist.owned_by(&user_id);
             let saved = app.is_saved(&playlist.uri).unwrap_or(false);
             let needle = page.filter.trim().to_lowercase();
@@ -3309,6 +3331,7 @@ pub fn playlist(app: &mut App, ui: &mut egui::Ui, id: &str) {
                     plays_shown_rows: hides,
                 },
             );
+            super::recommended_songs::show(app, ui, playlist, &page);
         }
         Loadable::Loading | Loadable::NotLoaded => {
             if let Some(playlist) = &preview {

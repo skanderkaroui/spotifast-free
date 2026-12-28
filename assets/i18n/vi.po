@@ -4486,3 +4486,127 @@ msgstr "Podcast và chương trình"
 
 msgid "No new releases from the creators you follow."
 msgstr "Chưa có nội dung mới từ những nhà sáng tạo bạn theo dõi."
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "Xem thông tin ghi công"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "Ghi công"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "Không thể tải thông tin ghi công."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "Không có người đóng góp nào được liệt kê."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "Nguồn"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "Bài hát đề xuất"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "Không thể tải bài hát đề xuất."
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "Không có bài hát đề xuất."
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "Giới thiệu nghệ sĩ"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "Danh sách phát của nghệ sĩ"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "Có sự góp mặt"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "Khám phá qua"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "Đang lưu diễn"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "Sản phẩm"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "Cộng tác viên"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "Chủ sở hữu"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "Người đóng góp"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "Người theo dõi"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "Đang theo dõi"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "Danh sách phát công khai"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "Không có nội dung để hiển thị."
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "Không thể tải hồ sơ."
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "Sách nói"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "Người đọc"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "Tài khoản của bạn không bao gồm sách nói này."
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "Chương"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "Đã khóa"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "Không có chương nào."
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "Tải thêm chương"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "Sách nói tương tự"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "Podcast tương tự"

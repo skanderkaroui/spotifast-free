@@ -4386,3 +4386,127 @@ msgstr "你追蹤的創作者尚未推出新作品。"
 
 msgid "No results"
 msgstr "沒有結果"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "查看製作人員"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "製作人員"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "無法載入製作人員資訊。"
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "未列出貢獻者。"
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "來源"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "推薦歌曲"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "無法載入推薦歌曲。"
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "沒有推薦歌曲。"
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "關於藝人"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "藝人的播放清單"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "收錄此藝人的播放清單"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "在這裡發現"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "巡演中"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "周邊商品"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "協作者"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "擁有者"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "貢獻者"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "追蹤者"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "追蹤中"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "公開播放清單"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "沒有可顯示的內容。"
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "無法載入個人檔案。"
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "有聲書"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "朗讀者"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "你的帳戶不包含這本有聲書。"
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "章節"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "已鎖定"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "未列出章節。"
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "載入更多章節"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "更多類似的有聲書"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "更多類似的 Podcast"

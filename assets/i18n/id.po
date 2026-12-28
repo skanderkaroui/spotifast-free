@@ -4491,3 +4491,127 @@ msgstr "Podcast & Acara"
 
 msgid "No new releases from the creators you follow."
 msgstr "Belum ada rilis baru dari kreator yang Anda ikuti."
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "Lihat kredit"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "Kredit"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "Tidak dapat memuat kredit."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "Tidak ada kontributor yang tercantum."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "Sumber"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "Lagu rekomendasi"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "Tidak dapat memuat lagu rekomendasi."
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "Tidak ada lagu rekomendasi."
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "Tentang artis"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "Playlist artis"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "Menampilkan"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "Ditemukan di"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "Sedang tur"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "Merchandise"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "Kolaborator"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "Pemilik"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "Kontributor"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "Pengikut"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "Mengikuti"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "Playlist publik"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "Tidak ada yang ditampilkan."
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "Profil tidak dapat dimuat."
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "Buku audio"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "Narator"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "Buku audio ini tidak termasuk dalam akun Anda."
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "Bab"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "Terkunci"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "Tidak ada bab yang tercantum."
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "Muat bab lainnya"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "Buku audio serupa"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "Podcast serupa"

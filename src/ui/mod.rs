@@ -3,7 +3,10 @@
 use std::sync::Arc;
 
 pub mod artist;
+mod artist_sections;
+mod book;
 pub mod collection;
+mod credits;
 pub(crate) mod devices;
 mod dialogs;
 mod discovery;
@@ -15,11 +18,14 @@ mod line;
 pub mod login;
 mod lyrics;
 pub mod new_releases;
+mod now_artist;
 pub mod palette;
 pub mod player_bar;
 mod prerelease;
+mod profile;
 pub mod queue;
 pub mod radio;
+mod recommended_songs;
 pub mod search;
 pub mod settings;
 pub mod show;
@@ -421,6 +427,7 @@ fn central(app: &mut App, ui: &mut egui::Ui) {
                                 Page::Album(id) => collection::album(app, ui, &id),
                                 Page::Artist(id) => artist::show(app, ui, &id),
                                 Page::ArtistLikedSongs(id) => artist::liked_songs(app, ui, &id),
+                                Page::Profile(id, tab) => profile::show(app, ui, &id, tab),
                                 Page::Show(id) => show::show(app, ui, &id),
                                 Page::Radio(seed) => radio::radio(app, ui, &seed),
                                 Page::Queue => queue::page(app, ui),

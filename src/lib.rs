@@ -19,6 +19,9 @@ pub mod device_history;
 pub mod discovery;
 pub mod emoji;
 pub mod eq;
+pub mod free_artist;
+pub mod free_books;
+pub mod free_credits;
 #[cfg(free_helper)]
 pub mod free_discovery;
 #[cfg(free_helper)]
@@ -31,8 +34,13 @@ pub mod free_player;
 pub mod free_playlist_edits;
 #[cfg(free_helper)]
 pub mod free_podcasts;
+pub mod free_profiles;
 #[cfg(free_helper)]
 pub mod free_reads;
+#[cfg(free_helper)]
+mod free_recommendations;
+#[cfg(free_helper)]
+mod free_releases;
 pub mod history;
 pub mod http;
 #[cfg(target_os = "linux")]

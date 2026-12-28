@@ -4521,3 +4521,127 @@ msgstr "Inga nya släpp från de kreatörer du följer."
 
 msgid "No results"
 msgstr "Inga resultat"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "Visa medverkande"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "Medverkande"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "Det gick inte att läsa in medverkande."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "Inga medverkande angivna."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "Källor"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "Rekommenderade låtar"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "Det gick inte att läsa in rekommenderade låtar."
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "Inga rekommenderade låtar."
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "Om artisten"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "Artistens spellistor"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "Med den här artisten"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "Upptäckt på"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "På turné"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "Merch"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "Medarbetare"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "Ägare"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "Medverkande"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "Följare"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "Följer"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "Offentliga spellistor"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "Inget att visa."
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "Det gick inte att läsa in profilen."
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "Ljudbok"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "Uppläsare"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "Den här ljudboken ingår inte i ditt konto."
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "Kapitel"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "Låst"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "Inga kapitel angivna."
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "Läs in fler kapitel"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "Liknande ljudböcker"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "Liknande poddar"

@@ -592,6 +592,13 @@
     // profile view reads user-profile-view/v3/profile/<username>; with no
     // playlists, artists or episodes asked it is the name and picture). Read
     // as JSON, as Spotify's desktop client and librespot read it.
+    publicProfile: (q) => {
+      if (typeof q?.user !== 'string' || !USERNAME.test(q.user) || ['.', '..'].includes(q.user)) return null;
+      const base = `https://spclient.wg.spotify.com/user-profile-view/v3/profile/${encodeURIComponent(q.user)}`;
+      if (q.tab === 'profile') return `${base}?playlist_limit=10&artist_limit=10&episode_limit=10&market=from_token`;
+      if (q.tab === 'playlists') return `${base}/playlists?offset=0&limit=200&market=from_token`;
+      return ['followers', 'following'].includes(q.tab) ? `${base}/${q.tab}?market=from_token` : null;
+    },
     profile: (username) => (typeof username === 'string' && USERNAME.test(username)
       ? `https://spclient.wg.spotify.com/user-profile-view/v3/profile/${encodeURIComponent(username)}?playlist_limit=0&artist_limit=0&episode_limit=0`
       : null),
@@ -617,8 +624,12 @@
         const changes = query?.playlistChanges;
         const changesTarget = changes && playlistChangesUrl(changes);
         if (changes && !changesTarget) return post('query', { id, status: 400, body: 'refused: not a playlist change' });
-        const target = getTarget ?? changesTarget ?? (query?.collection ? COLLECTION : PATHFINDER);
-        const body = changes ? changes.body : query?.collection ? { ...query.collection } : query;
+        const extender = query?.playlistExtender;
+        if (extender && (!/^spotify:playlist:[A-Za-z0-9]{22}$/.test(extender.playlistURI) || extender.numResults !== 20 || !Array.isArray(extender.trackSkipIDs) || extender.trackSkipIDs.length > 20 || !extender.trackSkipIDs.every(id => typeof id === 'string' && /^[A-Za-z0-9]{22}$/.test(id)))) {
+          return post('query', { id, status: 400, body: 'refused: invalid playlist recommendations' });
+        }
+        const target = getTarget ?? changesTarget ?? (extender ? 'https://spclient.wg.spotify.com/playlistextender/extendp/' : query?.collection ? COLLECTION : PATHFINDER);
+        const body = changes ? changes.body : extender ? { playlistURI: extender.playlistURI, trackSkipIDs: extender.trackSkipIDs, numResults: 20 } : query?.collection ? { ...query.collection } : query;
         const response = await pageFetch(target, getTarget
           ? { headers: { ...headers(), accept: 'application/json' } }
           : { method: 'POST', headers: { ...headers(), accept: 'application/json' }, body: JSON.stringify(body) });

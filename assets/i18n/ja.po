@@ -4533,3 +4533,127 @@ msgstr "フォロー中のクリエイターの新着作品はありません。
 
 msgid "No results"
 msgstr "検索結果はありません"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "クレジットを表示"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "クレジット"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "クレジットを読み込めませんでした。"
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "参加者の記載はありません。"
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "情報源"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "おすすめの曲"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "おすすめの曲を読み込めませんでした。"
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "おすすめの曲はありません。"
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "アーティストについて"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "アーティストのプレイリスト"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "このアーティストが参加"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "このアーティストに出会えるプレイリスト"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "ツアー情報"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "グッズ"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "コラボレーター"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "オーナー"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "共同編集者"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "フォロワー"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "フォロー中"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "公開プレイリスト"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "表示する内容はありません。"
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "プロフィールを読み込めませんでした。"
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "オーディオブック"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "ナレーター"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "このオーディオブックはお使いのアカウントには含まれていません。"
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "チャプター"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "ロック中"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "チャプターの記載はありません。"
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "さらにチャプターを読み込む"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "似ているオーディオブック"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "似ているポッドキャスト"

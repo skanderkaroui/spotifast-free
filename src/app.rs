@@ -3,6 +3,7 @@
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use egui::Color32;
@@ -958,6 +959,8 @@ pub struct App {
     pub artist_pages: HashMap<String, ArtistPage>,
     /// Never reset on page eviction or account reset, so old replies cannot match.
     artist_top_tracks_generation: u64,
+    pub public_profile: Option<(Page, Loadable<crate::free_profiles::Profile>)>,
+    pub now_artist: Option<(String, Loadable<Arc<Artist>>)>,
     pub show_pages: HashMap<String, ShowPage>,
     /// Radio pages by the seed's URI.
     pub radio_pages: HashMap<String, RadioPage>,
@@ -1855,6 +1858,8 @@ impl App {
             album_pages: HashMap::new(),
             artist_pages: HashMap::new(),
             artist_top_tracks_generation: 0,
+            public_profile: None,
+            now_artist: None,
             show_pages: HashMap::new(),
             radio_pages: HashMap::new(),
             hidden_songs: HashMap::new(),
@@ -4679,6 +4684,7 @@ impl App {
                     self.ensure_loaded(Page::Show(id));
                 }
             }
+            Page::Profile(id, tab) => self.ensure_loaded(Page::Profile(id, tab)),
             Page::Radio(seed) => {
                 let incomplete = self
                     .radio_pages
@@ -4779,6 +4785,8 @@ impl App {
         self.album_unplayable.clear();
         self.play_count_reads.clear();
         self.play_count_generation = self.play_count_generation.wrapping_add(1);
+        self.public_profile = None;
+        self.now_artist = None;
         self.show_pages.clear();
         self.album_types_requested.clear();
         self.audiobook_shows.clear();
@@ -7867,6 +7875,20 @@ impl App {
                     self.request_contains(vec![format!("spotify:show:{id}")]);
                 }
             }
+            Page::Profile(user, tab) => {
+                let key = Page::Profile(user.clone(), tab);
+                if self.free_web_player()
+                    && self.network_reachable
+                    && crate::free_profiles::valid_user(&user)
+                    && self
+                        .public_profile
+                        .as_ref()
+                        .is_none_or(|(page, state)| page != &key || state.needs_load())
+                {
+                    self.public_profile = Some((key, Loadable::Loading));
+                    self.backend.api(ApiRequest::PublicProfile { user, tab });
+                }
+            }
             Page::Radio(seed) => {
                 if self.network_reachable {
                     self.load_radio(&seed);
@@ -8405,6 +8427,17 @@ impl App {
             }
             Page::Show(id) => {
                 if let Some(page) = self.show_pages.get_mut(&id) {
+                    if page.show.get().is_some_and(|s| s.book.is_some()) {
+                        if let Some(offset) = page
+                            .chapters
+                            .next_offset
+                            .filter(|_| page.chapters.can_load_more())
+                        {
+                            page.chapters.loading = true;
+                            self.backend.api(ApiRequest::BookChapters { id, offset });
+                        }
+                        return;
+                    }
                     let list = &mut page.episodes;
                     if let Some(offset) = list.next_offset.filter(|_| list.can_load_more()) {
                         list.loading = true;
@@ -8802,6 +8835,7 @@ impl App {
                 }
                 self.radio_pages.remove(seed);
             }
+            Page::Profile(..) => self.public_profile = None,
             Page::Queue => self.queue = Loadable::NotLoaded,
             _ => {}
         }
@@ -11712,6 +11746,43 @@ impl App {
                     }
                 }
             }
+            ApiResponse::PublicProfile { user, tab, result } => {
+                if let Some((key, state)) = &mut self.public_profile
+                    && *key == Page::Profile(user, tab)
+                {
+                    *state = Loadable::from_result(result);
+                }
+            }
+            ApiResponse::NowArtist { track, result } => {
+                if let Some((uri, state)) = &mut self.now_artist
+                    && *uri == track
+                {
+                    *state = Loadable::from_result(result.map(Arc::new));
+                }
+            }
+            ApiResponse::TrackCredits { uri, result } => {
+                if let Some(Dialog::Credits {
+                    uri: shown,
+                    credits,
+                    ..
+                }) = &mut self.dialog
+                    && *shown == uri
+                {
+                    *credits = Loadable::from_result(result);
+                }
+            }
+            ApiResponse::RecommendedSongs {
+                id,
+                generation,
+                result,
+            } => {
+                if let Some(page) = self.playlist_pages.get_mut(&id)
+                    && page.recommendations_pending == Some(generation)
+                {
+                    page.recommendations_pending = None;
+                    page.recommended.refresh(result);
+                }
+            }
             ApiResponse::RelatedArtists { id, result } => {
                 if let Some(page) = self.artist_pages.get_mut(&id) {
                     page.related = match result {
@@ -11812,6 +11883,7 @@ impl App {
                 self.receive_album_playlist_tracks(request, offset, result);
             }
             ApiResponse::Show { id, result } => {
+                let free = self.free_web_player();
                 if let Ok(show) = &result
                     && let Some(image) = pick_image(&show.images, 64)
                 {
@@ -11834,6 +11906,21 @@ impl App {
                 if let Some(page) = self.show_pages.get_mut(&id) {
                     match result {
                         Ok(mut show) => {
+                            let book = free && show.book.is_some();
+                            if free && page.related.needs_load() {
+                                page.related = Loadable::Loading;
+                                self.backend.api(ApiRequest::RelatedShows {
+                                    id: id.clone(),
+                                    book,
+                                });
+                            }
+                            if book {
+                                page.show = Loadable::Loaded(show);
+                                page.episodes.loading = false;
+                                page.chapters.loading = true;
+                                self.backend.api(ApiRequest::BookChapters { id, offset: 0 });
+                                return;
+                            }
                             if let Some(episodes) = show.episodes.take() {
                                 page.episodes.absorb(0, episodes);
                             }
@@ -11852,6 +11939,21 @@ impl App {
                         Err(error) => {
                             page.show = Loadable::Failed(friendly_api_error(self.locale, &error))
                         }
+                    }
+                }
+            }
+            ApiResponse::RelatedShows { id, result } => {
+                if let Some(page) = self.show_pages.get_mut(&id) {
+                    page.related = Loadable::from_result(result);
+                }
+            }
+            ApiResponse::BookChapters { id, offset, result } => {
+                if let Some(page) = self.show_pages.get_mut(&id)
+                    && page.show.get().is_some_and(|s| s.book.is_some())
+                {
+                    match result {
+                        Ok(rows) => page.chapters.absorb(offset, rows),
+                        Err(e) => page.chapters.fail(friendly_api_error(self.locale, &e)),
                     }
                 }
             }
@@ -12164,6 +12266,9 @@ impl App {
     // ---- navigation ------------------------------------------------------------
 
     pub fn open(&mut self, page: Page) {
+        if matches!(page, Page::Profile(..)) && !self.free_web_player() {
+            return;
+        }
         self.pending_link = None;
         self.linked_song = None;
         self.prerelease_request = None;
@@ -16899,7 +17004,46 @@ impl App {
                     });
                 }
             }
+            Action::RequestRecommendedSongs(id) => {
+                if !self.free_web_player()
+                    || !self
+                        .playlist_pages
+                        .get(&id)
+                        .and_then(|p| p.playlist.get())
+                        .is_some_and(|playlist| self.can_edit_playlist(playlist))
+                {
+                    return;
+                }
+                if let Some(page) = self.playlist_pages.get_mut(&id)
+                    && page.recommendations_pending.is_none()
+                {
+                    let skip = page
+                        .recommended
+                        .get()
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|t| t.id.clone())
+                        .collect();
+                    self.load_generation = self.load_generation.wrapping_add(1);
+                    page.recommendations_pending = Some(self.load_generation);
+                    if page.recommended.get().is_none() {
+                        page.recommended = Loadable::Loading;
+                    }
+                    self.backend.api(ApiRequest::RecommendedSongs {
+                        id,
+                        generation: self.load_generation,
+                        skip,
+                    });
+                }
+            }
             Action::ShowDialog(mut dialog) => {
+                if let Dialog::Credits { uri, .. } = &dialog {
+                    if !self.free_web_player() {
+                        return;
+                    }
+                    self.backend
+                        .api(ApiRequest::TrackCredits { uri: uri.clone() });
+                }
                 if let Dialog::EditPlaylist { id, cover, .. } = &mut dialog
                     && let Some(request) = self.cover_uploads.get(id)
                 {
@@ -17596,6 +17740,18 @@ impl App {
             }
             Action::SetPrereleaseSaved { .. } if !self.capabilities().prerelease => {}
             Action::RequestPlayCounts(uri) => self.request_play_counts(&uri),
+            Action::ReadNowArtist { track, artist } => {
+                if self.free_web_player()
+                    && self.network_reachable
+                    && self
+                        .now_artist
+                        .as_ref()
+                        .is_none_or(|(uri, state)| uri != &track || state.needs_load())
+                {
+                    self.now_artist = Some((track.clone(), Loadable::Loading));
+                    self.backend.api(ApiRequest::NowArtist { track, artist });
+                }
+            }
             Action::SetPrereleaseSaved { uri, saved } => {
                 if self.local_ready {
                     for page in self.album_pages.values_mut() {

@@ -4559,3 +4559,127 @@ msgstr "Er zijn geen nieuwe releases van de makers die je volgt."
 
 msgid "No results"
 msgstr "Geen resultaten"
+
+#: src/ui/widgets.rs:1490
+msgid "View credits"
+msgstr "Credits bekijken"
+
+#: src/ui/credits.rs:12
+msgid "Credits"
+msgstr "Credits"
+
+#: src/ui/credits.rs:23
+msgid "Could not load credits."
+msgstr "De credits konden niet worden geladen."
+
+#: src/ui/credits.rs:31
+msgid "No contributors listed."
+msgstr "Geen bijdragers vermeld."
+
+#: src/ui/credits.rs:54
+msgid "Sources"
+msgstr "Bronnen"
+
+#: src/ui/recommended_songs.rs:16
+msgid "Recommended songs"
+msgstr "Aanbevolen nummers"
+
+#: src/ui/recommended_songs.rs:30
+msgid "Could not load recommended songs."
+msgstr "De aanbevolen nummers konden niet worden geladen."
+
+#: src/ui/recommended_songs.rs:47
+msgid "No recommended songs."
+msgstr "Geen aanbevolen nummers."
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "Over de artiest"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "Playlists van de artiest"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "Met deze artiest"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "Ontdekt op"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "Op tournee"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "Merchandise"
+
+#: src/ui/collection.rs:3228
+msgid "Collaborators"
+msgstr "Medewerkers"
+
+#: src/ui/collection.rs:3238
+msgid "Owner"
+msgstr "Eigenaar"
+
+#: src/ui/collection.rs:3240
+msgid "Contributor"
+msgstr "Medewerker"
+
+#: src/ui/profile.rs:23 src/ui/profile.rs:31
+msgid "Followers"
+msgstr "Volgers"
+
+#: src/ui/profile.rs:25 src/ui/profile.rs:49
+msgid "Following"
+msgstr "Volgend"
+
+#: src/ui/profile.rs:50
+msgid "Public playlists"
+msgstr "Openbare playlists"
+
+#: src/ui/profile.rs:53
+msgid "Nothing to show."
+msgstr "Niets om weer te geven."
+
+#: src/ui/profile.rs:63
+msgid "Could not load profile."
+msgstr "Het profiel kon niet worden geladen."
+
+#: src/ui/show.rs:198
+msgid "Audiobook"
+msgstr "Luisterboek"
+
+#: src/ui/book.rs:13
+msgid "Narrators"
+msgstr "Vertellers"
+
+#: src/ui/book.rs:25
+msgid "This audiobook is not included with your account."
+msgstr "Dit luisterboek is niet inbegrepen bij je account."
+
+#: src/ui/book.rs:35
+msgid "Chapters"
+msgstr "Hoofdstukken"
+
+#: src/ui/book.rs:42
+msgid "Locked"
+msgstr "Vergrendeld"
+
+#: src/ui/book.rs:54
+msgid "No chapters listed."
+msgstr "Geen hoofdstukken vermeld."
+
+#: src/ui/book.rs:58
+msgid "Load more chapters"
+msgstr "Meer hoofdstukken laden"
+
+#: src/ui/book.rs:72
+msgid "More audiobooks like this"
+msgstr "Vergelijkbare luisterboeken"
+
+#: src/ui/book.rs:74
+msgid "More podcasts like this"
+msgstr "Vergelijkbare podcasts"

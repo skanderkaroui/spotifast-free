@@ -67,6 +67,73 @@ fn both(name: &str, check: impl Fn(bool, &mut App)) {
 }
 
 #[test]
+fn now_artist_discards_an_old_track_answer_and_never_runs_on_premium() {
+    both("now-artist", |free, app| {
+        for uri in [SONG, "spotify:track:other"] {
+            assert!(
+                run(
+                    app,
+                    Action::ReadNowArtist {
+                        track: uri.into(),
+                        artist: "artist".into()
+                    }
+                )
+                .is_empty()
+            );
+        }
+        if !free {
+            assert!(app.now_artist.is_none());
+            return;
+        }
+        app.handle_api(ApiResponse::NowArtist {
+            track: SONG.into(),
+            result: Err(crate::api::ApiError::NotSignedIn),
+        });
+        assert!(
+            matches!(&app.now_artist,Some((key,Loadable::Loading)) if key=="spotify:track:other")
+        );
+    });
+}
+
+#[test]
+fn free_credits_belong_to_the_song_whose_menu_was_opened() {
+    both("song-credits", |free, app| {
+        let action = |uri: &str| {
+            Action::ShowDialog(Dialog::Credits {
+                uri: uri.into(),
+                title: "Song".into(),
+                credits: Loadable::Loading,
+            })
+        };
+        assert!(run(app, action(SONG)).is_empty());
+        if !free {
+            assert!(!matches!(app.dialog, Some(Dialog::Credits { .. })));
+            return;
+        }
+        let second = "spotify:track:b";
+        assert!(run(app, action(second)).is_empty());
+        app.handle_api(ApiResponse::TrackCredits {
+            uri: SONG.into(),
+            result: Err(crate::api::ApiError::NotSignedIn),
+        });
+        assert!(
+            matches!(&app.dialog, Some(Dialog::Credits {uri, credits: Loadable::Loading, ..}) if uri == second)
+        );
+        app.handle_api(ApiResponse::TrackCredits {
+            uri: second.into(),
+            result: Err(crate::api::ApiError::NotSignedIn),
+        });
+        assert!(matches!(
+            &app.dialog,
+            Some(Dialog::Credits {
+                credits: Loadable::Failed(_),
+                ..
+            })
+        ));
+    });
+}
+
+#[test]
 fn play_context_from_a_song() {
     both("play-view", |free, app| {
         let sent = run(

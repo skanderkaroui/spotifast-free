@@ -1728,6 +1728,115 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 }));
             }
             "shortcuts" => app.dialog = Some(Dialog::Shortcuts),
+            #[cfg(free_helper)]
+            "shared-members" => {
+                app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+                let body =
+                    serde_json::from_str(include_str!("testdata/free/playlist-members.json"))
+                        .expect("recorded members");
+                if let Some(playlist) = app
+                    .playlist_pages
+                    .get_mut("pl1")
+                    .and_then(|page| page.playlist.get_mut())
+                {
+                    let members = crate::free_reads::playlist(&body).unwrap().web_members;
+                    playlist.owner.id = Some(members[0].username.clone());
+                    playlist.owner.display_name = Some(members[0].name.clone());
+                    playlist.web_members = members;
+                }
+            }
+            #[cfg(free_helper)]
+            "now-artist" => {
+                app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+                app.show_queue_panel = true;
+                if let Some(now) = app.now_playing() {
+                    let body =
+                        serde_json::from_str(include_str!("testdata/free/artist-sections.json"))
+                            .expect("recorded artist");
+                    app.now_artist = Some((
+                        now.uri,
+                        Loadable::Loaded(std::sync::Arc::new(
+                            crate::free_reads::artist_overview(&body).unwrap(),
+                        )),
+                    ));
+                }
+            }
+            #[cfg(free_helper)]
+            "book-page" => {
+                app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+                let v: serde_json::Value =
+                    serde_json::from_str(include_str!("testdata/free/book-page.json"))
+                        .expect("recorded book");
+                let show = crate::free_podcasts::show(&v["header"]).unwrap();
+                let id = show.id.clone();
+                let mut page = ShowPage {
+                    show: Loadable::Loaded(show),
+                    related: Loadable::from_result(crate::free_books::similar(
+                        &v["book_related"],
+                        true,
+                    )),
+                    ..Default::default()
+                };
+                page.chapters
+                    .absorb(0, crate::free_books::chapters(&v["chapters"], 0).unwrap());
+                app.show_pages.insert(id.clone(), page);
+                app.open(Page::Show(id));
+            }
+            #[cfg(free_helper)]
+            "public-profile" => {
+                use crate::free_profiles::{Tab, parse};
+                let body: serde_json::Value =
+                    serde_json::from_str(include_str!("testdata/free/profile-page.json"))
+                        .expect("recorded profile");
+                app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+                let page = Page::Profile("person".into(), Tab::Overview);
+                app.public_profile = Some((
+                    page.clone(),
+                    Loadable::from_result(parse(&body["profile"], "person", Tab::Overview)),
+                ));
+                app.open(page);
+            }
+            #[cfg(free_helper)]
+            "artist-sections" => {
+                app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+                if let Some(page) = app.artist_pages.get_mut("art0") {
+                    let body =
+                        serde_json::from_str(include_str!("testdata/free/artist-sections.json"))
+                            .expect("recorded artist sections");
+                    if let Loadable::Loaded(artist) = &mut page.artist {
+                        artist.web_overview = crate::free_reads::artist_overview(&body)
+                            .unwrap()
+                            .web_overview;
+                    }
+                    page.top_tracks = Loadable::Loaded(Vec::new());
+                    page.related = Loadable::Loaded(Vec::new());
+                    page.albums.clear();
+                }
+            }
+            #[cfg(free_helper)]
+            "recommended-songs" => {
+                app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+                if let Some(page) = app.playlist_pages.get_mut("pl1") {
+                    page.items.items.truncate(1);
+                    page.items.total = Some(1);
+                    page.items.next_offset = None;
+                    let body =
+                        serde_json::from_str(include_str!("testdata/free/recommended-songs.json"))
+                            .expect("recorded recommendations");
+                    page.recommended =
+                        Loadable::from_result(crate::free_recommendations::parse(&body));
+                }
+            }
+            #[cfg(free_helper)]
+            "credits" => {
+                let body = serde_json::from_str(include_str!("testdata/free/track-credits.json"))
+                    .expect("recorded credits");
+                app.dialog = Some(Dialog::Credits {
+                    uri: "spotify:track:track00000000000000001".into(),
+                    title: "Song 1".into(),
+                    credits: Loadable::from_result(crate::free_credits::parse(&body)),
+                });
+            }
             // The Go to palette. `palette=QUERY` opens it with that text
             // already typed, for captures of a filtered list; a capture
             // cannot type into the field by itself.
@@ -3514,6 +3623,79 @@ mod tests {
             assert!(drawn(&tree, label), "{label:?} is still drawn");
         }
         app.backend.shutdown();
+    }
+
+    #[cfg(all(feature = "demo", free_helper))]
+    #[test]
+    fn song_credits_stay_above_the_artist_disclosure() {
+        let (ctx, mut app) = accessible_app("now-artist-credits");
+        apply_flags(&mut app, None, Some("now-artist"));
+        let panel = crate::ui::queue::side_panel;
+        view_frame(&ctx, &mut app, vec![], panel);
+        let painted = view_frame(&ctx, &mut app, vec![], panel);
+        let credits = sidebar_text(&painted, "View credits");
+        let about = sidebar_text(&painted, "About the artist");
+        assert!(credits.bottom() <= about.top());
+
+        let queue = app.queue.get_mut().unwrap();
+        let Some(PlayableItem::Track(song)) = &mut queue.currently_playing else {
+            panic!("expected the demo song");
+        };
+        song.artists.clear();
+        let painted = view_frame(&ctx, &mut app, vec![], panel);
+        assert!(!painted.iter().any(|(text, _)| text == "About the artist"));
+        assert_eq!(
+            painted
+                .iter()
+                .filter(|(text, _)| text == "View credits")
+                .count(),
+            1
+        );
+    }
+
+    #[cfg(all(feature = "demo", free_helper))]
+    #[test]
+    fn long_catalog_names_keep_their_row_and_chapter_details() {
+        use crate::free_books::Chapter;
+        let long = "A very long title ".repeat(16);
+        for (surface, height) in [("public-profile", 30.0), ("book-page", 34.0)] {
+            let (ctx, mut app) = accessible_app(surface);
+            apply_flags(&mut app, None, Some(surface));
+            match app.page().clone() {
+                Page::Profile(..) => {
+                    let (_, Loadable::Loaded(profile)) = app.public_profile.as_mut().unwrap()
+                    else {
+                        panic!("missing demo profile");
+                    };
+                    profile.rows =
+                        vec![(long.clone(), Page::Home), ("Next row".into(), Page::Home)];
+                }
+                Page::Show(id) => {
+                    app.show_pages.get_mut(&id).unwrap().chapters.items =
+                        [long.clone(), "Next row".into()]
+                            .into_iter()
+                            .map(|name| Chapter {
+                                name,
+                                duration_ms: Some(420_000),
+                                payment_required: true,
+                            })
+                            .collect();
+                }
+                _ => panic!("missing {surface}"),
+            }
+            let size = egui::vec2(860.0, 1000.0);
+            view_frame_sized(&ctx, &mut app, vec![], crate::ui::show, size);
+            let painted = view_frame_sized(&ctx, &mut app, vec![], crate::ui::show, size);
+            let first = sidebar_text(&painted, &long);
+            let next = sidebar_text(&painted, "Next row");
+            assert!((next.top() - first.top() - height).abs() < 1.0, "{surface}");
+            if surface == "book-page" {
+                let lock = sidebar_text(&painted, "Locked");
+                let duration = sidebar_text(&painted, "7 min");
+                assert!(first.right() <= lock.left() && lock.right() <= duration.left());
+                assert!(duration.right() <= size.x);
+            }
+        }
     }
 
     #[test]

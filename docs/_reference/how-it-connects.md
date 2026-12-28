@@ -6,6 +6,36 @@ nav_order: 1
 
 ## Independent grants, once each
 
+On Spotify Free, **View credits** in a song’s menu (including the player bar)
+asks the signed-in web player for that song’s contributor roles and credit
+sources. Opening the dialog does not start playback or change the library.
+
+At the bottom of an editable Free playlist, the helper requests recommendations
+from Spotify’s playlist extender. Refresh sends the previous batch’s track IDs
+so Spotify can exclude them. Only an explicit add uses the playlist edit route.
+
+Each Free discography tab reads its own release list. Albums, singles and
+compilations page in Spotify’s order. **Appears On** uses the artist’s separate
+appearances list, which Spotify returns in one response. The artist overview
+also carries the biography, artist playlists, Featuring and Discovered on
+shelves, concert dates and merchandise. Empty sections stay hidden. Concerts
+link to Spotify and merchandise links open its shop, without buying anything.
+
+A Free playlist owner or listed collaborator opens their public profile. The helper
+reads a preview of up to ten public playlists and any public follower counts.
+Opening the public playlist count reads up to 200 playlists, as the web player does. Opening Followers or Following
+reads just that list, not the profiles of everyone in it. No permissions change.
+
+In the Free queue sidebar, **View credits** sits under the current song, above
+**About the artist**. It works even if the song has no artist profile link.
+Expanding **About the artist** reads the lead artist’s biography, monthly
+listeners, tour dates and merchandise. Neither control changes what plays next.
+
+Free audiobook pages request chapter metadata in batches of 50 and show the
+access status Spotify returns. Chapters are read-only, even if the book header
+says it is playable. Related audiobooks and related podcasts use separate
+catalog reads and open the chosen title without starting it.
+
 After sign-in, the one-time player setup leads with [Spotify Soloist](/soloist/)
 on supported platforms. This also appears for existing built-in listeners
 after updating. Its personal key and pairing are separate from the grants

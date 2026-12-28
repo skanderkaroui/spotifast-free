@@ -25,6 +25,36 @@ pub async fn handle(
         async move { free::answer(pending.await) }
     };
     Some(match request {
+        ApiRequest::RecommendedSongs {
+            id,
+            generation,
+            skip,
+        } => ApiResponse::RecommendedSongs {
+            id: id.clone(),
+            generation: *generation,
+            result: read(crate::free_recommendations::query(id, skip))
+                .await
+                .and_then(|v| crate::free_recommendations::parse(&v)),
+        },
+        ApiRequest::PublicProfile { user, tab } => ApiResponse::PublicProfile {
+            user: user.clone(),
+            tab: *tab,
+            result: read(serde_json::json!({"publicProfile":{"user":user,"tab":tab.key()}}))
+                .await
+                .and_then(|v| crate::free_profiles::parse(&v, user, *tab)),
+        },
+        ApiRequest::NowArtist { track, artist } => ApiResponse::NowArtist {
+            track: track.clone(),
+            result: read(free::artist_query(&format!("spotify:artist:{artist}")))
+                .await
+                .and_then(|body| free::artist_overview(&body)),
+        },
+        ApiRequest::TrackCredits { uri } => ApiResponse::TrackCredits {
+            uri: uri.clone(),
+            result: read(crate::free_credits::query(uri))
+                .await
+                .and_then(|body| crate::free_credits::parse(&body)),
+        },
         ApiRequest::RelatedArtists { id } => ApiResponse::RelatedArtists {
             id: id.clone(),
             result: read(free::artist_query(&format!("spotify:artist:{id}")))
