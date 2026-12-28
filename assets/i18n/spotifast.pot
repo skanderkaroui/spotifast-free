@@ -39,7 +39,7 @@ msgstr ""
 #: src/ui/sidebar.rs:355 src/ui/friends.rs:304 src/ui/widgets.rs:1167
 #: src/app.rs:5130 src/app.rs:36214 src/ui/artist.rs:449 src/ui/artist.rs:476
 #: src/ui/artist.rs:604 src/ui/collection.rs:4007 src/ui/home.rs:123
-#: src/ui/keys.rs:437 src/ui/palette.rs:126 src/ui/winamp/playlist.rs:658
+#: src/ui/keys.rs:493 src/ui/palette.rs:126 src/ui/winamp/playlist.rs:658
 msgid "Liked Songs"
 msgstr ""
 
@@ -52,7 +52,7 @@ msgstr ""
 msgid "Recently played"
 msgstr ""
 
-#: src/ui/sidebar.rs:401 src/ui/dialogs.rs:412 src/ui/dialogs.rs:569
+#: src/ui/sidebar.rs:401 src/ui/dialogs.rs:410 src/ui/dialogs.rs:567
 #: src/ui/free_folders.rs:74
 msgid "Name"
 msgstr ""
@@ -79,13 +79,13 @@ msgstr ""
 msgid "Playlist • {owner}"
 msgstr ""
 
-#: src/ui/sidebar.rs:1095 src/i18n.rs:472 src/i18n.rs:475 src/ui/keys.rs:433
+#: src/ui/sidebar.rs:1095 src/i18n.rs:472 src/i18n.rs:475 src/ui/keys.rs:489
 #: src/ui/palette.rs:123 src/ui/topbar.rs:322
 msgid "Home"
 msgstr ""
 
-#: src/ui/sidebar.rs:1106 src/app.rs:11666 src/app.rs:11700 src/ui/keys.rs:412
-#: src/ui/palette.rs:124 src/ui/curation.rs:27
+#: src/ui/sidebar.rs:1106 src/app.rs:11666 src/app.rs:11700 src/ui/keys.rs:328
+#: src/ui/keys.rs:468 src/ui/palette.rs:124 src/ui/curation.rs:27
 msgid "Search"
 msgstr ""
 
@@ -332,7 +332,7 @@ msgstr ""
 msgid "Leave full screen (Esc)"
 msgstr ""
 
-#: src/ui/player_bar.rs:1118 src/ui/lyrics.rs:415 src/ui/keys.rs:363
+#: src/ui/player_bar.rs:1118 src/ui/lyrics.rs:415 src/ui/keys.rs:419
 msgid "Full screen lyrics"
 msgstr ""
 
@@ -564,7 +564,7 @@ msgstr ""
 msgid "Remove from Liked Songs"
 msgstr ""
 
-#: src/ui/widgets.rs:868 src/ui/widgets.rs:1472 src/ui/keys.rs:387
+#: src/ui/widgets.rs:868 src/ui/widgets.rs:1472 src/ui/keys.rs:443
 msgid "Remove from this playlist"
 msgstr ""
 
@@ -572,7 +572,7 @@ msgstr ""
 msgid "Filter playlists"
 msgstr ""
 
-#: src/ui/widgets.rs:1142 src/ui/dialogs.rs:405
+#: src/ui/widgets.rs:1142 src/ui/dialogs.rs:403
 msgid "New playlist"
 msgstr ""
 
@@ -691,7 +691,7 @@ msgstr ""
 msgid "Add to Your Library"
 msgstr ""
 
-#: src/ui/widgets.rs:1746 src/ui/dialogs.rs:504 src/ui/free_folders.rs:24
+#: src/ui/widgets.rs:1746 src/ui/dialogs.rs:502 src/ui/free_folders.rs:24
 msgid "Edit details"
 msgstr ""
 
@@ -1407,7 +1407,7 @@ msgstr ""
 msgid "Authorize"
 msgstr ""
 
-#: src/ui/settings.rs:471 src/ui/keys.rs:469 src/ui/palette.rs:129
+#: src/ui/settings.rs:471 src/ui/keys.rs:525 src/ui/palette.rs:129
 #: src/ui/topbar.rs:605 src/ui/topbar.rs:666
 msgid "Settings"
 msgstr ""
@@ -1926,7 +1926,7 @@ msgstr ""
 msgid "Using the system proxy."
 msgstr ""
 
-#: src/ui/settings.rs:1867 src/ui/keys.rs:447
+#: src/ui/settings.rs:1867 src/ui/keys.rs:503
 msgid "Mini player"
 msgstr ""
 
@@ -2252,7 +2252,7 @@ msgstr ""
 msgid "Check for updates"
 msgstr ""
 
-#: src/ui/settings.rs:2611 src/ui/dialogs.rs:192 src/ui/keys.rs:479
+#: src/ui/settings.rs:2611 src/ui/dialogs.rs:192 src/ui/keys.rs:535
 #: src/ui/topbar.rs:613
 msgid "Keyboard shortcuts"
 msgstr ""
@@ -3111,7 +3111,7 @@ msgid ""
 msgstr ""
 
 #: src/ui/dialogs.rs:79 src/ui/dialogs.rs:128 src/ui/dialogs.rs:186
-#: src/ui/dialogs.rs:466 src/ui/dialogs.rs:640 src/ui/login.rs:264
+#: src/ui/dialogs.rs:464 src/ui/dialogs.rs:638 src/ui/login.rs:264
 #: src/ui/free_folders.rs:132
 msgid "Cancel"
 msgstr ""
@@ -3152,48 +3152,48 @@ msgstr ""
 msgid "Skip duplicates"
 msgstr ""
 
-#: src/ui/dialogs.rs:243
+#: src/ui/dialogs.rs:241
 msgid "This account cannot play music here"
 msgstr ""
 
-#: src/ui/dialogs.rs:252
+#: src/ui/dialogs.rs:250
 msgid ""
 "Playback needs Spotify Premium. Free accounts can browse and search, but "
 "cannot play music through Spotifast."
 msgstr ""
 
-#: src/ui/dialogs.rs:261
+#: src/ui/dialogs.rs:259
 msgid "OK"
 msgstr ""
 
-#: src/ui/dialogs.rs:304
+#: src/ui/dialogs.rs:302
 #, rust-format
 msgid "This song is already in “{playlist}”. Add it again?"
 msgstr ""
 
-#: src/ui/dialogs.rs:311
+#: src/ui/dialogs.rs:309
 #, rust-format
 msgid "This song is already in “{playlist}”. Add them anyway?"
 msgstr ""
 
 #. Translators: {name} is a song name and {playlist} a playlist name.
-#: src/ui/dialogs.rs:316
+#: src/ui/dialogs.rs:314
 #, rust-format
 msgid "“{name}” is already in “{playlist}”. Add it again?"
 msgstr ""
 
-#: src/ui/dialogs.rs:324
+#: src/ui/dialogs.rs:322
 #, rust-format
 msgid "“{name}” is already in “{playlist}”. Add them anyway?"
 msgstr ""
 
-#: src/ui/dialogs.rs:333
+#: src/ui/dialogs.rs:331
 #, rust-format
 msgid "“{first}” and “{second}” are already in “{playlist}”. Add them anyway?"
 msgstr ""
 
 #. Translators: {first} and {second} are song names, {count} is how many more songs are already in the playlist, and {playlist} is a playlist name.
-#: src/ui/dialogs.rs:342
+#: src/ui/dialogs.rs:340
 #, rust-format
 msgid ""
 "“{first}”, “{second}”, and {count} more are already in “{playlist}”. Add "
@@ -3204,67 +3204,67 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/dialogs.rs:391 src/ui/dialogs.rs:488
+#: src/ui/dialogs.rs:389 src/ui/dialogs.rs:486
 msgid "Show on profile"
 msgstr ""
 
-#: src/ui/dialogs.rs:393 src/ui/dialogs.rs:490 src/ui/playlist_access.rs:32
+#: src/ui/dialogs.rs:391 src/ui/dialogs.rs:488 src/ui/playlist_access.rs:32
 msgid "Public playlist"
 msgstr ""
 
-#: src/ui/dialogs.rs:422
+#: src/ui/dialogs.rs:420
 msgid "My playlist"
 msgstr ""
 
 #. Translators: {count} is the number of songs.
-#: src/ui/dialogs.rs:438
+#: src/ui/dialogs.rs:436
 #, rust-format
 msgid "{count} song will be added."
 msgid_plural "{count} songs will be added."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/dialogs.rs:456
+#: src/ui/dialogs.rs:454
 msgid "Create"
 msgstr ""
 
-#: src/ui/dialogs.rs:520
+#: src/ui/dialogs.rs:518
 msgid "Selected playlist cover"
 msgstr ""
 
-#: src/ui/dialogs.rs:527
+#: src/ui/dialogs.rs:525
 msgid "Current playlist cover"
 msgstr ""
 
-#: src/ui/dialogs.rs:536
+#: src/ui/dialogs.rs:534
 msgid "Uploading cover…"
 msgstr ""
 
-#: src/ui/dialogs.rs:538
+#: src/ui/dialogs.rs:536
 msgid "Choosing cover…"
 msgstr ""
 
-#: src/ui/dialogs.rs:544
+#: src/ui/dialogs.rs:542
 msgid "Change cover"
 msgstr ""
 
-#: src/ui/dialogs.rs:553
+#: src/ui/dialogs.rs:551
 msgid "Upload cover"
 msgstr ""
 
-#: src/ui/dialogs.rs:579
+#: src/ui/dialogs.rs:577
 msgid "Playlist name"
 msgstr ""
 
-#: src/ui/dialogs.rs:585
+#: src/ui/dialogs.rs:583
 msgid "Description"
 msgstr ""
 
-#: src/ui/dialogs.rs:600
+#: src/ui/dialogs.rs:598
 msgid "Optional description"
 msgstr ""
 
-#: src/ui/dialogs.rs:630 src/ui/free_folders.rs:75
+#: src/ui/dialogs.rs:628 src/ui/free_folders.rs:75
 msgid "Save"
 msgstr ""
 
@@ -3324,174 +3324,174 @@ msgstr ""
 msgid "Recommended for you"
 msgstr ""
 
-#: src/ui/keys.rs:271 src/ui/keys.rs:367
+#: src/ui/keys.rs:297 src/ui/keys.rs:423
 msgid "Full screen lyrics: MilkDrop behind the words"
 msgstr ""
 
-#: src/ui/keys.rs:272 src/ui/keys.rs:372
+#: src/ui/keys.rs:298 src/ui/keys.rs:428
 msgid "Full screen lyrics: next or previous preset"
 msgstr ""
 
-#: src/ui/keys.rs:339
+#: src/ui/keys.rs:395
 msgctxt "key"
 msgid "Space"
 msgstr ""
 
-#: src/ui/keys.rs:340
+#: src/ui/keys.rs:396
 msgid "Play or pause"
 msgstr ""
 
-#: src/ui/keys.rs:344
+#: src/ui/keys.rs:400
 msgid "Previous or next"
 msgstr ""
 
-#: src/ui/keys.rs:348
+#: src/ui/keys.rs:404
 msgid "Seek 10 seconds"
 msgstr ""
 
-#: src/ui/keys.rs:352
+#: src/ui/keys.rs:408
 msgid "Volume up or down"
 msgstr ""
 
-#: src/ui/keys.rs:354
+#: src/ui/keys.rs:410
 msgid "Mute or unmute"
 msgstr ""
 
-#: src/ui/keys.rs:357
+#: src/ui/keys.rs:413
 msgid "Like or unlike the playing song"
 msgstr ""
 
-#: src/ui/keys.rs:359
+#: src/ui/keys.rs:415
 msgid "Toggle shuffle"
 msgstr ""
 
-#: src/ui/keys.rs:360
+#: src/ui/keys.rs:416
 msgid "Cycle repeat"
 msgstr ""
 
-#: src/ui/keys.rs:361
+#: src/ui/keys.rs:417
 msgid "Show the queue"
 msgstr ""
 
-#: src/ui/keys.rs:362
+#: src/ui/keys.rs:418
 msgid "Show the lyrics"
 msgstr ""
 
-#: src/ui/keys.rs:374
+#: src/ui/keys.rs:430
 msgid "Lyrics: leave full screen"
 msgstr ""
 
-#: src/ui/keys.rs:377
+#: src/ui/keys.rs:433
 msgid "Song list: extend or shrink the selection"
 msgstr ""
 
-#: src/ui/keys.rs:381
+#: src/ui/keys.rs:437
 msgid "Song list: add the selected songs to the queue"
 msgstr ""
 
-#: src/ui/keys.rs:385
+#: src/ui/keys.rs:441
 msgid "Song list: play the selected songs next"
 msgstr ""
 
-#: src/ui/keys.rs:390
+#: src/ui/keys.rs:446
 msgid "Song list: select all"
 msgstr ""
 
-#: src/ui/keys.rs:394
+#: src/ui/keys.rs:450
 msgid "Song list: copy the selected songs' links"
 msgstr ""
 
-#: src/ui/keys.rs:398
+#: src/ui/keys.rs:454
 msgid "Playlist: cut the selected songs"
 msgstr ""
 
-#: src/ui/keys.rs:402
+#: src/ui/keys.rs:458
 msgid "Playlist: add the pasted song links"
 msgstr ""
 
 #. Translators: Keep the key names. Only the word "or" is translated.
-#: src/ui/keys.rs:407
+#: src/ui/keys.rs:463
 msgid "Cmd+F  or  /"
 msgstr ""
 
 #. Translators: Keep the key names. Only the word "or" is translated.
-#: src/ui/keys.rs:410
+#: src/ui/keys.rs:466
 msgid "Ctrl+F  or  /"
 msgstr ""
 
-#: src/ui/keys.rs:416
+#: src/ui/keys.rs:472
 msgid "Show or hide the sidebar"
 msgstr ""
 
 #. Translators: The hint in the text field of the box Ctrl+K opens.
-#: src/ui/keys.rs:420 src/ui/palette.rs:462
+#: src/ui/keys.rs:476 src/ui/palette.rs:462
 msgid "Go to a page, playlist or recent search"
 msgstr ""
 
-#: src/ui/keys.rs:422
+#: src/ui/keys.rs:478
 msgid "Back or forward"
 msgstr ""
 
-#: src/ui/keys.rs:425
+#: src/ui/keys.rs:481
 msgid "Scroll the page"
 msgstr ""
 
-#: src/ui/keys.rs:429
+#: src/ui/keys.rs:485
 msgid "Top or bottom of the page"
 msgstr ""
 
-#: src/ui/keys.rs:441
+#: src/ui/keys.rs:497
 msgid "Go to the playing artist"
 msgstr ""
 
-#: src/ui/keys.rs:445
+#: src/ui/keys.rs:501
 msgid "Go to the playing album"
 msgstr ""
 
-#: src/ui/keys.rs:450
+#: src/ui/keys.rs:506
 msgid "MilkDrop, under the mini player"
 msgstr ""
 
 #. Translators: Keep the key name F. Translate "or" and "double-click".
-#: src/ui/keys.rs:454
+#: src/ui/keys.rs:510
 msgid "F  or  double-click"
 msgstr ""
 
-#: src/ui/keys.rs:455
+#: src/ui/keys.rs:511
 msgid "MilkDrop: fill the screen"
 msgstr ""
 
-#: src/ui/keys.rs:457
+#: src/ui/keys.rs:513
 msgid "MilkDrop: next preset"
 msgstr ""
 
-#: src/ui/keys.rs:460
+#: src/ui/keys.rs:516
 msgid "MilkDrop: previous preset"
 msgstr ""
 
-#: src/ui/keys.rs:462
+#: src/ui/keys.rs:518
 msgid "MilkDrop: keep this preset"
 msgstr ""
 
-#: src/ui/keys.rs:465
+#: src/ui/keys.rs:521
 msgid "MilkDrop: leave full screen, or close"
 msgstr ""
 
 #. Translators: Keep the key names. Only the word "or" is translated.
-#: src/ui/keys.rs:474
+#: src/ui/keys.rs:530
 msgid "Cmd+/ or ?"
 msgstr ""
 
 #. Translators: Keep the key names. Only the word "or" is translated.
-#: src/ui/keys.rs:477
+#: src/ui/keys.rs:533
 msgid "Ctrl+/ or ?"
 msgstr ""
 
-#: src/ui/keys.rs:483
+#: src/ui/keys.rs:539
 msgid "Close the window"
 msgstr ""
 
-#: src/ui/keys.rs:485 src/ui/winamp/mod.rs:909
+#: src/ui/keys.rs:541 src/ui/winamp/mod.rs:909
 msgid "Quit"
 msgstr ""
 

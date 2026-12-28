@@ -220,9 +220,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                                 .show(ui, |ui| {
                                     // MilkDrop reads Spotifast's own audio;
                                     // without it its keys do nothing.
-                                    let visualizers = app.capabilities().visualizers;
-                                    for (keys, description) in
-                                        super::keys::shortcuts_for(locale, visualizers)
+                                    for (keys, description) in super::keys::app_shortcuts(app)
                                     {
                                         cell(ui, &keys, theme::semibold(13.0), palette.text);
                                         cell(

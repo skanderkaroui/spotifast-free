@@ -54,6 +54,15 @@ pub fn handle(app: &mut App, ctx: &egui::Context) {
                 matches!(event, egui::Event::Key { key: Key::Q, pressed: true, modifiers, .. }
                     if modifiers.shift_only())
             });
+        // When Search yields to a field or dialog, Cmd+L must not take its
+        // shifted chord either. Leave the event for the focused widget.
+        let reserved_search = cfg!(target_os = "macos")
+            && app.free_web_player()
+            && (editing_text || app.dialog.is_some())
+            && input.events.iter().any(|event| {
+                matches!(event, egui::Event::Key { key: Key::L, pressed: true, modifiers, .. }
+                    if modifiers.command && modifiers.shift)
+            });
         let mut key = |modifiers: Modifiers, key: Key, action: Action| {
             if input.consume_key(modifiers, key) {
                 actions.push(action);
@@ -62,6 +71,21 @@ pub fn handle(app: &mut App, ctx: &egui::Context) {
         // egui ignores an extra Shift when it matches, so a Shift shortcut
         // is looked for before the plain one it extends: Ctrl+B would
         // otherwise take Ctrl+Shift+B, and Ctrl+Q Ctrl+Shift+Q.
+        #[cfg(target_os = "macos")]
+        if app.free_web_player() && !editing_text && app.dialog.is_none() {
+            for &(letter, _, _, ref page) in WEB_PAGES {
+                key(
+                    Modifiers::ALT | Modifiers::SHIFT,
+                    letter,
+                    Action::Open(page.clone()),
+                );
+            }
+            key(
+                Modifiers::COMMAND | Modifiers::SHIFT,
+                Key::L,
+                Action::FocusSearch,
+            );
+        }
         key(
             Modifiers::COMMAND | Modifiers::SHIFT,
             Key::A,
@@ -83,7 +107,7 @@ pub fn handle(app: &mut App, ctx: &egui::Context) {
             );
         }
         key(Modifiers::COMMAND, Key::F, Action::FocusSearch);
-        if app.dialog.is_none() && app.discovery_page(app.page()).is_some() {
+        if !editing_text && app.dialog.is_none() && app.discovery_page(app.page()).is_some() {
             key(
                 Modifiers::COMMAND,
                 Key::R,
@@ -109,7 +133,9 @@ pub fn handle(app: &mut App, ctx: &egui::Context) {
         } else {
             key(Modifiers::COMMAND, Key::H, Action::Open(Page::Home));
         }
-        key(Modifiers::COMMAND, Key::L, Action::Open(Page::LikedSongs));
+        if !reserved_search {
+            key(Modifiers::COMMAND, Key::L, Action::Open(Page::LikedSongs));
+        }
         // Cmd+M minimises on macOS.
         if cfg!(target_os = "macos") {
             key(
@@ -274,6 +300,36 @@ pub fn shortcuts_for(
         all.retain(|(_, what)| !behind.contains(what));
     }
     all
+}
+
+/// Page shortcuts from the Mac web player for destinations the native client has.
+/// The alternate keys supplement rather than replace the native bindings.
+#[cfg(target_os = "macos")]
+const WEB_PAGES: &[(Key, &str, &str, Page)] = &[
+    (Key::H, "Option+Shift+H", "Home", Page::Home),
+    (Key::S, "Option+Shift+S", "Liked Songs", Page::LikedSongs),
+    (Key::Q, "Option+Shift+Q", "Queue", Page::Queue),
+    (Key::Num2, "Option+Shift+2", "Podcasts", Page::Podcasts),
+    (Key::Num3, "Option+Shift+3", "Artists", Page::Artists),
+    (Key::Num4, "Option+Shift+4", "Albums", Page::Albums),
+    (Key::N, "Option+Shift+N", "What’s New", Page::NewReleases),
+];
+
+pub(super) fn app_shortcuts(app: &App) -> Vec<(Cow<'static, str>, Cow<'static, str>)> {
+    let standard = shortcuts_for(app.locale, app.capabilities().visualizers);
+    #[cfg(target_os = "macos")]
+    if app.free_web_player() {
+        let mut rows = Vec::with_capacity(standard.len() + WEB_PAGES.len() + 1);
+        rows.extend(
+            WEB_PAGES
+                .iter()
+                .map(|(_, chord, title, _)| (Cow::Borrowed(*chord), gettext(app.locale, title))),
+        );
+        rows.push((Cow::Borrowed("Cmd+Shift+L"), gettext(app.locale, "Search")));
+        rows.extend(standard);
+        return rows;
+    }
+    standard
 }
 
 /// The MilkDrop key and the keys of the MilkDrop window that follow it.
@@ -588,6 +644,25 @@ mod tests {
         frame(&mut app, &mut text, vec![]);
         assert!(ctx.memory(|memory| memory.has_focus(field)));
 
+        #[cfg(target_os = "macos")]
+        {
+            let device = app
+                .local_device_id
+                .replace(crate::web_player::DEVICE_ID.into());
+            for &(key, shown, _, _) in WEB_PAGES {
+                let chord = press(key, Modifiers::ALT | Modifiers::SHIFT);
+                assert_eq!(frame(&mut app, &mut text, chord), "[]", "{shown}");
+            }
+            for (key, modifiers) in [
+                (Key::L, command | Modifiers::SHIFT),
+                (Key::R, command),
+                (Key::F5, Modifiers::NONE),
+            ] {
+                assert_eq!(frame(&mut app, &mut text, press(key, modifiers)), "[]");
+            }
+            app.local_device_id = device;
+        }
+
         // Cmd+Left goes to the start of the line; Ctrl+Left back a word.
         let command_left = if cfg!(target_os = "macos") { 0 } else { 10 };
         for (keys, modifiers, lands, what) in [
@@ -853,6 +928,40 @@ mod tests {
             format!("{:?}", app.actions)
         };
 
+        #[cfg(target_os = "macos")]
+        {
+            let chord = Modifiers::ALT | Modifiers::SHIFT;
+            assert_eq!(press(&mut app, Key::H, chord), "[]");
+            let device = app
+                .local_device_id
+                .replace(crate::web_player::DEVICE_ID.into());
+            for &(k, shown, _, ref page) in WEB_PAGES {
+                assert_eq!(
+                    press(&mut app, k, chord),
+                    format!("{:?}", [Action::Open(page.clone())]),
+                    "{shown}"
+                );
+                assert!(app_shortcuts(&app).iter().any(|(key, _)| key == shown));
+            }
+            assert_eq!(
+                press(&mut app, Key::L, command | Modifiers::SHIFT),
+                format!("{:?}", [Action::FocusSearch])
+            );
+            assert_eq!(
+                press(&mut app, Key::L, command),
+                format!("{:?}", [Action::Open(Page::LikedSongs)])
+            );
+            app.dialog = Some(Dialog::Shortcuts);
+            assert_eq!(press(&mut app, Key::L, command | Modifiers::SHIFT), "[]");
+            assert_eq!(press(&mut app, Key::N, chord), "[]");
+            app.dialog = None;
+            app.local_device_id = device;
+            assert!(
+                app_shortcuts(&app)
+                    .iter()
+                    .all(|(key, _)| !key.starts_with("Option+Shift+"))
+            );
+        }
         let shift = command | Modifiers::SHIFT;
         // macOS shows the queue on Cmd+U; Cmd+Shift+Q is Log Out.
         if !cfg!(target_os = "macos") {
