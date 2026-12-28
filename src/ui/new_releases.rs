@@ -14,6 +14,14 @@ use super::collection::{Table, remember_table_items, songs_and_duration, table, 
 use super::widgets;
 
 pub fn page(app: &mut App, ui: &mut egui::Ui) {
+    if app.free_web_player() {
+        super::discovery::show(
+            app,
+            ui,
+            crate::discovery::View::Feed(crate::discovery::FeedFilter::All),
+        );
+        return;
+    }
     let palette = app.palette;
     let locale = app.locale;
     if app.home.new_release_tracks.get().is_none() && !app.home.new_release_tracks.is_loading() {

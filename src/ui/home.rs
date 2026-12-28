@@ -15,6 +15,12 @@ use super::widgets::{self, TrackRow};
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
     if app.free_web_player() {
         if ui
+            .button(gettext(app.locale, "What’s New").as_ref())
+            .clicked()
+        {
+            app.actions.push(Action::Open(Page::NewReleases));
+        }
+        if ui
             .button(gettext(app.locale, "Listening history").as_ref())
             .clicked()
         {

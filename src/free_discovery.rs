@@ -193,6 +193,19 @@ fn query(view: &View, offset: u32) -> Option<Value> {
             "94be830be40f0f3759ef83a4ea6e4dd1bef1f6108f7502c11ee1fa7fb1bb1658",
             json!({"uris":["spotify:list:recents:page"],"limit":100,"offset":offset}),
         ),
+        View::Feed(filter) => {
+            use crate::discovery::FeedFilter::*;
+            let kinds: &[&str] = match filter {
+                All => &[],
+                Music => &["ALBUM"],
+                Episodes => &["EPISODE"],
+            };
+            persisted(
+                "queryWhatsNewFeed",
+                "d889c8c936ab192af8ced595427f5ba2acdf63478fdc0a181c8d477f8322630e",
+                json!({"offset":offset,"limit":50,"onlyUnPlayedItems":false,"includedContentTypes":kinds,"includeEpisodeContentRatingsV2":true}),
+            )
+        }
         View::Browse => persisted(
             "browseAll",
             "dbd8b55e09a58afc52eab438bc228ba28fd72ac2f2148c6c26354980e4579001",
@@ -358,6 +371,18 @@ fn parse(view: &View, b: &Value, offset: u32) -> Result<Sheet, ApiError> {
                 }
             }
             sheet.next = next_page(block, offset);
+        }
+        View::Feed(_) => {
+            let feed = &b["data"]["whatsNewFeedItems"];
+            for row in list(feed, "/items")? {
+                let d = &row["content"]["data"];
+                if matches!(d["__typename"].as_str(), Some("Episode" | "Album"))
+                    && let Some(c) = card(d)
+                {
+                    section.cards.push(c)
+                }
+            }
+            sheet.next = next_page(feed, offset);
         }
         View::Search(_, Kind::All) => {
             sheet.chips.push(Kind::All);
@@ -636,6 +661,47 @@ mod timeline_tests {
                 .unwrap()
                 .sections
                 .is_empty()
+        );
+    }
+}
+#[cfg(test)]
+mod feed_tests {
+    use super::*;
+    use crate::discovery::FeedFilter;
+    #[test]
+    fn feed_filters_match_the_browsed_reads_and_empty_is_not_failure() {
+        for (f, types) in [
+            (FeedFilter::All, json!([])),
+            (FeedFilter::Music, json!(["ALBUM"])),
+            (FeedFilter::Episodes, json!(["EPISODE"])),
+        ] {
+            let v = View::Feed(f);
+            assert_eq!(
+                query(&v, 50).unwrap()["variables"],
+                json!({"offset":50,"limit":50,"onlyUnPlayedItems":false,"includedContentTypes":types,"includeEpisodeContentRatingsV2":true})
+            );
+            let b =
+                serde_json::from_str(include_str!("testdata/free/discovery-feed.json")).unwrap();
+            assert!(parse(&v, &b, 0).unwrap().sections.is_empty());
+            assert!(parse(&v, &json!({"errors":[{}]}), 0).is_err());
+        }
+    }
+    #[test]
+    fn album_and_episode_union_example_preserves_server_order() {
+        let search: Value =
+            serde_json::from_str(include_str!("testdata/free/discovery-search.json")).unwrap();
+        let e = &search["searchFullEpisodes"]["data"]["searchV2"]["episodes"]["items"][0];
+        let a = &search["searchAlbums"]["data"]["searchV2"]["albumsV2"]["items"][0];
+        let b = json!({"data":{"whatsNewFeedItems":{"pagingInfo":{"nextOffset":50},"items":[{"content":e},{"content":a}]}}});
+        let s = parse(&View::Feed(FeedFilter::All), &b, 0).unwrap();
+        assert_eq!(s.next, Some(50));
+        assert_eq!(
+            s.sections[0]
+                .cards
+                .iter()
+                .map(|c| c.kind.as_str())
+                .collect::<Vec<_>>(),
+            ["Episode", "Album"]
         );
     }
 }

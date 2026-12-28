@@ -4477,3 +4477,15 @@ msgstr "Duyệt xem tất cả"
 
 msgid "Listening history"
 msgstr "Lịch sử nghe"
+
+msgid "What’s New"
+msgstr "Nội dung mới"
+
+msgid "Music"
+msgstr "Nhạc"
+
+msgid "Podcast & Shows"
+msgstr "Podcast và chương trình"
+
+msgid "No new releases from the creators you follow."
+msgstr "Chưa có nội dung mới từ những nhà sáng tạo bạn theo dõi."

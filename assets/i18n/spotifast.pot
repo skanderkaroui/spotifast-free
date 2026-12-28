@@ -4307,3 +4307,15 @@ msgstr ""
 
 msgid "Listening history"
 msgstr ""
+
+msgid "What’s New"
+msgstr ""
+
+msgid "Music"
+msgstr ""
+
+msgid "Podcast & Shows"
+msgstr ""
+
+msgid "No new releases from the creators you follow."
+msgstr ""

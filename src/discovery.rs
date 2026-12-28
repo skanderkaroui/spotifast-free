@@ -37,8 +37,15 @@ impl Kind {
         }
     }
 }
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
+pub enum FeedFilter {
+    All,
+    Music,
+    Episodes,
+}
 #[derive(Clone, Debug, Eq, Hash, PartialEq, Serialize, Deserialize)]
 pub enum View {
+    Feed(FeedFilter),
     Search(String, Kind),
     Browse,
     RecentSearches,

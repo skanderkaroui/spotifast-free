@@ -4482,3 +4482,15 @@ msgstr "Jelajahi semua"
 
 msgid "Listening history"
 msgstr "Riwayat mendengarkan"
+
+msgid "What’s New"
+msgstr "Yang Baru"
+
+msgid "Music"
+msgstr "Musik"
+
+msgid "Podcast & Shows"
+msgstr "Podcast & Acara"
+
+msgid "No new releases from the creators you follow."
+msgstr "Belum ada rilis baru dari kreator yang Anda ikuti."

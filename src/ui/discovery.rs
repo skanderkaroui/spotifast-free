@@ -86,6 +86,25 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
         theme::section_title(ui, &palette, &gettext(locale, "You're offline"));
         return;
     }
+    if let View::Feed(active) = &view {
+        use crate::discovery::FeedFilter::*;
+        theme::section_title(ui, &palette, &gettext(locale, "What’s New"));
+        let all = crate::i18n::pgettext(locale, "filter", "All");
+        let music = gettext(locale, "Music");
+        let spoken = gettext(locale, "Podcast & Shows");
+        if let Some(f) = widgets::chips(
+            ui,
+            &palette,
+            &[
+                (All, all.as_ref()),
+                (Music, music.as_ref()),
+                (Episodes, spoken.as_ref()),
+            ],
+            *active,
+        ) {
+            app.actions.push(open(View::Feed(f)));
+        }
+    }
     if matches!(view, View::Timeline) {
         theme::section_title(ui, &palette, &gettext(locale, "Listening history"));
     }
@@ -189,6 +208,25 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
                     }
                 });
             }
+            if let View::Feed(active) = &view {
+                use crate::discovery::FeedFilter::*;
+                theme::section_title(ui, &palette, &gettext(locale, "What’s New"));
+                let all = crate::i18n::pgettext(locale, "filter", "All");
+                let music = gettext(locale, "Music");
+                let spoken = gettext(locale, "Podcast & Shows");
+                if let Some(f) = widgets::chips(
+                    ui,
+                    &palette,
+                    &[
+                        (All, all.as_ref()),
+                        (Music, music.as_ref()),
+                        (Episodes, spoken.as_ref()),
+                    ],
+                    *active,
+                ) {
+                    app.actions.push(open(View::Feed(f)));
+                }
+            }
             if matches!(view, View::Timeline) {
                 for (index, c) in section.cards.iter().enumerate() {
                     ui.push_id((&section.title, index), |ui| {
@@ -211,7 +249,15 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
             });
         }
         if sheet.sections.iter().all(|s| s.cards.is_empty()) {
-            theme::section_title(ui, &palette, &gettext(locale, "No results"));
+            theme::section_title(
+                ui,
+                &palette,
+                &if matches!(view, View::Feed(_)) {
+                    gettext(locale, "No new releases from the creators you follow.")
+                } else {
+                    gettext(locale, "No results")
+                },
+            );
         }
         if let Some(offset) = sheet.next
             && app.discovery.pending.is_none()
