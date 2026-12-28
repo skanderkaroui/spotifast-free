@@ -4523,3 +4523,27 @@ msgstr "Tidak dapat memuat lagu rekomendasi."
 #: src/ui/recommended_songs.rs:47
 msgid "No recommended songs."
 msgstr "Tidak ada lagu rekomendasi."
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "Tentang artis"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "Playlist artis"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "Menampilkan"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "Ditemukan di"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "Sedang tur"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "Merchandise"

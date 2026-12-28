@@ -4518,3 +4518,27 @@ msgstr "Không thể tải bài hát đề xuất."
 #: src/ui/recommended_songs.rs:47
 msgid "No recommended songs."
 msgstr "Không có bài hát đề xuất."
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "Giới thiệu nghệ sĩ"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "Danh sách phát của nghệ sĩ"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "Có sự góp mặt"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "Khám phá qua"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "Đang lưu diễn"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "Sản phẩm"

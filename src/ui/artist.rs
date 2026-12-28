@@ -286,6 +286,12 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, id: &str) {
             }
             ui.add_space(20.0);
 
+            if app.free_web_player()
+                && let Some(overview) = &artist.web_overview
+            {
+                super::artist_sections::show(app, ui, overview);
+            }
+
             // Related.
             if let Loadable::Loaded(related) = &page.related
                 && !related.is_empty()

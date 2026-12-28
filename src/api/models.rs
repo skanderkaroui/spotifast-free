@@ -210,6 +210,9 @@ pub struct ArtistRef {
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 pub struct Artist {
+    /// Extra sections from the Free artist page, never persisted or fetched on Premium.
+    #[serde(skip)]
+    pub web_overview: Option<Box<crate::free_artist::Overview>>,
     #[serde(default)]
     #[serde(deserialize_with = "null_default")]
     pub id: String,

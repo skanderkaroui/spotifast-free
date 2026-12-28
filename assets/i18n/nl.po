@@ -4591,3 +4591,27 @@ msgstr "De aanbevolen nummers konden niet worden geladen."
 #: src/ui/recommended_songs.rs:47
 msgid "No recommended songs."
 msgstr "Geen aanbevolen nummers."
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "Over de artiest"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "Playlists van de artiest"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "Met deze artiest"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "Ontdekt op"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "Op tournee"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "Merchandise"

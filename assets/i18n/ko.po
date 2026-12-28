@@ -4507,3 +4507,27 @@ msgstr "추천곡을 불러올 수 없습니다."
 #: src/ui/recommended_songs.rs:47
 msgid "No recommended songs."
 msgstr "추천곡이 없습니다."
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "아티스트 소개"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "아티스트 플레이리스트"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "이 아티스트가 참여한 플레이리스트"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "이 아티스트를 발견한 플레이리스트"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "투어 일정"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "굿즈"

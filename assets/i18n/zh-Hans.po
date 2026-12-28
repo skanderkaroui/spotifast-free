@@ -4412,3 +4412,27 @@ msgstr "无法加载推荐歌曲。"
 #: src/ui/recommended_songs.rs:47
 msgid "No recommended songs."
 msgstr "没有推荐歌曲。"
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "关于艺人"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "艺人的歌单"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "收录此艺人的歌单"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "从这里发现"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "巡演中"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "周边商品"

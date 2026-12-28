@@ -16,7 +16,10 @@ so Spotify can exclude them. Only an explicit add uses the playlist edit route.
 
 Each Free discography tab reads its own release list. Albums, singles and
 compilations page in Spotify’s order. **Appears On** uses the artist’s separate
-appearances list, which Spotify returns in one response.
+appearances list, which Spotify returns in one response. The artist overview
+also carries the biography, artist playlists, Featuring and Discovered on
+shelves, concert dates and merchandise. Empty sections stay hidden. Concerts
+link to Spotify and merchandise links open its shop, without buying anything.
 
 After sign-in, the one-time player setup leads with [Spotify Soloist](/soloist/)
 on supported platforms. This also appears for existing built-in listeners

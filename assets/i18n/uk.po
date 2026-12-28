@@ -4619,3 +4619,27 @@ msgstr "Не вдалося завантажити рекомендовані т
 #: src/ui/recommended_songs.rs:47
 msgid "No recommended songs."
 msgstr "Немає рекомендованих треків."
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "Про виконавця"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "Плейлісти виконавця"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "За участю виконавця"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "Де слухають"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "На гастролях"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "Мерч"

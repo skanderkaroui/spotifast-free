@@ -4610,3 +4610,27 @@ msgstr "Nie udało się wczytać polecanych utworów."
 #: src/ui/recommended_songs.rs:47
 msgid "No recommended songs."
 msgstr "Brak polecanych utworów."
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "O wykonawcy"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "Playlisty wykonawcy"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "Z udziałem wykonawcy"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "Odkryto na"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "W trasie"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "Gadżety"

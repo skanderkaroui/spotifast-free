@@ -1729,6 +1729,23 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
             }
             "shortcuts" => app.dialog = Some(Dialog::Shortcuts),
             #[cfg(free_helper)]
+            "artist-sections" => {
+                app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+                if let Some(page) = app.artist_pages.get_mut("art0") {
+                    let body =
+                        serde_json::from_str(include_str!("testdata/free/artist-sections.json"))
+                            .expect("recorded artist sections");
+                    if let Loadable::Loaded(artist) = &mut page.artist {
+                        artist.web_overview = crate::free_reads::artist_overview(&body)
+                            .unwrap()
+                            .web_overview;
+                    }
+                    page.top_tracks = Loadable::Loaded(Vec::new());
+                    page.related = Loadable::Loaded(Vec::new());
+                    page.albums.clear();
+                }
+            }
+            #[cfg(free_helper)]
             "recommended-songs" => {
                 app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
                 if let Some(page) = app.playlist_pages.get_mut("pl1") {

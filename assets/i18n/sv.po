@@ -4553,3 +4553,27 @@ msgstr "Det gick inte att läsa in rekommenderade låtar."
 #: src/ui/recommended_songs.rs:47
 msgid "No recommended songs."
 msgstr "Inga rekommenderade låtar."
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "Om artisten"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "Artistens spellistor"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "Med den här artisten"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "Upptäckt på"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "På turné"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "Merch"

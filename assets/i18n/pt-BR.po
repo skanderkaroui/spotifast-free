@@ -4579,3 +4579,27 @@ msgstr "Não foi possível carregar as músicas recomendadas."
 #: src/ui/recommended_songs.rs:47
 msgid "No recommended songs."
 msgstr "Nenhuma música recomendada."
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "Sobre o artista"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "Playlists do artista"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "Com este artista"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "Descoberto em"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "Em turnê"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "Produtos do artista"

@@ -4595,3 +4595,27 @@ msgstr "Impossibile caricare i brani consigliati."
 #: src/ui/recommended_songs.rs:47
 msgid "No recommended songs."
 msgstr "Nessun brano consigliato."
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "Informazioni sull’artista"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "Playlist dell’artista"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "Con questo artista"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "Scoperto su"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "In tournée"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "Merchandising"

@@ -1,0 +1,74 @@
+{
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "data": {
+  "artistUnion": {
+   "uri": "spotify:artist:artist0000000000000001",
+   "profile": {
+    "name": "Artist 1",
+    "biography": {
+     "text": "<b>A short biography.</b>"
+    },
+    "playlistsV2": {
+     "items": [
+      {
+       "data": {
+        "uri": "spotify:playlist:playlist00000000000001",
+        "name": "Playlist 1",
+        "__typename": "Playlist"
+       }
+      }
+     ]
+    }
+   },
+   "relatedContent": {
+    "featuringV2": {
+     "items": [
+      {
+       "data": {
+        "uri": "spotify:playlist:playlist00000000000002",
+        "name": "Playlist 2",
+        "__typename": "Playlist"
+       }
+      }
+     ]
+    },
+    "discoveredOnV2": {
+     "items": [
+      {
+       "data": {
+        "uri": "spotify:playlist:playlist00000000000002",
+        "name": "Playlist 3",
+        "__typename": "Playlist"
+       }
+      }
+     ]
+    }
+   },
+   "goods": {
+    "concerts": {
+     "items": [
+      {
+       "data": {
+        "__typename": "ConcertV2",
+        "startDateIsoString": "2030-01-02T20:00:00",
+        "location": {
+         "city": "City 1",
+         "name": "Venue 1"
+        },
+        "uri": "spotify:concert:concert000000000000001"
+       }
+      }
+     ]
+    },
+    "merch": {
+     "items": [
+      {
+       "nameV2": "Item 1",
+       "url": "https://shop.spotify.com/en/artist/test/item/product-one"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -174,8 +174,8 @@ pub fn saved_albums_query(offset: u32, limit: u32) -> Value {
 pub fn artist_query(uri: &str) -> Value {
     persisted(
         "queryArtistOverview",
-        "9f8134ef565e78621f1e1793555bd6633c5ac144ae0f89604ed3ae3f80b3c8e6",
-        json!({"uri": uri, "locale": "", "preReleaseV2": false}),
+        "eafb1620d783ece118e72fbfede2b0064483e029d3c1aafafa1c2de0e25a89e7",
+        json!({"uri": uri, "locale": "", "preReleaseV2": true, "includeMusicVideoPreviews":false}),
     )
 }
 
@@ -317,6 +317,11 @@ pub fn artist_overview(body: &Value) -> Result<Artist, ApiError> {
         .and_then(|data| data.pointer("/stats/followers"))
         .and_then(Value::as_u64)
         .map(|total| crate::api::models::Followers { total });
+    if let Some(data) =
+        data.filter(|d| d.get("goods").is_some() || d.pointer("/profile/biography").is_some())
+    {
+        artist.web_overview = Some(Box::new(crate::free_artist::overview(data)));
+    }
     Ok(artist)
 }
 
@@ -699,7 +704,7 @@ pub(crate) fn track(data: &Value, album: Option<&Album>) -> Option<Track> {
 }
 
 /// A playlist's header, from a library row or the playlist's own answer.
-fn playlist_header(data: &Value) -> Option<Playlist> {
+pub(crate) fn playlist_header(data: &Value) -> Option<Playlist> {
     let uri = str_at(data, "/uri")?;
     let owner = data.pointer("/ownerV2/data");
     Some(Playlist {

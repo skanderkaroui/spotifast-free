@@ -4565,3 +4565,27 @@ msgstr "おすすめの曲を読み込めませんでした。"
 #: src/ui/recommended_songs.rs:47
 msgid "No recommended songs."
 msgstr "おすすめの曲はありません。"
+
+#: src/ui/artist_sections.rs:12
+msgid "About the artist"
+msgstr "アーティストについて"
+
+#: src/ui/artist_sections.rs:19
+msgid "Artist playlists"
+msgstr "アーティストのプレイリスト"
+
+#: src/ui/artist_sections.rs:24
+msgid "Featuring"
+msgstr "このアーティストが参加"
+
+#: src/ui/artist_sections.rs:29
+msgid "Discovered on"
+msgstr "このアーティストに出会えるプレイリスト"
+
+#: src/ui/artist_sections.rs:41
+msgid "On tour"
+msgstr "ツアー情報"
+
+#: src/ui/artist_sections.rs:42
+msgid "Merch"
+msgstr "グッズ"
