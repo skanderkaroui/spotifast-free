@@ -143,7 +143,7 @@
   // ---- Spotify Connect, from inside the page ------------------------------
 
   const pageFetch = window.fetch?.bind(window);
-  const connect = { auth: null, device: null, prefix: null, host: null, license: '' };
+  const connect = { auth: null, device: null, target: null, prefix: null, host: null, license: '' };
   // The page's own requests to Spotify's API host carry its sign-in, and
   // its device registration names this player's Connect device id: the
   // web player makes a new random id each load (REA: randomizeId:!0) and
@@ -262,7 +262,7 @@
   const base = () => `https://${connect.host}/connect-state/v1`;
   // Where this account plays: this page's own device, or the one the user
   // moved playback to. Every command goes there, as the web player's do.
-  const playsOn = () => connect.target ?? connect.device;
+  const playsOn = () => connect.target?.id ?? connect.device;
   const commandId = () => (crypto.randomUUID?.() ?? `${Date.now()}${Math.random()}`).replace(/[^a-f0-9]/gi, '').slice(0, 32);
 
   // One Connect player command to the chosen device. A rejected token
@@ -393,13 +393,17 @@
     connect.license = cluster.devices?.[connect.device]?.license ?? connect.license;
     // Playback left the device the user moved it to: back to this page, or
     // on to one they chose elsewhere, which is not followed.
-    if (connect.target && cluster.active_device_id !== connect.target) {
+    if (connect.target && cluster.active_device_id !== connect.target.id) {
       connect.target = null;
       lastState = '';
       if (cluster.active_device_id !== connect.device) return post('state', { paused: true, on: null });
     }
     const player = cluster.player_state;
     if (!player || cluster.active_device_id !== playsOn()) return;
+    // A poll can report playback without listing the active computer. Keep
+    // its last known label, but always use the fresh player restrictions.
+    const remote = connect.target && cluster.devices?.[connect.target.id];
+    if (remote?.device_id === cluster.active_device_id) connect.target = deviceRow(cluster, remote);
     const options = player.options ?? {};
     const meta = player.track?.metadata ?? {};
     // Artists come as artist_name, artist_name:1, ... with matching uris.
@@ -435,7 +439,7 @@
         .slice(0, 50)
         .map((track) => track.uri),
       // The other device that plays, if the user moved playback there.
-      on: connect.target ? deviceRow(cluster, cluster.devices[connect.target]) : null,
+      on: connect.target,
     };
     const key = JSON.stringify(state);
     if (key !== lastState) {
@@ -571,7 +575,7 @@
         if (!moved) throw Object.assign(new Error('not taken'), { notTaken: true, status: 504 });
       }
       appliedRead = ++nextRead;
-      connect.target = wanted === connect.device ? null : wanted;
+      connect.target = wanted === connect.device ? null : { ...deviceRow(cluster, device), active: true };
       lastState = '';
       return 200;
     },

@@ -269,6 +269,20 @@ assert.equal(take('state').at(-1).on.name, 'Laptop');
 releasePoll(devicesListed);
 await settled();
 assert.equal(take('state').at(-1).on?.id, laptop, 'a late local poll cannot undo the handoff');
+const remote = cluster;
+cluster = {
+  ...remote,
+  devices: {},
+  player_state: { ...remote.player_state, is_paused: true, restrictions: { disallow_seeking_reasons: ['blocked'] } },
+};
+pollState();
+await settled();
+const partial = take('state').at(-1);
+assert.equal(partial.paused, true, 'a missing device list must not swallow player updates');
+assert.equal(partial.restrictions.seek, true);
+assert.equal(partial.on.name, 'Laptop');
+assert.equal(partial.on.active, true);
+cluster = remote;
 sent.length = 0;
 await context.window.__spotifastConnect('next');
 await settled();
