@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Spotifast\n"
 "Report-Msgid-Bugs-To: https://github.com/crmne/spotifast/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-28 10:15+0100\n"
+"POT-Creation-Date: 2026-12-28 10:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -47,8 +47,8 @@ msgstr ""
 msgid "Library order"
 msgstr ""
 
-#: src/ui/sidebar.rs:391 src/ui/home.rs:547 src/ui/home.rs:558
-#: src/ui/home.rs:586
+#: src/ui/sidebar.rs:391 src/ui/home.rs:592 src/ui/home.rs:603
+#: src/ui/home.rs:631
 msgid "Recently played"
 msgstr ""
 
@@ -147,7 +147,7 @@ msgid "Search in Your Library"
 msgstr ""
 
 #: src/ui/sidebar.rs:1333 src/ui/widgets.rs:1568 src/app.rs:5176
-#: src/ui/artist.rs:293 src/ui/artist.rs:781 src/ui/home.rs:835
+#: src/ui/artist.rs:293 src/ui/artist.rs:781 src/ui/home.rs:880
 #: src/ui/library.rs:113 src/ui/search.rs:185 src/ui/search.rs:516
 #: src/ui/winamp/playlist.rs:759
 msgid "Artist"
@@ -447,12 +447,13 @@ msgstr ""
 msgid "Next up"
 msgstr ""
 
-#: src/ui/queue.rs:623 src/ui/home.rs:24 src/ui/discovery.rs:146
+#: src/ui/queue.rs:623 src/ui/home.rs:24 src/ui/discovery.rs:175
+#: src/ui/discovery.rs:294
 msgid "Listening history"
 msgstr ""
 
 #: src/ui/queue.rs:655 src/ui/queue.rs:688 src/ui/widgets.rs:3684
-#: src/ui/collection.rs:2593 src/ui/prerelease.rs:304 src/ui/discovery.rs:181
+#: src/ui/collection.rs:2593 src/ui/prerelease.rs:304 src/ui/discovery.rs:210
 msgid "Retry"
 msgstr ""
 
@@ -464,7 +465,7 @@ msgstr ""
 msgid "Played songs appear here."
 msgstr ""
 
-#: src/ui/queue.rs:750 src/ui/artist.rs:252 src/ui/discovery.rs:301
+#: src/ui/queue.rs:750 src/ui/artist.rs:252 src/ui/discovery.rs:350
 msgid "Load more"
 msgstr ""
 
@@ -484,7 +485,7 @@ msgstr ""
 #: src/ui/collection.rs:3622 src/ui/collection.rs:3648
 #: src/ui/collection.rs:3951 src/ui/home.rs:43 src/ui/library.rs:275
 #: src/ui/search.rs:112 src/ui/show.rs:66 src/ui/show.rs:112 src/ui/show.rs:142
-#: src/ui/discovery.rs:123
+#: src/ui/discovery.rs:152
 msgid "You're offline"
 msgstr ""
 
@@ -615,7 +616,7 @@ msgid "Go to podcast"
 msgstr ""
 
 #: src/ui/widgets.rs:1548 src/ui/widgets.rs:1742 src/ui/prerelease.rs:288
-#: src/ui/discovery.rs:110 src/ui/discovery.rs:262
+#: src/ui/discovery.rs:139
 msgid "Copy link"
 msgstr ""
 
@@ -2689,7 +2690,7 @@ msgid "Calculated from several years of listening history."
 msgstr ""
 
 #: src/model.rs:924 src/model.rs:1097 src/discovery.rs:25
-#: src/ui/discovery.rs:129 src/ui/discovery.rs:196
+#: src/ui/discovery.rs:158 src/ui/discovery.rs:225
 msgctxt "filter"
 msgid "All"
 msgstr ""
@@ -2929,7 +2930,7 @@ msgstr ""
 msgid "Disc {number}"
 msgstr ""
 
-#: src/ui/collection.rs:3057 src/ui/home.rs:949
+#: src/ui/collection.rs:3057 src/ui/home.rs:994
 msgid "Your top songs"
 msgstr ""
 
@@ -3209,59 +3210,59 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: src/ui/home.rs:18 src/ui/discovery.rs:128
+#: src/ui/home.rs:18 src/ui/discovery.rs:157
 msgid "What’s New"
 msgstr ""
 
-#: src/ui/home.rs:366
+#: src/ui/home.rs:411
 msgid "Made for you"
 msgstr ""
 
-#: src/ui/home.rs:396
+#: src/ui/home.rs:441
 msgid "Your top mixes"
 msgstr ""
 
-#: src/ui/home.rs:418 src/ui/new_releases.rs:33
+#: src/ui/home.rs:463 src/ui/new_releases.rs:33
 msgid "New releases"
 msgstr ""
 
 #. Translators: {owner} is the name of the playlist's owner.
-#: src/ui/home.rs:494 src/ui/search.rs:655
+#: src/ui/home.rs:539 src/ui/search.rs:655
 #, rust-format
 msgid "By {owner}"
 msgstr ""
 
-#: src/ui/home.rs:723
+#: src/ui/home.rs:768
 msgid "Your podcasts"
 msgstr ""
 
 #. Translators: {show} is the podcast's name.
-#: src/ui/home.rs:731
+#: src/ui/home.rs:776
 #, rust-format
 msgid "Subscribers only • {show}"
 msgstr ""
 
 #. Translators: {time} is the time left in an episode, such as 12 min; {show} is the podcast's name.
-#: src/ui/home.rs:736
+#: src/ui/home.rs:781
 #, rust-format
 msgid "{time} left • {show}"
 msgstr ""
 
 #. Translators: {show} is the podcast's name.
-#: src/ui/home.rs:745
+#: src/ui/home.rs:790
 #, rust-format
 msgid "New • {show}"
 msgstr ""
 
-#: src/ui/home.rs:796 src/ui/home.rs:807 src/ui/home.rs:823
+#: src/ui/home.rs:841 src/ui/home.rs:852 src/ui/home.rs:868
 msgid "Your top artists"
 msgstr ""
 
-#: src/ui/home.rs:950
+#: src/ui/home.rs:995
 msgid "Show more top songs"
 msgstr ""
 
-#: src/ui/home.rs:1028
+#: src/ui/home.rs:1073
 msgid "Recommended for you"
 msgstr ""
 
@@ -3641,8 +3642,8 @@ msgstr ""
 msgid "Your playlists"
 msgstr ""
 
-#: src/ui/palette.rs:170 src/ui/search.rs:133 src/ui/discovery.rs:163
-#: src/ui/discovery.rs:169
+#: src/ui/palette.rs:170 src/ui/search.rs:133 src/ui/discovery.rs:192
+#: src/ui/discovery.rs:198
 msgid "Recent searches"
 msgstr ""
 
@@ -4315,22 +4316,22 @@ msgstr ""
 msgid "Authors"
 msgstr ""
 
-#: src/ui/discovery.rs:130
+#: src/ui/discovery.rs:159
 msgid "Music"
 msgstr ""
 
-#: src/ui/discovery.rs:131
+#: src/ui/discovery.rs:160
 msgid "Podcast & Shows"
 msgstr ""
 
-#: src/ui/discovery.rs:223 src/ui/discovery.rs:240
+#: src/ui/discovery.rs:264 src/ui/discovery.rs:281
 msgid "Show all"
 msgstr ""
 
-#: src/ui/discovery.rs:291
+#: src/ui/discovery.rs:340
 msgid "No new releases from the creators you follow."
 msgstr ""
 
-#: src/ui/discovery.rs:293
+#: src/ui/discovery.rs:342
 msgid "No results"
 msgstr ""

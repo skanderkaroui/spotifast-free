@@ -56,14 +56,40 @@ pub enum View {
     HomeSection(String),
 }
 #[derive(Clone, Debug, PartialEq)]
+pub enum HistoryGroup {
+    Parent(String),
+    Child(String),
+}
+#[derive(Clone, Debug, PartialEq)]
 pub struct Card {
     pub uri: String,
     pub title: String,
     pub subtitle: String,
     pub image: Option<String>,
     pub tile_color: Option<String>,
+    pub history: Option<HistoryGroup>,
     pub kind: String,
     pub item: Option<Box<crate::api::models::PlayableItem>>,
+}
+/// Group the full day's rows after paging, so a continuation can extend a parent on the preceding page.
+pub fn history_groups(cards: &[Card]) -> Vec<(usize, Vec<usize>)> {
+    let mut parents = std::collections::HashMap::new();
+    let mut rows: Vec<(usize, Vec<usize>)> = Vec::new();
+    for (index, card) in cards.iter().enumerate() {
+        match &card.history {
+            Some(HistoryGroup::Child(key)) if parents.contains_key(key.as_str()) => {
+                let parent: usize = parents[key.as_str()];
+                rows[parent].1.push(index);
+                continue;
+            }
+            Some(HistoryGroup::Parent(key)) => {
+                parents.entry(key.as_str()).or_insert(rows.len());
+            }
+            _ => {}
+        }
+        rows.push((index, Vec::new()));
+    }
+    rows
 }
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Section {

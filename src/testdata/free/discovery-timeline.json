@@ -1,5 +1,5 @@
 {
- "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced",
+ "_source": "open.spotify.com, Free account; trimmed by scrub-recordings.mjs, ids, songs and playlists replaced; the session identifiers and dates are synthetic stand-ins for the observed parent/child shape",
  "data": {
   "lists": [
    {
@@ -25,7 +25,45 @@
           }
          }
         }
-       }
+       },
+       "formatListAttributes": [
+        {
+         "key": "group_id_0",
+         "value": ""
+        },
+        {
+         "key": "children_group_id",
+         "value": "sample1"
+        }
+       ]
+      },
+      {
+       "addedAt": {
+        "year": 2001,
+        "month": 1,
+        "day": 2
+       },
+       "entity": {
+        "data": {
+         "uri": "spotify:track:track00000000000000001",
+         "identityTrait": {
+          "name": "Example",
+          "contributors": {
+           "items": [
+            {
+             "name": "Example"
+            }
+           ]
+          }
+         }
+        }
+       },
+       "formatListAttributes": [
+        {
+         "key": "group_id_sample1",
+         "value": ""
+        }
+       ]
       },
       {
        "addedAt": {

@@ -240,6 +240,8 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
             }
             let title = if let Some(View::Search(_, kind)) = &section.more {
                 kind.label(locale).into_owned()
+            } else if view == View::Timeline {
+                crate::util::format_date(locale, &section.title)
             } else {
                 section.title.clone()
             };
@@ -283,28 +285,30 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, view: View) {
                 });
             }
             if matches!(view, View::Timeline) {
-                for (index, c) in section.cards.iter().enumerate() {
+                for (index, children) in crate::discovery::history_groups(&section.cards) {
+                    let parent = &section.cards[index];
                     ui.push_id((&section.title, index), |ui| {
-                        let row = ui.link(&c.title);
-                        if row.clicked()
-                            && let Some(a) = card_action(c)
-                        {
-                            app.actions.push(a);
-                        }
-                        fastframe_ui::Menu::new()
-                            .id(ui.make_persistent_id("history-item"))
-                            .show_context(&row, |ui| {
-                                if widgets::menu_item(
-                                    ui,
-                                    &palette,
-                                    None,
-                                    &gettext(locale, "Copy link"),
-                                ) {
-                                    app.actions.push(Action::CopyLink(c.uri.clone()));
-                                }
-                            });
-                        if !c.subtitle.is_empty() {
-                            ui.small(&c.subtitle);
+                        if children.is_empty() {
+                            entity_row(app, ui, parent);
+                        } else {
+                            let fallback = gettext(locale, "Listening history");
+                            let title = if parent.title.is_empty() {
+                                fallback.as_ref()
+                            } else {
+                                parent.title.as_str()
+                            };
+                            egui::CollapsingHeader::new(format!("{title} ({})", children.len()))
+                                .id_salt("session")
+                                .show(ui, |ui| {
+                                    if !parent.title.is_empty() {
+                                        entity_row(app, ui, parent);
+                                    }
+                                    for child in children {
+                                        ui.push_id(child, |ui| {
+                                            entity_row(app, ui, &section.cards[child])
+                                        });
+                                    }
+                                });
                         }
                     });
                 }

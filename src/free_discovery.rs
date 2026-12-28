@@ -46,6 +46,7 @@ fn card(d: &Value) -> Option<Card> {
     .filter(|url| url.starts_with("https://"))
     .map(str::to_owned);
     Some(Card {
+        history: None,
         uri: uri.into(),
         title: title.into(),
         image,
@@ -326,12 +327,30 @@ fn parse(view: &View, b: &Value, offset: u32) -> Result<Sheet, ApiError> {
             let block = b.pointer("/data/lists/0/items").ok_or_else(bad)?;
             for r in list(block, "/items")? {
                 let entity = &r["entity"]["data"];
-                let (Some(uri), Some(title)) = (
-                    entity["uri"].as_str(),
-                    text(entity, &["/identityTrait/name"]),
-                ) else {
+                let Some(uri) = entity["uri"].as_str() else {
                     continue;
                 };
+                let attrs = r["formatListAttributes"].as_array().into_iter().flatten();
+                let history = attrs
+                    .clone()
+                    .find_map(|a| {
+                        a["key"]
+                            .as_str()?
+                            .strip_prefix("group_id_")
+                            .filter(|g| !g.is_empty() && *g != "0")
+                            .map(|g| crate::discovery::HistoryGroup::Child(g.into()))
+                    })
+                    .or_else(|| {
+                        attrs
+                            .clone()
+                            .find(|a| a["key"] == "children_group_id")
+                            .and_then(|a| a["value"].as_str())
+                            .map(|g| crate::discovery::HistoryGroup::Parent(g.into()))
+                    });
+                let title = text(entity, &["/identityTrait/name"]).unwrap_or_default();
+                if title.is_empty() && history.is_none() {
+                    continue;
+                }
                 let date = &r["addedAt"];
                 let day = match (
                     date["year"].as_i64(),
@@ -353,6 +372,7 @@ fn parse(view: &View, b: &Value, offset: u32) -> Result<Sheet, ApiError> {
                 }
                 let kind = uri.split(':').nth(1).unwrap_or_default();
                 let c = Card {
+                    history,
                     uri: uri.into(),
                     title: title.into(),
                     kind: match kind {
@@ -749,12 +769,20 @@ mod timeline_tests {
         let first = parse(&v, &b, 0).unwrap();
         assert_eq!(first.sections.len(), 2);
         assert_eq!(first.next, Some(100));
+        assert_eq!(
+            crate::discovery::history_groups(&first.sections[0].cards),
+            vec![(0, vec![1])]
+        );
+        assert_eq!(
+            crate::discovery::history_groups(&first.sections[0].cards[1..]),
+            vec![(0, vec![])]
+        );
         let mut state = crate::discovery::State::default();
         let serial = state.begin(&v, 0).unwrap();
         state.finish(&v, serial, 0, Ok(first.clone()));
         let serial = state.begin(&v, 100).unwrap();
         state.finish(&v, serial, 100, Ok(first));
-        assert_eq!(state.sheet.unwrap().sections[0].cards.len(), 2);
+        assert_eq!(state.sheet.unwrap().sections[0].cards.len(), 4);
         assert_eq!(
             query(&v, 200).unwrap()["variables"],
             json!({"uris":["spotify:list:recents:page"],"offset":200,"limit":100})
