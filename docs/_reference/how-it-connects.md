@@ -1173,3 +1173,8 @@ ordinary shelves retain their local sorting, list and grid choices.
 On Free, public profiles check `accountAttributes` for social age restrictions
 and `isFollowingUsers` for the displayed user. Only the follow button sends
 `followUsers` or `unfollowUsers`. This does not save artists or playlists.
+
+**Settings → Profile privacy** reads Free visibility switches from
+`profile-privacy/v2/read-settings`. A switch sends only its own field mask to
+`store-settings`, then checks the result. Locked settings cannot be changed.
+The playlist switch affects the profile, not an individual playlist's access.

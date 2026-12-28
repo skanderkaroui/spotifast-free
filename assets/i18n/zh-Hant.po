@@ -4570,3 +4570,12 @@ msgstr "移至資料夾"
 
 msgid "All playlists and subfolders will be kept."
 msgstr "所有播放清單和子資料夾都會保留。"
+
+msgid "Profile privacy"
+msgstr "個人檔案隱私"
+
+msgid "Show followers and following on my profile"
+msgstr "在個人檔案顯示粉絲和追蹤名單"
+
+msgid "Show published playlists on my profile"
+msgstr "在個人檔案顯示已發佈的播放清單"

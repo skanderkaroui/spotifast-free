@@ -6,6 +6,7 @@ use std::collections::HashSet;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Request {
     Pins,
+    Privacy(Option<crate::free_privacy::Change>),
     Control(crate::free_controls::Key, Option<bool>),
     Library(crate::free_library::Query),
     Pin(String, bool),
@@ -15,6 +16,7 @@ pub enum Request {
 #[derive(Debug)]
 pub enum Reply {
     Pins(Pins),
+    Privacy(crate::free_privacy::Values),
     Control(crate::free_controls::Status),
     Library(Box<crate::free_library::Results>),
     Changed,
@@ -30,6 +32,7 @@ pub struct Pins {
 #[derive(Default)]
 pub struct State {
     pub pins: Pins,
+    pub privacy: crate::free_privacy::State,
     pub controls: crate::free_controls::Controls,
     pub library: crate::free_library::Browser,
     pub previous_tree: Option<Vec<crate::player::RootlistEntry>>,
@@ -56,6 +59,11 @@ impl App {
         };
         let state = &mut self.web_account;
         match &request {
+            Request::Privacy(change) => {
+                if !state.privacy.begin(*change) {
+                    return;
+                }
+            }
             Request::Control(key, target) => {
                 if !state.controls.begin(key, *target) {
                     return;
@@ -102,6 +110,17 @@ impl App {
         }
         let state = &mut self.web_account;
         match request {
+            Request::Privacy(change) => {
+                let value = if let Ok(Reply::Privacy(v)) = result {
+                    Some(v)
+                } else {
+                    None
+                };
+                state.privacy.finish(value);
+                if value.is_none() && change.is_some() {
+                    self.toast_error(gettext(self.locale, "Spotify couldn't save this change."));
+                }
+            }
             Request::Control(key, target) => {
                 let value = if let Ok(Reply::Control(status)) = result {
                     Some(status)
@@ -195,7 +214,9 @@ mod wire {
 
     fn query(request: &Request, account: &str) -> Value {
         match request {
-            Request::Control(..) | Request::Folder(_) => unreachable!("handled separately"),
+            Request::Privacy(_) | Request::Control(..) | Request::Folder(_) => {
+                unreachable!("handled separately")
+            }
             Request::Pins => crate::free_library::query(&Default::default()),
             Request::Library(q) => crate::free_library::query(q),
             Request::Pin(key, pin) => {
@@ -226,7 +247,7 @@ mod wire {
             Request::Library(q) => crate::free_library::parse(v, q)
                 .map(Box::new)
                 .map(Reply::Library),
-            Request::Control(..) | Request::Folder(_) => Err(failed()),
+            Request::Privacy(_) | Request::Control(..) | Request::Folder(_) => Err(failed()),
             Request::Pins => {
                 let mut pins = Pins::default();
                 let rows = v
@@ -272,6 +293,11 @@ mod wire {
         account: &str,
         request: &Request,
     ) -> Result<Reply, ApiError> {
+        if let Request::Privacy(change) = request {
+            return crate::free_privacy::handle(reader, account, *change)
+                .await
+                .map(Reply::Privacy);
+        }
         if let Request::Control(key, target) = request {
             return crate::free_controls::handle(reader, account, key, *target)
                 .await

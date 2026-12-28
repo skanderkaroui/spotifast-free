@@ -4659,3 +4659,12 @@ msgstr "폴더로 이동"
 
 msgid "All playlists and subfolders will be kept."
 msgstr "모든 플레이리스트와 하위 폴더가 유지됩니다."
+
+msgid "Profile privacy"
+msgstr "프로필 공개 설정"
+
+msgid "Show followers and following on my profile"
+msgstr "프로필에 팔로워 및 팔로잉 표시"
+
+msgid "Show published playlists on my profile"
+msgstr "프로필에 게시한 플레이리스트 표시"

@@ -4731,3 +4731,12 @@ msgstr "Mover para pasta"
 
 msgid "All playlists and subfolders will be kept."
 msgstr "Todas as playlists e subpastas serão mantidas."
+
+msgid "Profile privacy"
+msgstr "Privacidade do perfil"
+
+msgid "Show followers and following on my profile"
+msgstr "Mostrar seguidores e quem sigo no meu perfil"
+
+msgid "Show published playlists on my profile"
+msgstr "Mostrar playlists publicadas no meu perfil"

@@ -4564,3 +4564,12 @@ msgstr "移至文件夹"
 
 msgid "All playlists and subfolders will be kept."
 msgstr "所有歌单和子文件夹都将保留。"
+
+msgid "Profile privacy"
+msgstr "个人资料隐私"
+
+msgid "Show followers and following on my profile"
+msgstr "在个人资料中显示粉丝和关注列表"
+
+msgid "Show published playlists on my profile"
+msgstr "在个人资料中显示已发布的歌单"

@@ -4781,3 +4781,12 @@ msgstr "Déplacer vers un dossier"
 
 msgid "All playlists and subfolders will be kept."
 msgstr "Toutes les playlists et tous les sous-dossiers seront conservés."
+
+msgid "Profile privacy"
+msgstr "Confidentialité du profil"
+
+msgid "Show followers and following on my profile"
+msgstr "Afficher mes abonnés et abonnements sur mon profil"
+
+msgid "Show published playlists on my profile"
+msgstr "Afficher mes playlists publiées sur mon profil"

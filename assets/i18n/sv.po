@@ -4705,3 +4705,12 @@ msgstr "Flytta till mapp"
 
 msgid "All playlists and subfolders will be kept."
 msgstr "Alla spellistor och undermappar behålls."
+
+msgid "Profile privacy"
+msgstr "Profilsekretess"
+
+msgid "Show followers and following on my profile"
+msgstr "Visa följare och vilka jag följer i min profil"
+
+msgid "Show published playlists on my profile"
+msgstr "Visa publicerade spellistor i min profil"

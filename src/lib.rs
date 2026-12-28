@@ -42,6 +42,7 @@ pub mod free_playlist_copy;
 pub mod free_playlist_edits;
 #[cfg(free_helper)]
 pub mod free_podcasts;
+pub mod free_privacy;
 pub mod free_profiles;
 #[cfg(free_helper)]
 pub mod free_reads;

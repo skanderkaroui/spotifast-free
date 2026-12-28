@@ -502,6 +502,59 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         .unwrap_or(false);
     let mut changed = false;
     let mut any_visible = false;
+    if app.free_web_player() {
+        use crate::{
+            free_account::Request,
+            free_privacy::{Change, Field},
+        };
+        let privacy = gettext(locale, "Profile privacy");
+        let rows = [
+            RowText::new(
+                gettext(locale, "Show followers and following on my profile"),
+                "",
+            ),
+            RowText::new(
+                gettext(locale, "Show published playlists on my profile"),
+                "",
+            ),
+        ];
+        if section_matches(&needle, &privacy, &rows) {
+            any_visible = true;
+            section(ui, &palette, &privacy, |ui| {
+                let state = &app.web_account.privacy;
+                let Some(values) = state.values else {
+                    if state.failed {
+                        if ui.button(gettext(locale, "Retry")).clicked() {
+                            app.actions
+                                .push(Action::FreeAccount(Request::Privacy(None)));
+                        }
+                    } else {
+                        if !state.loading {
+                            app.actions
+                                .push(Action::FreeAccount(Request::Privacy(None)));
+                        }
+                        ui.spinner();
+                    }
+                    return;
+                };
+                for (row, field) in rows.iter().zip([Field::Follows, Field::Playlists]) {
+                    filtered_row(ui, &palette, &needle, &privacy, row, |ui| {
+                        let mut value = state
+                            .pending
+                            .filter(|Change(key, _)| *key == field)
+                            .map_or(values.get(field), |Change(_, value)| value);
+                        ui.add_enabled_ui(!values.locked && !state.loading, |ui| {
+                            if widgets::switch(ui, &palette, &row.title, &mut value).changed() {
+                                app.actions.push(Action::FreeAccount(Request::Privacy(Some(
+                                    Change(field, value),
+                                ))));
+                            }
+                        });
+                    });
+                }
+            });
+        }
+    }
     let soloist = gettext(locale, "Spotify Soloist");
     let soloist_rows = super::soloist::rows(app);
     let soloist_keywords = row_matches(

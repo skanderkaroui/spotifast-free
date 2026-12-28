@@ -1372,6 +1372,11 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 app.settings.sidebar_width = 380.0;
                 app.settings.art_expanded = false;
                 app.web_account.requested = true;
+                app.web_account.privacy.values = Some(crate::free_privacy::Values {
+                    follows: true,
+                    playlists: false,
+                    locked: false,
+                });
                 app.web_account.library.loaded = true;
                 let v = serde_json::from_str(include_str!("testdata/free/account-library.json"))
                     .unwrap();

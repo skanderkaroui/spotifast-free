@@ -4729,3 +4729,12 @@ msgstr "Klasöre taşı"
 
 msgid "All playlists and subfolders will be kept."
 msgstr "Tüm çalma listeleri ve alt klasörler korunur."
+
+msgid "Profile privacy"
+msgstr "Profil gizliliği"
+
+msgid "Show followers and following on my profile"
+msgstr "Profilimde takipçilerimi ve takip ettiklerimi göster"
+
+msgid "Show published playlists on my profile"
+msgstr "Profilimde yayınlanan çalma listelerini göster"

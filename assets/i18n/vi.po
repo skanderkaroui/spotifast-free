@@ -4670,3 +4670,12 @@ msgstr "Di chuyển vào thư mục"
 
 msgid "All playlists and subfolders will be kept."
 msgstr "Tất cả danh sách phát và thư mục con sẽ được giữ lại."
+
+msgid "Profile privacy"
+msgstr "Quyền riêng tư của hồ sơ"
+
+msgid "Show followers and following on my profile"
+msgstr "Hiện người theo dõi và người tôi theo dõi trên hồ sơ"
+
+msgid "Show published playlists on my profile"
+msgstr "Hiện danh sách phát đã công bố trên hồ sơ"

@@ -4758,3 +4758,12 @@ msgstr "Переместить в папку"
 
 msgid "All playlists and subfolders will be kept."
 msgstr "Все плейлисты и вложенные папки сохранятся."
+
+msgid "Profile privacy"
+msgstr "Конфиденциальность профиля"
+
+msgid "Show followers and following on my profile"
+msgstr "Показывать подписчиков и подписки в профиле"
+
+msgid "Show published playlists on my profile"
+msgstr "Показывать опубликованные плейлисты в профиле"

@@ -65,14 +65,14 @@ mod wire {
     fn failed() -> ApiError {
         ApiError::Decode("Unexpected account response".into())
     }
-    fn attributes() -> Value {
+    pub(crate) fn attributes() -> Value {
         persisted(
             "accountAttributes",
             "01805c22bd969e0b50158df8de742772f9f6b8c8dc8fd3ba874431f153acec0c",
             json!({}),
         )
     }
-    fn allowed(v: &Value) -> bool {
+    pub(crate) fn allowed(v: &Value) -> bool {
         v.pointer("/data/me/account/attributes/shouldAssureAgeSocial")
             .and_then(Value::as_bool)
             == Some(false)
@@ -205,3 +205,5 @@ mod wire {
 }
 #[cfg(free_helper)]
 pub use wire::handle;
+#[cfg(free_helper)]
+pub(crate) use wire::{allowed, attributes};

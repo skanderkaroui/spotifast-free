@@ -4762,3 +4762,12 @@ msgstr "Przenieś do folderu"
 
 msgid "All playlists and subfolders will be kept."
 msgstr "Wszystkie playlisty i podfoldery zostaną zachowane."
+
+msgid "Profile privacy"
+msgstr "Prywatność profilu"
+
+msgid "Show followers and following on my profile"
+msgstr "Pokaż na profilu obserwujących i obserwowane osoby"
+
+msgid "Show published playlists on my profile"
+msgstr "Pokaż opublikowane playlisty na moim profilu"

@@ -4747,3 +4747,12 @@ msgstr "Mover a carpeta"
 
 msgid "All playlists and subfolders will be kept."
 msgstr "Se conservarán todas las playlists y subcarpetas."
+
+msgid "Profile privacy"
+msgstr "Privacidad del perfil"
+
+msgid "Show followers and following on my profile"
+msgstr "Mostrar seguidores y seguidos en mi perfil"
+
+msgid "Show published playlists on my profile"
+msgstr "Mostrar playlists publicadas en mi perfil"
