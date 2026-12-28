@@ -4070,17 +4070,18 @@ pub fn liked(app: &mut App, ui: &mut egui::Ui) {
         actions_row(app, ui, actions, Some(&mut filter));
     }
     ui.data_mut(|data| data.insert_temp(filter_id, filter.clone()));
-    let uris: Arc<[String]> = items
-        .iter()
-        .map(|(item, _, _)| item.uri().to_string())
-        .collect::<Vec<_>>()
-        .into();
     let context = match collection_uri {
         Some(uri) => RowContext::Context {
             uri,
             editable_playlist: None,
         },
-        None => RowContext::Uris(uris),
+        None => RowContext::Uris(
+            items
+                .iter()
+                .map(|(item, _, _)| item.uri().to_string())
+                .collect::<Vec<_>>()
+                .into(),
+        ),
     };
     let loading = app.library.liked.loading;
     let error = app.library.liked.error.clone();
