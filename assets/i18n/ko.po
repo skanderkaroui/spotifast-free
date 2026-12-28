@@ -4681,3 +4681,31 @@ msgstr "취향 프로필에서 제외"
 
 msgid "Include in your taste profile"
 msgstr "취향 프로필에 포함"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "로그인 방법 수정"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "다른 앱에서 음악 가져오기"
+
+#: src/ui/topbar.rs:943
+msgid "Profile"
+msgstr "프로필"
+
+#: src/ui/topbar.rs:972
+msgid "Upgrade to Premium"
+msgstr "Premium으로 업그레이드"
+
+#: src/ui/topbar.rs:975
+msgid "Support"
+msgstr "지원"
+
+#: src/ui/topbar.rs:977
+msgid "Download Spotify"
+msgstr "Spotify 다운로드"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "임베드 코드 복사"

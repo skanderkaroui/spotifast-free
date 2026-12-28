@@ -4592,3 +4592,31 @@ msgstr "從品味檔案排除"
 
 msgid "Include in your taste profile"
 msgstr "納入品味檔案"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "編輯登入方式"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "從其他應用程式匯入音樂"
+
+#: src/ui/topbar.rs:943
+msgid "Profile"
+msgstr "個人檔案"
+
+#: src/ui/topbar.rs:972
+msgid "Upgrade to Premium"
+msgstr "升級至 Premium"
+
+#: src/ui/topbar.rs:975
+msgid "Support"
+msgstr "支援"
+
+#: src/ui/topbar.rs:977
+msgid "Download Spotify"
+msgstr "下載 Spotify"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "複製嵌入程式碼"

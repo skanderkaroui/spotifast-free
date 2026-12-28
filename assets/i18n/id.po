@@ -4697,3 +4697,31 @@ msgstr "Kecualikan dari profil seleramu"
 
 msgid "Include in your taste profile"
 msgstr "Sertakan dalam profil seleramu"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "Edit metode masuk"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "Impor musik dari aplikasi lain"
+
+#: src/ui/topbar.rs:943
+msgid "Profile"
+msgstr "Profil"
+
+#: src/ui/topbar.rs:972
+msgid "Upgrade to Premium"
+msgstr "Upgrade ke Premium"
+
+#: src/ui/topbar.rs:975
+msgid "Support"
+msgstr "Dukungan"
+
+#: src/ui/topbar.rs:977
+msgid "Download Spotify"
+msgstr "Unduh Spotify"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "Salin kode sematan"

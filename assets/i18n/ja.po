@@ -4739,3 +4739,31 @@ msgstr "テイストプロフィールから除外"
 
 msgid "Include in your taste profile"
 msgstr "テイストプロフィールに含める"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "ログイン方法を編集"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "他のアプリから音楽をインポート"
+
+#: src/ui/topbar.rs:943
+msgid "Profile"
+msgstr "プロフィール"
+
+#: src/ui/topbar.rs:972
+msgid "Upgrade to Premium"
+msgstr "Premiumにアップグレード"
+
+#: src/ui/topbar.rs:975
+msgid "Support"
+msgstr "サポート"
+
+#: src/ui/topbar.rs:977
+msgid "Download Spotify"
+msgstr "Spotifyをダウンロード"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "埋め込みコードをコピー"

@@ -1181,6 +1181,15 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
     }
     for surface in show.unwrap_or("").split(',').map(str::trim) {
         match surface {
+            "free-account" => {
+                if let Some(user) = &mut app.user {
+                    user.product = Some("free".into());
+                }
+                #[cfg(free_helper)]
+                {
+                    app.local_device_id = Some(crate::web_player::DEVICE_ID.into());
+                }
+            }
             "recommendations-denied-before"
             | "recommendations-denied"
             | "recommendations-network"
@@ -2656,6 +2665,174 @@ mod tests {
                 let rect = app.dialog_rect.unwrap();
                 assert!(rect.left() >= 0.0 && rect.top() >= 0.0, "{rect:?}");
                 assert!(rect.right() <= width && rect.bottom() <= height, "{rect:?}");
+                app.backend.shutdown();
+            }
+        }
+    }
+
+    #[cfg(all(feature = "demo", target_os = "macos"))]
+    #[test]
+    fn free_bell_and_account_menu_leave_premium_alone() {
+        use egui::accesskit::{Action as Input, Role};
+        // Width here is the space left for the page after any side panels.
+        for (width, choice) in [
+            (1240.0, None),
+            (1240.0, Some("Support")),
+            (1240.0, Some("Profile")),
+            (860.0, Some("Recent")),
+            (320.0, Some("What’s New")),
+        ] {
+            let free = choice.is_some();
+            let (ctx, mut app) = accessible_app("account-menu-free");
+            if free {
+                apply_flags(&mut app, None, Some("free-account,free-discovery-home"));
+            }
+            let frame = |app: &mut App, events| {
+                let mut output = ctx.run_ui(
+                    egui::RawInput {
+                        screen_rect: Some(egui::Rect::from_min_size(
+                            egui::Pos2::ZERO,
+                            egui::vec2(width, 800.0),
+                        )),
+                        events,
+                        ..Default::default()
+                    },
+                    |ui| {
+                        crate::ui::topbar::show(app, ui);
+                        if free {
+                            crate::ui::home::show(app, ui);
+                        }
+                    },
+                );
+                output.textures_delta.clear();
+                output.platform_output.accesskit_update.unwrap()
+            };
+            frame(&mut app, vec![]);
+            let tree = frame(&mut app, vec![]);
+            assert!(
+                !tree
+                    .nodes
+                    .iter()
+                    .any(|(_, n)| n.label() == Some("Listening history"))
+            );
+            let mut bells = tree
+                .nodes
+                .iter()
+                .filter(|(_, n)| n.label() == Some("What’s New") && n.role() == Role::Button);
+            let bell = bells.next();
+            let overflow = choice == Some("What’s New");
+            assert_eq!(bell.is_some(), free && !overflow);
+            assert!(bells.next().is_none(), "Home must not repeat the bell");
+            if let Some((id, _)) = bell {
+                frame(&mut app, vec![accessible_action(*id, Input::Click, None)]);
+                assert!(
+                    app.actions
+                        .iter()
+                        .any(|a| matches!(a, crate::model::Action::Open(Page::NewReleases)))
+                );
+            }
+            let avatar = accessible_node(&tree, "Carmine", Role::Button);
+            frame(
+                &mut app,
+                vec![accessible_action(avatar, Input::Click, None)],
+            );
+            let menu = frame(&mut app, vec![]);
+            for label in [
+                "Account",
+                "Recent",
+                "Profile",
+                "Support",
+                "Upgrade to Premium",
+                "Download Spotify",
+            ] {
+                assert_eq!(
+                    menu.nodes.iter().any(|(_, n)| n.label() == Some(label)),
+                    free,
+                    "{label}"
+                );
+            }
+            assert_eq!(
+                menu.nodes
+                    .iter()
+                    .any(|(_, n)| n.label() == Some("What’s New") && n.role() == Role::MenuItem),
+                overflow,
+            );
+            if let Some(label) = choice {
+                let item = accessible_node(&menu, label, Role::Button);
+                app.actions.clear();
+                frame(&mut app, vec![accessible_action(item, Input::Click, None)]);
+            }
+            if choice == Some("Profile") {
+                let submenu = frame(&mut app, vec![]);
+                let open = accessible_node(&submenu, "Open page", Role::Button);
+                frame(&mut app, vec![accessible_action(open, Input::Click, None)]);
+                assert!(app.actions.iter().any(|a| matches!(a,
+                    Action::Open(Page::Profile(id, crate::free_profiles::Tab::Overview)) if id == "demo"
+                )));
+            } else if choice == Some("Support") {
+                assert!(app.actions.iter().any(|a| matches!(a, crate::model::Action::OpenUrl(url) if url == "https://support.spotify.com/")));
+            } else if let Some(label) = choice {
+                let expected = if label == "Recent" {
+                    Page::Discover(crate::discovery::View::Timeline)
+                } else {
+                    Page::NewReleases
+                };
+                assert!(
+                    app.actions
+                        .iter()
+                        .any(|a| matches!(a, Action::Open(page) if page == &expected))
+                );
+            }
+            app.backend.shutdown();
+        }
+    }
+
+    #[cfg(feature = "demo")]
+    #[test]
+    fn free_account_links_open_spotify_in_the_browser_only_on_free() {
+        use egui::accesskit::{Action as Input, Role};
+        for (label, url) in [
+            (
+                "Edit login methods",
+                "https://www.spotify.com/account/login-methods/",
+            ),
+            (
+                "Import music from other apps",
+                "https://www.spotify.com/import-music",
+            ),
+        ] {
+            for plan in [None, Some("premium"), Some("free"), Some("open")] {
+                let (ctx, mut app) = accessible_app("free-account-links");
+                app.user.as_mut().unwrap().product = plan.map(str::to_owned);
+                app.winamp.demo_settings_filter = Some(label.into());
+                let frame = |app: &mut App, events| {
+                    let mut output = ctx.run_ui(
+                        egui::RawInput {
+                            events,
+                            ..Default::default()
+                        },
+                        |ui| crate::ui::settings::show(app, ui),
+                    );
+                    output.textures_delta.clear();
+                    output.platform_output.accesskit_update.unwrap()
+                };
+                frame(&mut app, vec![]);
+                let tree = frame(&mut app, vec![]);
+                let button = tree
+                    .nodes
+                    .iter()
+                    .find(|(_, n)| n.role() == Role::Button && n.label() == Some("Open page"));
+                if matches!(plan, Some("free" | "open")) {
+                    let id = button.expect("Free account link").0;
+                    frame(&mut app, vec![accessible_action(id, Input::Click, None)]);
+                    assert!(
+                        app.actions
+                            .iter()
+                            .any(|a| matches!(a, crate::model::Action::OpenUrl(u) if u == url))
+                    );
+                } else {
+                    assert!(button.is_none(), "{plan:?} should not gain a Free row");
+                }
                 app.backend.shutdown();
             }
         }
@@ -8920,6 +9097,60 @@ mod tests {
             );
             app.backend.shutdown();
         }
+    }
+
+    #[cfg(all(feature = "demo", target_os = "macos"))]
+    #[test]
+    fn free_album_menu_copies_embed_without_opening_or_playing() {
+        use crate::discovery::{Card, Section, Sheet};
+        let (ctx, mut app) = accessible_app("free-album-embed");
+        apply_flags(&mut app, None, Some("free-account"));
+        let title = "Demo album";
+        app.search.committed = title.into();
+        let view = app.discovery_page(&Page::Search).unwrap();
+        let sheet = Sheet {
+            sections: vec![Section {
+                cards: vec![Card {
+                    uri: "spotify:album:Demo123".into(),
+                    title: title.into(),
+                    subtitle: String::new(),
+                    image: None,
+                    tile_color: None,
+                    history: None,
+                    kind: "Album".into(),
+                    item: None,
+                }],
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let serial = app.discovery.begin(&view, 0).unwrap();
+        app.discovery.finish(&view, serial, 0, Ok(sheet));
+        search_frame(&ctx, &mut app, vec![]);
+        let text = search_frame(&ctx, &mut app, vec![]);
+        let pos = text.iter().find(|(s, _)| s == title).unwrap().1.center();
+        search_frame(
+            &ctx,
+            &mut app,
+            pointer_click(pos, egui::PointerButton::Secondary),
+        );
+        let text = search_frame(&ctx, &mut app, vec![]);
+        let button = text
+            .iter()
+            .find(|(s, _)| s == "Copy embed code")
+            .unwrap()
+            .1
+            .center();
+        app.actions.clear();
+        search_frame(
+            &ctx,
+            &mut app,
+            pointer_click(button, egui::PointerButton::Primary),
+        );
+        assert!(
+            matches!(app.actions.as_slice(), [Action::CopyText(html)] if html.contains("https://open.spotify.com/embed/album/Demo123"))
+        );
+        app.backend.shutdown();
     }
 
     #[test]

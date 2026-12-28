@@ -4768,3 +4768,31 @@ msgstr "Excluir do teu perfil de gostos"
 
 msgid "Include in your taste profile"
 msgstr "Incluir no teu perfil de gostos"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "Editar métodos de início de sessão"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "Importar música de outras aplicações"
+
+#: src/ui/topbar.rs:943
+msgid "Profile"
+msgstr "Perfil"
+
+#: src/ui/topbar.rs:972
+msgid "Upgrade to Premium"
+msgstr "Mudar para Premium"
+
+#: src/ui/topbar.rs:975
+msgid "Support"
+msgstr "Apoio"
+
+#: src/ui/topbar.rs:977
+msgid "Download Spotify"
+msgstr "Transferir o Spotify"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "Copiar código de incorporação"

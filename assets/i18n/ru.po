@@ -4780,3 +4780,31 @@ msgstr "Исключить из профиля вкусов"
 
 msgid "Include in your taste profile"
 msgstr "Включить в профиль вкусов"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "Изменить способы входа"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "Импортировать музыку из других приложений"
+
+#: src/ui/topbar.rs:943
+msgid "Profile"
+msgstr "Профиль"
+
+#: src/ui/topbar.rs:972
+msgid "Upgrade to Premium"
+msgstr "Перейти на Premium"
+
+#: src/ui/topbar.rs:975
+msgid "Support"
+msgstr "Поддержка"
+
+#: src/ui/topbar.rs:977
+msgid "Download Spotify"
+msgstr "Скачать Spotify"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "Скопировать код для вставки"

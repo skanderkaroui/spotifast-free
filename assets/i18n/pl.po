@@ -4784,3 +4784,31 @@ msgstr "Wyklucz z profilu gustu"
 
 msgid "Include in your taste profile"
 msgstr "Uwzględnij w profilu gustu"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "Edytuj metody logowania"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "Importuj muzykę z innych aplikacji"
+
+#: src/ui/topbar.rs:943
+msgid "Profile"
+msgstr "Profil"
+
+#: src/ui/topbar.rs:972
+msgid "Upgrade to Premium"
+msgstr "Przejdź na Premium"
+
+#: src/ui/topbar.rs:975
+msgid "Support"
+msgstr "Pomoc"
+
+#: src/ui/topbar.rs:977
+msgid "Download Spotify"
+msgstr "Pobierz Spotify"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "Skopiuj kod do osadzenia"

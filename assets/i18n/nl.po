@@ -4765,3 +4765,31 @@ msgstr "Uitsluiten van je smaakprofiel"
 
 msgid "Include in your taste profile"
 msgstr "Opnemen in je smaakprofiel"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "Inlogmethoden bewerken"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "Muziek uit andere apps importeren"
+
+#: src/ui/topbar.rs:943
+msgid "Profile"
+msgstr "Profiel"
+
+#: src/ui/topbar.rs:972
+msgid "Upgrade to Premium"
+msgstr "Upgraden naar Premium"
+
+#: src/ui/topbar.rs:975
+msgid "Support"
+msgstr "Ondersteuning"
+
+#: src/ui/topbar.rs:977
+msgid "Download Spotify"
+msgstr "Spotify downloaden"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "Insluitcode kopiëren"

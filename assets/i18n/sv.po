@@ -4727,3 +4727,31 @@ msgstr "Uteslut från din smakprofil"
 
 msgid "Include in your taste profile"
 msgstr "Inkludera i din smakprofil"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "Redigera inloggningsmetoder"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "Importera musik från andra appar"
+
+#: src/ui/topbar.rs:943
+msgid "Profile"
+msgstr "Profil"
+
+#: src/ui/topbar.rs:972
+msgid "Upgrade to Premium"
+msgstr "Uppgradera till Premium"
+
+#: src/ui/topbar.rs:975
+msgid "Support"
+msgstr "Support"
+
+#: src/ui/topbar.rs:977
+msgid "Download Spotify"
+msgstr "Ladda ned Spotify"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "Kopiera inbäddningskod"

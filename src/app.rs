@@ -8023,6 +8023,10 @@ impl App {
     /// `force` reads the songs again even when they belong to the releases
     /// on the shelf.
     fn load_new_release_page(&mut self, force: bool) {
+        // Free renders the mixed discovery feed, not the Home shelf's songs.
+        if self.free_web_player() {
+            return;
+        }
         let Some(albums) = self.home.new_releases.get().cloned() else {
             if !self.home.new_releases_loading {
                 self.load_new_releases();
@@ -8739,7 +8743,7 @@ impl App {
         match &page {
             Page::Home => self.load_home(true),
             Page::TopSongs => self.load_top_songs(true),
-            Page::NewReleases => {
+            Page::NewReleases if !self.free_web_player() => {
                 self.load_new_releases();
                 self.load_new_release_page(true);
             }

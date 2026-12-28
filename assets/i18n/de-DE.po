@@ -4790,3 +4790,31 @@ msgstr "Aus deinem Geschmacksprofil ausschließen"
 
 msgid "Include in your taste profile"
 msgstr "In dein Geschmacksprofil aufnehmen"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "Anmeldemethoden bearbeiten"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "Musik aus anderen Apps importieren"
+
+#: src/ui/topbar.rs:943
+msgid "Profile"
+msgstr "Profil"
+
+#: src/ui/topbar.rs:972
+msgid "Upgrade to Premium"
+msgstr "Auf Premium upgraden"
+
+#: src/ui/topbar.rs:975
+msgid "Support"
+msgstr "Support"
+
+#: src/ui/topbar.rs:977
+msgid "Download Spotify"
+msgstr "Spotify herunterladen"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "Einbettungscode kopieren"

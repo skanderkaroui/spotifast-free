@@ -38,7 +38,9 @@ The interface includes complete
 
 On Free, open **Search** before typing to browse genres and moods or revisit recent searches from Spotify. Search results follow the web player’s order and filters, including profiles, audiobooks and authors. Podcasts and episodes have separate **Show all** lists.
 
-**Home** has the web player’s Music, Podcasts and Audiobooks filters. Open **Show all** on a Home or genre shelf to see more. **Listening history** groups plays by day and lets you expand listening sessions. **What’s New** lists new music and podcast episodes from creators you follow. Refresh the current discovery page with `Cmd+R` on macOS or `F5`.
+**Home** has the web player’s Music, Podcasts and Audiobooks filters. Open **Show all** on a Home or genre shelf to see more. Refresh the current discovery page with `Cmd+R` on macOS or `F5`.
+
+Choose **Recent** in the account menu for **Listening history**, grouped by day with expandable listening sessions. The bell opens **What’s New** for music and podcast episodes from creators you follow. If the bell doesn't fit, choose **What’s New** in the account menu.
 
 ## Spotify Free
 
@@ -55,6 +57,8 @@ every song and every ad itself, with its own DRM and restrictions.
 | **Your Library** | Search and sort each shelf in the sidebar. Use **+** to create a playlist or folder. Right-click to pin or unpin items on Spotify, move playlists and folders, or rename or delete a folder without deleting its contents |
 | **People** | Follow or unfollow people on their profiles, independently of saving their playlists. Choose whether followers, following and published playlists appear on your profile |
 | **Taste profile** | Right-click a song or playlist to exclude it from recommendations or include it again |
+| **Share** | Copy an item’s Spotify link or copy HTML to embed it on a website. Neither action starts playback. |
+| **Account** | Open Spotify’s login-method manager or library import page from Settings. Both open in your browser. |
 | **Ads** | Played by Spotify and shown as the playing item; skip and seek are held while one plays, as on Spotify |
 | **Hidden** | Other devices and Cast, local files, Soloist, the equalizer, visualizers and MilkDrop, playback engine settings, upcoming releases and pre-save. Spotify plays the audio inside WebKit, so Spotifast Free cannot hear or route it |
 | **Linux** | Free plays through a separate helper download (castLabs Electron, about 120 MB): unpack `spotifast-…-linux-free-helper-x86_64.tar.gz` (or `aarch64`) from the release into `~/.local/share`, so it sits at `~/.local/share/spotifast-free-helper`. Spotifast Free finds it, and its sign-in offers Spotify Free |

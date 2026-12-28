@@ -362,7 +362,19 @@ This is the first part of screen-reader support. Windows testing with NVDA
 remains tracked in [#262](https://github.com/crmne/spotifast/issues/262).
 Winamp skins do not yet have equivalent accessibility coverage.
 
+## Free account links
+
+In Settings, **Edit login methods** and **Import music from other apps** open Spotify in your browser. In the account menu, choose **Account** for your Spotify account. Under **Profile**, choose **Open page** for your public profile in Spotifast Free, **Open in Spotify** for the web page, or **Copy link** to share it.
+
+Choose **Recent** in the account menu to open **Listening history**. You can also press `Cmd+U` to open the Queue panel, then choose **Recent** and **Listening history**.
+
+The bell opens **What’s New** with new music and podcast episodes from creators you follow. If the bell doesn't fit, choose **What’s New** in the account menu. Use the filters to see just music or just episodes.
+
+On Free, **Copy embed code** on songs, albums, artists, playlists, podcasts and episodes copies HTML for your website. Spotifast does not load a player or change playback.
+
 ## Keyboard shortcuts
+
+On a Mac with Free playback, hold Option+Shift and press H for Home, S for Liked Songs, Q for Queue, or N for What’s New. Option+Shift+2, 3 and 4 open Podcasts, Artists and Albums. Cmd+Shift+L focuses Search. These shortcuts wait while you edit text or use a dialog. The existing native shortcuts still work.
 
 | Shortcut | What it does |
 | --- | --- |

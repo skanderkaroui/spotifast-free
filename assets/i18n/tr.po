@@ -4751,3 +4751,31 @@ msgstr "Zevk profilinden çıkar"
 
 msgid "Include in your taste profile"
 msgstr "Zevk profiline ekle"
+
+#: src/ui/settings.rs:592
+msgid "Edit login methods"
+msgstr "Oturum açma yöntemlerini düzenle"
+
+#: src/ui/settings.rs:593
+msgid "Import music from other apps"
+msgstr "Diğer uygulamalardan müzik aktar"
+
+#: src/ui/topbar.rs:943
+msgid "Profile"
+msgstr "Profil"
+
+#: src/ui/topbar.rs:972
+msgid "Upgrade to Premium"
+msgstr "Premium’a yükselt"
+
+#: src/ui/topbar.rs:975
+msgid "Support"
+msgstr "Destek"
+
+#: src/ui/topbar.rs:977
+msgid "Download Spotify"
+msgstr "Spotify’ı indir"
+
+#: src/ui/widgets.rs:1605
+msgid "Copy embed code"
+msgstr "Yerleştirme kodunu kopyala"
