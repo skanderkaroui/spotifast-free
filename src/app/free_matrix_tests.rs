@@ -611,16 +611,30 @@ fn radio() {
 }
 
 #[test]
-fn device_transfer_is_premium_only() {
+fn device_transfer_goes_through_the_web_player_on_free() {
     both("transfer", |free, app| {
         app.backend.take_transfer_requests();
-        run(app, Action::Transfer("phone".into()));
+        app.backend.take_player_commands();
+        let commands = run(app, Action::Transfer("laptop".into()));
         let sent = app.backend.take_transfer_requests();
         if free {
             assert!(sent.is_empty(), "{sent:?}");
+            let to = |device: Option<&str>| PlayerCommand::TransferTo(device.map(str::to_owned));
+            assert_eq!(commands, [to(Some("laptop"))]);
+            // Followed there, then chosen back.
+            app.local.playing_on = Some(crate::player::PlayingOn {
+                id: "laptop".into(),
+                name: "Laptop".into(),
+                kind: "computer".into(),
+                volume_here: 0,
+            });
+            let now = app.now_playing().unwrap();
+            assert_eq!(now.device_name.as_deref(), Some("Laptop"));
+            let here = app.local_device_id.clone().unwrap();
+            assert_eq!(run(app, Action::Transfer(here)), [to(None)]);
         } else {
             assert!(
-                matches!(sent.as_slice(), [ApiRequest::Transfer { device_id, .. }] if device_id == "phone"),
+                matches!(sent.as_slice(), [ApiRequest::Transfer { device_id, .. }] if device_id == "laptop"),
                 "{sent:?}"
             );
         }
@@ -632,7 +646,7 @@ fn capabilities_by_plan() {
     both("caps", |free, app| {
         let caps = app.capabilities();
         for (name, value) in [
-            ("devices", caps.devices),
+            ("receivers", caps.receivers),
             ("sound_effects", caps.sound_effects),
             ("visualizers", caps.visualizers),
             ("engine_settings", caps.engine_settings),
@@ -641,6 +655,7 @@ fn capabilities_by_plan() {
             assert_eq!(value, !free, "free={free} {name}");
         }
         for (name, value) in [
+            ("devices", caps.devices),
             ("skip_next", caps.skip_next),
             ("skip_prev", caps.skip_prev),
             ("seek", caps.seek),
@@ -686,13 +701,13 @@ fn ads_are_never_resumed_saved_or_recorded() {
 #[test]
 fn free_flip_to_premium_restores_premium_caps() {
     let mut app = app_for("flip", true, SONG);
-    assert!(!app.capabilities().devices);
+    assert!(!app.capabilities().receivers);
     app.handle_playback(LocalPlayback::Unavailable);
     app.handle_playback(LocalPlayback::Ready {
         device_id: "local".into(),
     });
     let caps = app.capabilities();
-    assert!(caps.devices && caps.sound_effects && caps.engine_settings && caps.queue_edit);
+    assert!(caps.receivers && caps.sound_effects && caps.engine_settings && caps.queue_edit);
     run(&mut app, Action::Transfer("phone".into()));
     assert!(!app.backend.take_transfer_requests().is_empty());
     app.backend.shutdown();

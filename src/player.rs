@@ -217,6 +217,21 @@ pub struct LocalState {
     /// state reports from before the command still say the old one; they
     /// must not undo it, or a quick pause then play sends pause twice.
     pub asked_playback: Option<(Playback, std::time::Instant)>,
+    /// The other device a Free account moved playback to, which the web
+    /// player then controls. Always `None` for librespot, whose remote
+    /// devices are followed over the Web API.
+    pub playing_on: Option<PlayingOn>,
+}
+
+/// Another of the account's devices, as Spotify's web player names it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PlayingOn {
+    pub id: String,
+    pub name: String,
+    pub kind: String,
+    /// This computer's own level, to come back to: the slider follows the
+    /// device that plays.
+    pub volume_here: u16,
 }
 
 /// What local playback was doing when its session ended, so the engine
@@ -339,6 +354,9 @@ pub enum PlayerCommand {
     Radio(String),
     /// Take over the active Connect session, including its queue and position.
     Transfer,
+    /// Move playback to another of the account's devices by its id, or back
+    /// to this computer (Free web player).
+    TransferTo(Option<String>),
 }
 
 #[allow(clippy::large_enum_variant)]
@@ -1186,6 +1204,7 @@ impl Engine {
             PlayerCommand::Volume(volume) => self.note_volume(volume, false)?,
             PlayerCommand::VolumePreview(volume) => self.note_volume(volume, true)?,
             // Premium keeps using the app's own radio page.
+            PlayerCommand::TransferTo(_) => log::debug!("device switch ignored on librespot"),
             PlayerCommand::EditQueue { .. } => log::debug!("queue edit ignored on librespot"),
             PlayerCommand::Radio(seed) => log::debug!("radio {seed} ignored on librespot"),
             PlayerCommand::Shuffle(enabled) => spirc.shuffle(enabled)?,

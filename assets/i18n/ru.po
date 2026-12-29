@@ -4872,3 +4872,7 @@ msgstr "В ваших плейлистах"
 #: src/ui/details.rs
 msgid "Check remaining playlists"
 msgstr "Проверить остальные плейлисты"
+
+#: src/ui/devices.rs:607
+msgid "Needs Spotify Premium"
+msgstr "Требуется Spotify Premium"

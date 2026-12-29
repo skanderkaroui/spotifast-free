@@ -819,6 +819,9 @@ pub struct Device {
     pub is_active: bool,
     #[serde(default)]
     pub is_restricted: bool,
+    /// Spotify moves playback there only with Premium.
+    #[serde(default)]
+    pub needs_premium: bool,
     #[serde(default)]
     pub volume_percent: Option<u8>,
     #[serde(default)]

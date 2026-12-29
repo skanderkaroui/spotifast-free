@@ -4789,3 +4789,7 @@ msgstr "Di playlist kamu"
 #: src/ui/details.rs
 msgid "Check remaining playlists"
 msgstr "Periksa playlist lainnya"
+
+#: src/ui/devices.rs:607
+msgid "Needs Spotify Premium"
+msgstr "Memerlukan Spotify Premium"

@@ -4857,3 +4857,7 @@ msgstr "In je playlists"
 #: src/ui/details.rs
 msgid "Check remaining playlists"
 msgstr "Overige playlists controleren"
+
+#: src/ui/devices.rs:607
+msgid "Needs Spotify Premium"
+msgstr "Vereist Spotify Premium"

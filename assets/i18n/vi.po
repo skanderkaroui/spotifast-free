@@ -4784,3 +4784,7 @@ msgstr "Trong danh sách phát của bạn"
 #: src/ui/details.rs
 msgid "Check remaining playlists"
 msgstr "Kiểm tra các danh sách phát còn lại"
+
+#: src/ui/devices.rs:607
+msgid "Needs Spotify Premium"
+msgstr "Cần Spotify Premium"

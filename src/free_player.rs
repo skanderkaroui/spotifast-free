@@ -6,7 +6,7 @@
 use serde_json::Value;
 
 use crate::api::ApiError;
-use crate::api::models::{Artist, Page, Playlist, Track};
+use crate::api::models::{Artist, Device, Page, Playlist, Track};
 use crate::backend::{ApiRequest, ApiResponse};
 use crate::free_reads::{self as free, SearchKind};
 
@@ -55,6 +55,11 @@ pub async fn handle(
                 .await
                 .and_then(|body| crate::free_credits::parse(&body)),
         },
+        ApiRequest::Devices => ApiResponse::Devices(
+            read(serde_json::json!({ "devices": true }))
+                .await
+                .map(|body| devices(&body)),
+        ),
         ApiRequest::RelatedArtists { id } => ApiResponse::RelatedArtists {
             id: id.clone(),
             result: read(free::artist_query(&format!("spotify:artist:{id}")))
@@ -106,31 +111,26 @@ async fn album_page(
     reader: &crate::web_player::Reader,
     id: &str,
     offset: u32,
-) -> Result<crate::api::models::Page<crate::api::models::Track>, ApiError> {
+) -> Result<Page<Track>, ApiError> {
     let query = free::album_query(&format!("spotify:album:{id}"), offset, 50);
     free::answer(reader.query(&query).await)
         .and_then(|body| free::album(&body, offset))
         .map(|album| album.tracks.unwrap_or_default())
 }
 
-/// The player requests a Free sign-in answers on the spot. Spotify takes
-/// no remote commands from a Free account and its Connect endpoints refuse
-/// the token, while the helper reports the account's playback itself
-/// (`LocalState`): there is no other device to read or command. The app
-/// asks for the playback state once at sign-in, before the helper reports
-/// ready, so the answer has to come from here rather than from the app not
-/// asking.
+/// The helper reports playback through `LocalState` and handles device
+/// requests itself. Never send Free playback commands to the Web API.
+/// The first state read at sign-in can precede the helper becoming ready.
 pub fn local_answer(request: &ApiRequest) -> Option<ApiResponse> {
     let refused = || ApiError::Status {
         status: 403,
-        message: "Spotify Free plays only on this computer.".into(),
+        message: "Spotify Free uses the web player for playback controls.".into(),
     };
     Some(match request {
         ApiRequest::PlaybackState { seq } => ApiResponse::PlaybackState {
             seq: *seq,
             result: Ok(None),
         },
-        ApiRequest::Devices => ApiResponse::Devices(Ok(Vec::new())),
         ApiRequest::Queue { seq } => ApiResponse::Queue {
             seq: *seq,
             result: Err(refused()),
@@ -141,6 +141,35 @@ pub fn local_answer(request: &ApiRequest) -> Option<ApiResponse> {
         },
         _ => return None,
     })
+}
+
+/// The account's other devices, as the web player lists them. This computer
+/// is left out: the picker adds it itself, under the name chosen here.
+fn devices(body: &Value) -> Vec<Device> {
+    let text = |device: &Value, key: &str| device[key].as_str().unwrap_or_default().to_owned();
+    body["devices"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|device| device["local"] != true)
+        .filter(|device| device["id"].as_str().is_some_and(|id| !id.is_empty()))
+        .filter(|device| device["refused"] != "unavailable" || device["active"] == true)
+        .map(|device| {
+            let refused = device["refused"].as_str();
+            Device {
+                id: Some(text(device, "id")),
+                name: text(device, "name"),
+                is_active: device["active"] == true,
+                is_restricted: refused.is_some_and(|reason| reason != "unavailable"),
+                needs_premium: refused == Some("premium"),
+                volume_percent: device["volume"]
+                    .as_u64()
+                    .map(|volume| crate::app::volume_to_percent(volume.min(65535) as u16)),
+                supports_volume: Some(device["volume"].is_u64()),
+                kind: text(device, "type"),
+            }
+        })
+        .collect()
 }
 
 /// The artists Spotify lists as related, from the artist's page.
@@ -265,9 +294,7 @@ mod tests {
         assert!(songs.items[0].uri.starts_with("spotify:track:"));
     }
 
-    /// The player's own requests never reach the Web API for a Free
-    /// sign-in: nothing plays elsewhere, there is no other device, and a
-    /// remote command is refused rather than sent.
+    /// The helper lists devices, but the Web API never gets playback commands.
     #[test]
     fn a_free_sign_in_answers_player_requests_itself() {
         match local_answer(&ApiRequest::PlaybackState { seq: 7 }) {
@@ -277,10 +304,7 @@ mod tests {
             }) => {}
             other => panic!("playback state: {other:?}"),
         }
-        match local_answer(&ApiRequest::Devices) {
-            Some(ApiResponse::Devices(Ok(devices))) => assert!(devices.is_empty()),
-            other => panic!("devices: {other:?}"),
-        }
+        assert!(local_answer(&ApiRequest::Devices).is_none());
         match local_answer(&ApiRequest::Queue { seq: 3 }) {
             Some(ApiResponse::Queue { seq: 3, result }) => assert!(result.is_err()),
             other => panic!("queue: {other:?}"),
@@ -302,6 +326,26 @@ mod tests {
             other => panic!("remote: {other:?}"),
         }
         assert!(local_answer(&ApiRequest::Me).is_none());
+    }
+
+    #[test]
+    fn free_device_rows_keep_restrictions_and_omit_missing_ids() {
+        let listed = devices(&serde_json::json!({"devices": [
+            {"id": null, "name": "Missing"},
+            {"id": "", "name": "Empty"},
+            {"id": "here", "name": "Web Player (Safari)", "type": "computer", "local": true, "active": true, "volume": 65535, "refused": "unavailable"},
+            {"id": "laptop", "name": "Laptop", "type": "computer", "local": false, "active": false, "volume": 32768, "refused": null},
+            {"id": "phone", "name": "Phone", "type": "smartphone", "local": false, "active": false, "volume": null, "refused": "premium"},
+            {"id": "gone", "name": "Gone", "type": "speaker", "local": false, "active": false, "volume": 0, "refused": "unavailable"},
+        ]}));
+        let ids: Vec<_> = listed
+            .iter()
+            .filter_map(|device| device.id.as_deref())
+            .collect();
+        assert_eq!(ids, ["laptop", "phone"]);
+        assert!(!listed[0].is_restricted && listed[0].volume_percent == Some(50));
+        assert!(listed[1].is_restricted && listed[1].needs_premium);
+        assert_eq!(listed[1].supports_volume, Some(false));
     }
 }
 

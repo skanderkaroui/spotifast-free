@@ -51,7 +51,7 @@ every song and every ad itself, with its own DRM and restrictions.
 
 | What | On a Free account |
 |---|---|
-| **Plays** | A playlist, album, song, list of songs or Liked Songs; next, previous, seek, shuffle, repeat, volume (it follows the slider as you drag), add to queue, Play next, reorder, remove and clear the queue, and Spotify's radio |
+| **Plays** | A playlist, album, song, list of songs or Liked Songs; next, previous, seek, shuffle, repeat, volume (it follows the slider as you drag), add to queue, Play next, reorder, remove and clear the queue, Spotify's radio, and moving playback to another of your computers that is signed in to Spotify Free |
 | **Episode details** | Right-click a podcast episode for its description, show, related episodes and chapter times when available. |
 | **Your updates** | Open notifications from the account menu without marking them as read. |
 | **Album pages** | Other editions, more releases by the artist and album merch. Merchandise opens in Spotify’s shop in your browser. |
@@ -66,7 +66,7 @@ every song and every ad itself, with its own DRM and restrictions.
 | **Share** | Copy an item’s Spotify link or copy HTML to embed it on a website. Neither action starts playback. |
 | **Account** | Open Spotify’s login-method manager or library import page from Settings. Both open in your browser. |
 | **Ads** | Played by Spotify and shown as the playing item; skip and seek are held while one plays, as on Spotify |
-| **Hidden** | Other devices and Cast, local files, Soloist, the equalizer, visualizers and MilkDrop, playback engine settings, upcoming releases and pre-save. Spotify plays the audio inside WebKit, so Spotifast Free cannot hear or route it |
+| **Hidden** | Cast, Sonos and other speakers, local files, Soloist, the equalizer, visualizers and MilkDrop, playback engine settings, upcoming releases and pre-save. Spotify plays the audio inside WebKit, so Spotifast Free cannot hear or route it |
 | **Linux** | Free plays through a separate helper download (castLabs Electron, about 120 MB): unpack `spotifast-…-linux-free-helper-x86_64.tar.gz` (or `aarch64`) from the release into `~/.local/share`, so it sits at `~/.local/share/spotifast-free-helper`. Spotifast Free finds it, and its sign-in offers Spotify Free |
 | **Not yet** | Free playback on Windows. That build plays Premium only, like Spotifast |
 

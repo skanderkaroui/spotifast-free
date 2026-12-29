@@ -167,6 +167,7 @@ const pathEvidence = {
   '/profile-privacy/v2/store-settings': ['/profile-privacy`', 'withPath("/v2/store-settings")', '"show_follows"', '"show_published_playlists"'],
   '/collection/v2/contains': ['/collection/v2`', 'withPath("/contains").withMethod("POST")', 'ignoreinrecs'],
   '/collection/v2/write': ['/collection/v2`', 'withPath("/write").withMethod("POST")', 'ignoreinrecs', 'is_removed:!0'],
+  '/connect-state/v1/connect/transfer/from/*/to/*': [/@webgate\/connect-state"/, /`connect\/\$\{\w\}`/, /_sendConnectCommand\("transfer"/, /restore_paused:"restore"/, /transfer_options:/],
   '/connect-state/v1/player/command/from/*/to/*': [/@webgate\/connect-state"/, /"player\/command"/, /\/from\/\$\{\w\}\/to\/\$\{\w\}/],
   '/connect-state/v1/connect/volume/from/*/to/*': [/@webgate\/connect-state"/, /`connect\/\$\{\w\}`/, /_sendConnectCommand\("volume"/],
   '/connect-state/v1/cluster': [/connect-state\\\/v1\\\/cluster/, /\/v1\/cluster[`?]/],

@@ -4773,3 +4773,7 @@ msgstr "내 플레이리스트에서"
 #: src/ui/details.rs
 msgid "Check remaining playlists"
 msgstr "나머지 플레이리스트 확인"
+
+#: src/ui/devices.rs:607
+msgid "Needs Spotify Premium"
+msgstr "Spotify Premium 필요"

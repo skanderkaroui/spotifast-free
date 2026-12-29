@@ -3114,10 +3114,11 @@ impl App {
                 Some((playing, at)) if at.elapsed() < PLAYBACK_HOLD => playing,
                 _ => self.local.playback == Playback::Playing,
             };
+            let on = self.local.playing_on.as_ref();
             return Some(NowPlaying {
                 local: true,
-                device_name: None,
-                device_kind: None,
+                device_name: on.map(|on| on.name.clone()),
+                device_kind: on.map(|on| on.kind.clone()),
                 uri: track.uri.clone(),
                 id: util::uri_id(&track.uri).map(str::to_string),
                 title: track.title.clone(),
@@ -14605,6 +14606,16 @@ impl App {
     }
 
     fn transfer(&mut self, device_id: String) {
+        if self.free_web_player() {
+            // The web player moves its own session, then goes on
+            // controlling it there, so nothing is loaded or polled here.
+            let here = Some(device_id.as_str()) == self.local_device_id.as_deref();
+            self.show_devices = false;
+            self.devices_fetched_at = None;
+            self.backend
+                .player(PlayerCommand::TransferTo((!here).then_some(device_id)));
+            return;
+        }
         self.note_playback_choice(Some(&device_id));
         self.transfer_started = Some(Instant::now());
         self.drop_held_requests();
@@ -17219,7 +17230,7 @@ impl App {
                 self.backend
                     .api(ApiRequest::FollowPlaylist { id, follow: false });
             }
-            Action::Transfer(_) | Action::ActivateReceiver(_) if !self.capabilities().devices => {
+            Action::ActivateReceiver(_) if !self.capabilities().receivers => {
                 self.toast(gettext(
                     self.locale,
                     "Spotify Free plays on this computer only",
