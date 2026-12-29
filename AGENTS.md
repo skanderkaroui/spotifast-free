@@ -229,6 +229,8 @@ mise or mbx.
   for deterministic UI coverage and screenshots.
 - Update the README and docs when user-visible behaviour, settings, files, or
   network access changes.
+- Keep the README short. Give each feature one sentence at most, and put steps,
+  limits and platform details in `docs/`.
 - Run the full checks from `CONTRIBUTING.md`. Do not weaken a lint, delete a
   test, or add an `allow` merely to make CI green without explaining why the
   underlying rule does not apply.
