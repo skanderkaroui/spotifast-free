@@ -126,15 +126,15 @@ covers setup and what works on each system.
 
 | Feature | What you can do |
 |---|---|
-| **Library and search** | Browse playlists, Liked Songs, albums, artists, and podcasts. Discover upcoming albums on artist pages and open their countdown to pre-save. Search the catalogue and edit playlists you own. Copy a song's link, title, or artists from its menu. |
-| **Local files** | Premium: play the local files your playlists list from a folder you choose in Settings, at any sample rate. Names show spaces and accents correctly, including in cached playlists. |
-| **Lyrics** | Spotify lyrics when the playback session is signed in, with LRCLIB as fallback. Temporary LRCLIB overloads retry and try search; older cached lyrics remain available during outages. |
-| **Spotify Connect** | Premium: play on this computer or control your other devices, including Google Cast speakers and groups. Cast devices appear as they are discovered; frequently and recently chosen outputs rise to the top. Remote volume keeps your chosen level while Spotify updates. |
-| **Queue** | Add songs to the queue. **Play next** puts a song or selection first when playing on this computer. Keep the queue open while filtering a playlist or Liked Songs. |
-| **Themes** | Choose light, dark, system appearance, or custom colours, with one theme for light mode and one for dark mode that switch with the system. On Omarchy, follow your desktop theme, in the panel, selection and muted shades each theme defines ([details](https://spotifast.rocks/settings-and-files/#follow-an-omarchy-theme)). |
-| **Desktop controls** | Use keyboard shortcuts, media keys and the command line (`spotifast play`, `next`, `now-playing`…; the command is still called `spotifast`). Start Spotifast Free with your computer, with its window or in the tray. |
-| **Winamp mini player** | Use classic skins with an equalizer, playlist, and animated sound displays, also in the collapsed title bar. Premium only for the equalizer and visuals. |
-| **MilkDrop** | Watch music-reactive visuals, Premium only. See Spotifast's [MilkDrop guide](https://spotifast.rocks/milkdrop/). |
+| **Library and search** | Browse your library, search Spotify and edit playlists you own |
+| **Lyrics** | Follow Spotify's lyrics, with LRCLIB as fallback |
+| **Queue** | Add songs or play them next |
+| **Themes** | Use light, dark, system or custom colours, or [follow your Omarchy theme](https://spotifast.rocks/settings-and-files/#follow-an-omarchy-theme) |
+| **Desktop controls** | Use keyboard shortcuts, media keys, the tray or the command line (`spotifast play`, `next`, `now-playing`) |
+| **Winamp mini player** | Use classic skins. The equalizer and visuals need Premium |
+| **Spotify Connect** | Premium: play here or control your other devices, including Google Cast |
+| **Local files** | Premium: play your playlists' local files from a folder you choose |
+| **MilkDrop** | Premium: watch [music-reactive visuals](https://spotifast.rocks/milkdrop/) |
 
 Spotifast's [user guide](https://spotifast.rocks/using-spotifast/) covers
 these in detail; everything in it applies to Spotifast Free except the
