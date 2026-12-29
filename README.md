@@ -149,32 +149,9 @@ Spotifast Free remembers your sign-in in the macOS Keychain. A local build
 is signed again on every rebuild, so macOS asks once more after each one;
 choose **Always Allow**.
 
-Since 0.15, setup leads with Spotify's
-[Soloist player](https://spotifast.rocks/soloist/), with guided key setup,
-one-time pairing and automatic renewal of expiring builds. New listeners and
-people updating see this choice once after sign-in on supported platforms.
-**Use the built-in player** keeps librespot, with Spotifast's EQ, visualizers,
-local files and full queue editing. The choice is remembered.
-On Linux with PipeWire, Soloist also supports Spotifast’s EQ and visualizers
-through a private audio route. If your screen-sharing app lets you choose an
-audio stream, select **Spotifast** to share playback at the level set in the app.
-[Native audio support](https://spotifast.rocks/soloist/#native-audio)
-adds EQ and visualizers on macOS 14.2 or newer, and visualizers on Windows 11,
-including MilkDrop. Windows Soloist playback does not support audible EQ.
-The Mac route keeps Soloist at full volume after redirecting its output,
-then applies Spotifast’s volume after the visualizers, including mute. Phone
-volume changes adjust that output level; Spotify’s indicator returns to 100%.
-Windows visuals follow Soloist’s source volume and stop when it is muted.
-When enabled, Soloist appears as **This computer**; settings show the controls
-that apply to it. Turning it off restores the built-in player's preferences.
-While Soloist starts and its account is verified, the Spotify loading screen shows
-**Verifying Soloist…** and waits to accept playback commands. Setup takes three
-steps, and ends with choosing the named device in Spotify, with the built-in
-player available as a quiet alternative below the card. If Soloist stops later,
-a banner over the app says so while Spotifast restarts it, and offers **Try
-again** if that does not work. **Settings → Spotify Soloist → Spotify access**
-connects the separate Spotify session for Made for you, listening activity and
-Spotify lyrics without changing players.
+Premium can also play through Spotify's own Soloist player. Choose it after
+sign-in or later in Settings. The [Soloist guide](https://spotifast.rocks/soloist/)
+covers setup and what works on each system.
 
 ## Your music, on your desktop
 
