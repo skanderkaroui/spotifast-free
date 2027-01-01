@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="Cargo.toml"><img src="https://img.shields.io/badge/Built_with-Rust-1e77d7" alt="Built with Rust"></a>
-  <a href="#spotify-free"><img src="https://img.shields.io/badge/Spotify_Free-macOS-24292f" alt="Spotify Free on macOS"></a>
+  <a href="#spotify-free"><img src="https://img.shields.io/badge/Spotify_Free-macOS_%7C_Linux-24292f" alt="Spotify Free on macOS and Linux"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1e77d7" alt="MIT license"></a>
 </p>
 
@@ -29,67 +29,36 @@ typically uses 100–250 MB of RAM and starts in well under a second.
   [Soloist](https://spotifast.rocks/soloist/) player.
 - **Free** plays through Spotify's own web player, which Spotifast Free runs
   unchanged in a small background helper and controls from its native
-  interface. On macOS for now.
+  interface, on macOS and Linux.
 
 The interface includes complete
 [translations for all supported languages](docs/_reference/translating.md#languages-and-coverage).
 
 ![Spotifast Free's Home with the playlist library, recommendations, queue, and player visible](docs/screenshot.png)
 
-On Free, open **Search** before typing to browse genres and moods or revisit recent searches from Spotify. Search results follow the web player’s order and filters, including profiles, audiobooks and authors. Podcasts and episodes have separate **Show all** lists.
-
-**Home** has the web player’s Music, Podcasts and Audiobooks filters. Open **Show all** on a Home or genre shelf to see more. Refresh the current discovery page with `Cmd+R` on macOS or `F5`.
-
-Choose **Recent** in the account menu for **Listening history**, grouped by day with expandable listening sessions. The bell opens **What’s New** for music and podcast episodes from creators you follow. If the bell doesn't fit, choose **What’s New** in the account menu.
-
 ## Spotify Free
 
 On a Free account, Spotifast Free starts a helper that loads
-open.spotify.com in macOS's built-in WebKit and sends it the same Spotify
-Connect requests the web player sends for its own buttons. Spotify plays
+open.spotify.com and sends it the same Spotify Connect requests the web
+player sends for its own buttons. Spotify plays
 every song and every ad itself, with its own DRM and restrictions.
 
 | What | On a Free account |
 |---|---|
-| **Plays** | A playlist, album, song, list of songs or Liked Songs; next, previous, seek, shuffle, repeat, volume (it follows the slider as you drag), add to queue, Play next, reorder, remove and clear the queue, Spotify's radio, and moving playback to another of your computers that is signed in to Spotify Free |
-| **Episode details** | Right-click a podcast episode for its description, show, related episodes and chapter times when available. |
-| **Your updates** | Open notifications from the account menu without marking them as read. |
-| **Album pages** | Other editions, more releases by the artist and album merch. Merchandise opens in Spotify’s shop in your browser. |
-| **Song info** | Right-click a song to see its artists and album. Choose other versions, similar songs or recommended releases below them, or expand In your playlists to see which editable playlists contain it. |
-| **Podcast charts** | In the account menu, choose a country and one of its charts or genres. Select a ranked podcast to see its episodes. |
-| **Concerts** | Choose Live Events in Browse or Concerts in the account menu, search for a city and select it, or open Concerts on an artist page. Ticket links open Spotify in your browser. |
-| **Shows** | Song credits under Now playing in the queue sidebar, in the player or in a song’s menu, artist biographies, artist playlists, concert dates and merch links where available, play counts on artist and album pages, artist followers and monthly listeners, Spotify's own lyrics (LRCLIB as fallback), playlist folders, EPs labelled as EPs, public profiles and their playlists from playlist owners and collaborators, who added each song to a shared playlist, and audiobook authors, narrators, chapter lists and access notices |
-| **Edits** | Create, rename and describe playlists, add, move and remove songs, change a cover, save albums, shows and episodes, follow playlists |
-| **Your Library** | Search and sort each shelf in the sidebar. Use **+** to create a playlist or folder. Right-click to pin or unpin items on Spotify, move playlists and folders, or rename or delete a folder without deleting its contents |
-| **People** | Follow or unfollow people on their profiles, independently of saving their playlists. Choose whether followers, following and published playlists appear on your profile |
-| **Taste profile** | Right-click a song or playlist to exclude it from recommendations or include it again |
-| **Share** | Copy an item’s Spotify link or copy HTML to embed it on a website. Neither action starts playback. |
-| **Account** | Open Spotify’s login-method manager or library import page from Settings. Both open in your browser. |
-| **Ads** | Played by Spotify and shown as the playing item; skip and seek are held while one plays, as on Spotify |
-| **Hidden** | Cast, Sonos and other speakers, local files, Soloist, the equalizer, visualizers and MilkDrop, playback engine settings, upcoming releases and pre-save. Spotify plays the audio inside WebKit, so Spotifast Free cannot hear or route it |
-| **Linux** | Free plays through a separate helper download (castLabs Electron, about 120 MB): unpack `spotifast-…-linux-free-helper-x86_64.tar.gz` (or `aarch64`) from the release into `~/.local/share`, so it sits at `~/.local/share/spotifast-free-helper`. Spotifast Free finds it, and its sign-in offers Spotify Free |
-| **Not yet** | Free playback on Windows. That build plays Premium only, like Spotifast |
-
-At the end of an editable Free playlist, choose **Find more** above
-**Recommended songs** to search for songs and episodes. Open an artist or
-album to browse its tracks. **Add** adds only the chosen item. Press **Esc**
-in the search field or select **Close** to dismiss the search. **Refresh**
-below the recommendations asks Spotify for another batch.
-
-On your playlists, choose **More → Make private** or **Make public** to
-change who can open a link. Making a playlist private also takes it off your
-profile. **Show on profile** in the details editor controls only the profile
-listing. **More → Invite collaborators** lets you copy a seven-day invite.
-
-Select **Collaborators** beside the playlist details to see **Shared with**,
-or choose **More → Shared with** if the playlist isn't shared yet. Select a
-name to open a profile. If you manage the playlist, select a member’s role
-to change it or remove them.
-
-To copy a playlist, choose **More → Add to playlist** on the playlist page.
-Select **New playlist** to name the copy or choose an existing playlist.
-The copy follows Spotify's original order, including repeated songs, not a
-temporary sort or filter. It does not copy members or access settings.
+| **Play** | Playlists, albums, songs, Liked Songs and Spotify's radio, with shuffle, repeat, seek and volume |
+| **Queue** | Add, play next, reorder, remove and clear songs |
+| **Devices** | Move playback between your computers signed in to Spotify Free |
+| **Browse** | Home, search, genres, podcast charts, concerts and listening history |
+| **Artists and albums** | Biographies, play counts, monthly listeners, song credits and other editions |
+| **Podcasts and audiobooks** | Episode details, chapters, authors and narrators |
+| **Lyrics** | Spotify's own, with LRCLIB as fallback |
+| **Playlists** | Create, edit, copy and share them, and invite collaborators |
+| **Your Library** | Search, sort, pin and organise playlists in folders |
+| **Profile** | Follow people, choose what your profile shows and exclude songs from your taste profile |
+| **Ads** | Played by Spotify. Skip and seek are held while one plays |
+| **Not available** | Speakers and Cast, local files, Soloist, the equalizer, visualizers, MilkDrop and pre-save |
+| **Linux** | Needs the Free helper. Unpack `spotifast-…-linux-free-helper-x86_64.tar.gz` (or `aarch64`) from the release into `~/.local/share` |
+| **Windows** | Premium only for now |
 
 The helper keeps its own Spotify sign-in, separate from your browsers. It
 starts with Spotifast Free and keeps running, so the first press plays at
@@ -149,46 +118,23 @@ Spotifast Free remembers your sign-in in the macOS Keychain. A local build
 is signed again on every rebuild, so macOS asks once more after each one;
 choose **Always Allow**.
 
-Since 0.15, setup leads with Spotify's
-[Soloist player](https://spotifast.rocks/soloist/), with guided key setup,
-one-time pairing and automatic renewal of expiring builds. New listeners and
-people updating see this choice once after sign-in on supported platforms.
-**Use the built-in player** keeps librespot, with Spotifast's EQ, visualizers,
-local files and full queue editing. The choice is remembered.
-On Linux with PipeWire, Soloist also supports Spotifast’s EQ and visualizers
-through a private audio route. If your screen-sharing app lets you choose an
-audio stream, select **Spotifast** to share playback at the level set in the app.
-[Native audio support](https://spotifast.rocks/soloist/#native-audio)
-adds EQ and visualizers on macOS 14.2 or newer, and visualizers on Windows 11,
-including MilkDrop. Windows Soloist playback does not support audible EQ.
-The Mac route keeps Soloist at full volume after redirecting its output,
-then applies Spotifast’s volume after the visualizers, including mute. Phone
-volume changes adjust that output level; Spotify’s indicator returns to 100%.
-Windows visuals follow Soloist’s source volume and stop when it is muted.
-When enabled, Soloist appears as **This computer**; settings show the controls
-that apply to it. Turning it off restores the built-in player's preferences.
-While Soloist starts and its account is verified, the Spotify loading screen shows
-**Verifying Soloist…** and waits to accept playback commands. Setup takes three
-steps, and ends with choosing the named device in Spotify, with the built-in
-player available as a quiet alternative below the card. If Soloist stops later,
-a banner over the app says so while Spotifast restarts it, and offers **Try
-again** if that does not work. **Settings → Spotify Soloist → Spotify access**
-connects the separate Spotify session for Made for you, listening activity and
-Spotify lyrics without changing players.
+Premium can also play through Spotify's own Soloist player. Choose it after
+sign-in or later in Settings. The [Soloist guide](https://spotifast.rocks/soloist/)
+covers setup and what works on each system.
 
 ## Your music, on your desktop
 
 | Feature | What you can do |
 |---|---|
-| **Library and search** | Browse playlists, Liked Songs, albums, artists, and podcasts. Discover upcoming albums on artist pages and open their countdown to pre-save. Search the catalogue and edit playlists you own. Copy a song's link, title, or artists from its menu. |
-| **Local files** | Premium: play the local files your playlists list from a folder you choose in Settings, at any sample rate. Names show spaces and accents correctly, including in cached playlists. |
-| **Lyrics** | Spotify lyrics when the playback session is signed in, with LRCLIB as fallback. Temporary LRCLIB overloads retry and try search; older cached lyrics remain available during outages. |
-| **Spotify Connect** | Premium: play on this computer or control your other devices, including Google Cast speakers and groups. Cast devices appear as they are discovered; frequently and recently chosen outputs rise to the top. Remote volume keeps your chosen level while Spotify updates. |
-| **Queue** | Add songs to the queue. **Play next** puts a song or selection first when playing on this computer. Keep the queue open while filtering a playlist or Liked Songs. |
-| **Themes** | Choose light, dark, system appearance, or custom colours, with one theme for light mode and one for dark mode that switch with the system. On Omarchy, follow your desktop theme, in the panel, selection and muted shades each theme defines ([details](https://spotifast.rocks/settings-and-files/#follow-an-omarchy-theme)). |
-| **Desktop controls** | Use keyboard shortcuts, media keys and the command line (`spotifast play`, `next`, `now-playing`…; the command is still called `spotifast`). Start Spotifast Free with your computer, with its window or in the tray. |
-| **Winamp mini player** | Use classic skins with an equalizer, playlist, and animated sound displays, also in the collapsed title bar. Premium only for the equalizer and visuals. |
-| **MilkDrop** | Watch music-reactive visuals, Premium only. See Spotifast's [MilkDrop guide](https://spotifast.rocks/milkdrop/). |
+| **Library and search** | Browse your library, search Spotify and edit playlists you own |
+| **Lyrics** | Follow Spotify's lyrics, with LRCLIB as fallback |
+| **Queue** | Add songs or play them next |
+| **Themes** | Use light, dark, system or custom colours, or [follow your Omarchy theme](https://spotifast.rocks/settings-and-files/#follow-an-omarchy-theme) |
+| **Desktop controls** | Use keyboard shortcuts, media keys, the tray or the command line (`spotifast play`, `next`, `now-playing`) |
+| **Winamp mini player** | Use classic skins. The equalizer and visuals need Premium |
+| **Spotify Connect** | Premium: play here or control your other devices, including Google Cast |
+| **Local files** | Premium: play your playlists' local files from a folder you choose |
+| **MilkDrop** | Premium: watch [music-reactive visuals](https://spotifast.rocks/milkdrop/) |
 
 Spotifast's [user guide](https://spotifast.rocks/using-spotifast/) covers
 these in detail; everything in it applies to Spotifast Free except the
